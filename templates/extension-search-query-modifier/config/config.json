@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/config.2.0.schema.json",
+  "version": "2.0",
+  "bundles": {
+    "<%= componentName.hyphen %>-search-query-modifier": {
+      "components": [
+        {
+          "entrypoint": "./lib/extensions/<%= componentName.camel %>SearchQueryModifier/<%= componentName.pascal %>SearchQueryModifier.js",
+          "manifest": "./src/extensions/<%= componentName.camel %>SearchQueryModifier/<%= componentName.pascal %>SearchQueryModifier.manifest.json"
+        }
+      ]
+    }
+  },
+  "externals": {},
+  "localizedResources": {
+    "<%= componentName.pascal %>SearchQueryModifierStrings": "lib/extensions/<%= componentName.camel %>SearchQueryModifier/loc/{locale}.js"
+  }
+}
