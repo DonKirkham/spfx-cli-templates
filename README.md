@@ -46,8 +46,10 @@ node tools/templatize.js 1.21.1 "$WORK" templates
 node tools/verify.js 1.21.1 "$WORK" templates /path/to/node_modules/@microsoft/spfx-cli/bin/spfx
 ```
 
-Run the tools under the Node version the generator for that SPFx version supports (see `node` in
-`tools/matrix.js`).
+Run the tools under a current Node (22 or later). `run-yo.js` starts each generator under the Node
+version listed for it in `tools/matrix.js`, using `fnm`, so that version must be installed in
+`fnm`. It installs the generator inside the work folder and stops if any other generator version
+ends up running.
 
 ## Differences from generator output
 
