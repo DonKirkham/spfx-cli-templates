@@ -1,4 +1,6 @@
-// Which generator invocations produce which template, per SPFx minor version.
+// Which generator invocations produce which template, per SPFx version.
+// Keys are full versions (X.Y.Z); a version that is not listed has no entry, even if another patch
+// of the same minor version does.
 //
 // node:        Node version the generator runs under (must be installed in fnm).
 // yo:          yo version compatible with that generator's yeoman-generator dependency.
@@ -27,17 +29,17 @@ const EXTENSIONS_MODERN = [
 const LIBRARY = t('library', 'library', { componentType: 'library' });
 
 module.exports = {
-  '1.21': {
+  '1.21.1': {
     node: '22.23.3', yo: '5', optionStyle: 'kebab', extraArgs: [],
     templates: [...WEBPARTS_MODERN, ...EXTENSIONS_MODERN, LIBRARY,
       ace('generic-card', 'Generic'), ace('search-card', 'Search'), ace('data-visualization', 'DataVisualization')]
   },
-  '1.15': {
+  '1.15.2': {
     node: '16.20.1', yo: '4.3.1', optionStyle: 'kebab', extraArgs: [],
     templates: [...WEBPARTS_MODERN, ...EXTENSIONS_MODERN, LIBRARY,
       ace('generic-card', 'Basic'), ace('generic-image-card', 'Image'), ace('generic-primarytext-card', 'PrimaryText')]
   },
-  '1.4': {
+  '1.4.1': {
     node: '10.24.1', yo: '2.0.6', optionStyle: 'camel', extraArgs: ['--no-skipFeatureDeployment'],
     templates: [
       webpart('none', 'noframework'), webpart('react', 'react'), webpart('knockout', 'knockout'),
