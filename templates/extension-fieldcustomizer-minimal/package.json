@@ -2,6 +2,9 @@
   "name": "<%- escapeJsonString(libraryName) %>",
   "version": "0.0.1",
   "private": true,
+  "engines": {
+    "node": ">=12.13.0 <13.0.0 || >=14.15.0 <15.0.0 || >=16.13.0 <17.0.0"
+  },
   "main": "lib/index.js",
   "scripts": {
     "build": "gulp bundle",
