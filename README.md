@@ -23,7 +23,7 @@ either, so `--spfx-version` is required: without it the CLI looks for `version/l
 
 | Ref | Kind | Holds |
 |---|---|---|
-| `main` | branch | The tools in `tools/`. No templates. |
+| `main` | branch | The tools in `.claude/tools/`. No templates. |
 | `version/X.Y.Z` | branch | Templates for exactly SPFx X.Y.Z, in `templates/`. |
 | `version/X.Y.Z-tag.N` | branch | Templates for a prerelease, such as `version/1.25.0-beta.0`. |
 
@@ -37,23 +37,23 @@ folder is a convention, not a requirement.
 Each template is derived from real generator output, and is accepted only when scaffolding it
 reproduces that output.
 
-1. `tools/run-yo.js` runs the generator for every template in `tools/matrix.js`, twice, with two
-   unrelated sets of inputs (`tools/inputs.js`).
-2. `tools/templatize.js` replaces the input values in the first run's output with template
+1. `.claude/tools/run-yo.js` runs the generator for every template in `.claude/tools/matrix.js`, twice, with two
+   unrelated sets of inputs (`.claude/tools/inputs.js`).
+2. `.claude/tools/templatize.js` replaces the input values in the first run's output with template
    variables.
-3. `tools/verify.js` scaffolds each template with `spfx create`, using both sets of inputs, and
+3. `.claude/tools/verify.js` scaffolds each template with `spfx create`, using both sets of inputs, and
    compares every file with the generator's output. The second set catches anything that was
    derived from an input but not replaced.
 
 ```bash
 WORK=/path/to/scratch/1.21.1      # outside this repo
-node tools/run-yo.js 1.21.1 "$WORK"
-node tools/templatize.js 1.21.1 "$WORK" templates
-node tools/verify.js 1.21.1 "$WORK" templates /path/to/node_modules/@microsoft/spfx-cli/bin/spfx
+node .claude/tools/run-yo.js 1.21.1 "$WORK"
+node .claude/tools/templatize.js 1.21.1 "$WORK" templates
+node .claude/tools/verify.js 1.21.1 "$WORK" templates /path/to/node_modules/@microsoft/spfx-cli/bin/spfx
 ```
 
 Run the tools under a current Node (22 or later). `run-yo.js` starts each generator under the Node
-version listed for it in `tools/matrix.js`, using `fnm`, so that version must be installed in
+version listed for it in `.claude/tools/matrix.js`, using `fnm`, so that version must be installed in
 `fnm`. It installs the generator inside the work folder and stops if any other generator version
 ends up running.
 
