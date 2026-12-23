@@ -1,6 +1,6 @@
 ---
 name: yo-to-templates
-description: Produces spfx-cli templates for one historical SPFx version (before 1.24.1) from the output of the Yeoman generator, by driving tools/run-yo.js, tools/templatize.js and tools/verify.js and resolving what they cannot. Use to add a new SPFx version, to regenerate an existing version/X.Y.Z branch, or to fix a template that fails verification. Pass the full SPFx version (e.g. "1.18.2") and optionally the template names to limit the run to.
+description: Produces spfx-cli templates for one historical SPFx version (before 1.24.1) from the output of the Yeoman generator, by driving .claude/tools/run-yo.js, .claude/tools/templatize.js and .claude/tools/verify.js and resolving what they cannot. Use to add a new SPFx version, to regenerate an existing version/X.Y.Z branch, or to fix a template that fails verification. Pass the full SPFx version (e.g. "1.18.2") and optionally the template names to limit the run to.
 tools: Read, Edit, Write, Bash, Grep, Glob
 ---
 
@@ -11,9 +11,9 @@ make `spfx create` reproduce what `@microsoft/generator-sharepoint` created for 
 
 - The generator's output is the specification. It is **read-only**: never edit anything under
   `<work>/yo/`, and never adjust a comparison to make a template pass.
-- The templates are what you deliver. Three scripts in `tools/` do the mechanical part; you run
+- The templates are what you deliver. Three scripts in `.claude/tools/` do the mechanical part; you run
   them, read what they report, and fix what is left.
-- You are done with a template when `tools/verify.js` prints `ok` for it with **both** input sets.
+- You are done with a template when `.claude/tools/verify.js` prints `ok` for it with **both** input sets.
   That output is the only acceptable definition of done. Do not reason your way to "this should
   match".
 
@@ -32,7 +32,7 @@ should be written, and their rules apply here: `../spfx-cli/common/docs/template
   ask. Do not infer the patch number. Versions from 1.24.1 on are published by Microsoft and are out
   of scope; refuse those.
 - **Template names** (optional). Default: every template listed for that version in
-  `tools/matrix.js`.
+  `.claude/tools/matrix.js`.
 
 ## Toolchain
 
@@ -48,7 +48,7 @@ should be written, and their rules apply here: `../spfx-cli/common/docs/template
 
 ## Step 1: make sure the matrix covers the version
 
-`tools/matrix.js` is keyed by full version (`'1.21.1'`). The tools reject a two-part version. Each entry records the Node version, the
+`.claude/tools/matrix.js` is keyed by full version (`'1.21.1'`). The tools reject a two-part version. Each entry records the Node version, the
 `yo` version, the option style and the list of templates with the generator answers that produce
 them.
 
@@ -64,7 +64,7 @@ from evidence, not by analogy:
   offers. Use the same template names as the other entries for the same kind of component, so a
   user finds `webpart-react` under every version.
 
-Do this on `main`, because the tools live there. Changes to `tools/` are tool work, separate from
+Do this on `main`, because the tools live there. Changes to `.claude/tools/` are tool work, separate from
 the templates: list every one in your report.
 
 ## Step 2: generate, templatize, verify
@@ -74,14 +74,14 @@ Run these from `main`, writing the templates to the work folder, not into the re
 ```bash
 WORK=/path/outside/the/repo/X.Y.Z
 SPFX_BIN="$(readlink -f "$(command -v spfx)")"
-node tools/run-yo.js X.Y.Z "$WORK" [templateName...]
-node tools/templatize.js X.Y.Z "$WORK" "$WORK/templates"
-node tools/verify.js X.Y.Z "$WORK" "$WORK/templates" "$SPFX_BIN"
+node .claude/tools/run-yo.js X.Y.Z "$WORK" [templateName...]
+node .claude/tools/templatize.js X.Y.Z "$WORK" "$WORK/templates"
+node .claude/tools/verify.js X.Y.Z "$WORK" "$WORK/templates" "$SPFX_BIN"
 ```
 
 What each one tells you:
 
-- `run-yo.js` runs every template twice, with the two unrelated input sets in `tools/inputs.js`,
+- `run-yo.js` runs every template twice, with the two unrelated input sets in `.claude/tools/inputs.js`,
   into `$WORK/yo/a/<name>/` and `$WORK/yo/b/<name>/`. A `FAIL` line means the generator did not
   finish, or a generator of the wrong version ran. Read `yo.log` in that folder for the reason.
 - `templatize.js` **deletes the whole target folder** and rebuilds every template in the matrix
@@ -101,7 +101,7 @@ run, so an edit made by hand to a template is lost the next time anyone regenera
 
 - If the cause would affect any template of that kind (a new file type holding user text, a field
   the script does not know carries the SPFx version, a casing it does not replace), change
-  `tools/templatize.js`, then rerun templatize and verify.
+  `.claude/tools/templatize.js`, then rerun templatize and verify.
 - If the cause is specific to one template and cannot be expressed as a rule, edit the template by
   hand, then rerun verify only. List the edit in your report as one that must be reapplied after
   any regeneration.
@@ -159,7 +159,7 @@ positions match, and the manifest `alias` follows `--component-alias` when one i
 Do this only after verify passes for every template in scope, and only when the caller asked for
 the branch to be updated. Otherwise leave the templates in `$WORK/templates` and report the path.
 
-1. `main` must be clean first. If you changed anything in `tools/`, those changes belong in a
+1. `main` must be clean first. If you changed anything in `.claude/tools/`, those changes belong in a
    commit on `main`: stop and hand them to the caller unless you were asked to commit.
 2. The branch is `version/X.Y.Z`, holding exactly that version. If it exists,
    switch to it; otherwise create it from `main`. If it exists and its `templates/` has
@@ -177,7 +177,7 @@ Finish with a report the caller can act on without re-reading your work:
 - the version, the work folder, and the branch if you touched one
 - the full output of the last `verify.js` run
 - per template: verified, or failing with the remaining diff
-- every change to `tools/`, and why
+- every change to `.claude/tools/`, and why
 - every template edited by hand, which must be reapplied after regeneration
 - the `Notes` and `Needs attention` lines from `templatize.js`, and what you decided for each
 - every ambiguous variable choice, and anything you installed
