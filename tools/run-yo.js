@@ -1,5 +1,7 @@
 // Runs the Yeoman generator for every template in the matrix, once per input set.
-// Usage: node tools/run-yo.js <spfxVersion> <workDir>
+// Run this under a current Node; it starts the generator under the Node version from the
+// matrix by way of fnm.
+// Usage: node tools/run-yo.js <spfxVersion> <workDir> [templateName...]
 'use strict';
 const { spawnSync } = require('child_process');
 const fs = require('fs');
@@ -7,36 +9,51 @@ const path = require('path');
 const matrix = require('./matrix');
 const { INPUT_SETS } = require('./inputs');
 
-const [version, workDir] = process.argv.slice(2);
-const minor = version.split('.').slice(0, 2).join('.');
-const config = matrix[minor];
-if (!config) throw new Error(`No matrix entry for ${minor}`);
+const [version, workDir, ...only] = process.argv.slice(2);
+const config = matrix[version.split('.').slice(0, 2).join('.')];
+if (!config) throw new Error(`No matrix entry for ${version}`);
+const fnm = ['fnm', 'exec', `--using=${config.node}`, '--'];
+const q = (s) => `'${String(s).replace(/'/g, `'\\''`)}'`;
+const flag = (name) => '--' + (config.optionStyle === 'kebab' ? name.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()) : name);
 
-const genDir = path.join(workDir, 'generator');
+// Install the generator in the work folder itself, so that it is the nearest node_modules to
+// every run. Otherwise yo falls back to whatever generator is installed globally for that Node
+// version, and silently produces output for the wrong SPFx version.
+const genDir = workDir;
 fs.mkdirSync(genDir, { recursive: true });
 if (!fs.existsSync(path.join(genDir, 'node_modules/@microsoft/generator-sharepoint'))) {
   fs.writeFileSync(path.join(genDir, 'package.json'), '{"name":"gen","private":true}');
-  const r = spawnSync('npm', ['install', '--no-audit', '--no-fund', `yo@${config.yo}`, `@microsoft/generator-sharepoint@${version}`], { cwd: genDir, stdio: 'inherit' });
+  const r = spawnSync(fnm[0], [...fnm.slice(1), 'npm', 'install', '--no-audit', '--no-fund', `yo@${config.yo}`,
+    `@microsoft/generator-sharepoint@${version}`], { cwd: genDir, stdio: 'inherit' });
   if (r.status !== 0) throw new Error('npm install failed');
 }
 const yo = path.join(genDir, 'node_modules/.bin/yo');
-const q = (s) => `'${s.replace(/'/g, `'\\''`)}'`;
 const failures = [];
 for (const [setName, inputs] of Object.entries(INPUT_SETS)) {
   for (const t of config.templates) {
+    if (only.length && !only.includes(t.name)) continue;
     const outParent = path.join(workDir, 'yo', setName, t.name);
     fs.rmSync(outParent, { recursive: true, force: true });
     fs.mkdirSync(outParent, { recursive: true });
-    const args = ['@microsoft/sharepoint', '--solution-name', inputs.solutionName, '--component-name', inputs.componentName,
-      '--component-description', inputs.componentDescription, '--environment', 'spo', '--package-manager', 'npm',
-      '--skip-install', '--skip-cache', ...t.args];
+    const answers = { solutionName: inputs.solutionName, componentName: inputs.componentName,
+      componentDescription: inputs.componentDescription, environment: 'spo', ...t.answers };
+    const args = ['@microsoft/sharepoint', '--skip-install', '--skip-cache', ...config.extraArgs];
+    // aceTemplateType never had a kebab-case option; the generator reads it as given.
+    for (const [k, v] of Object.entries(answers)) args.push(k === 'aceTemplateType' ? '--aceTemplateType' : flag(k), v);
+    if (config.optionStyle === 'kebab') args.push('--package-manager', 'npm');
     // The generator insists on a TTY, so run it under `script`.
-    const cmd = [yo, ...args].map(q).join(' ');
+    const cmd = [...fnm, 'node', yo, ...args].map(q).join(' ');
     const r = spawnSync('script', ['-qec', cmd, '/dev/null'], { cwd: outParent, encoding: 'utf8', timeout: 180000 });
-    const solutionDir = path.join(outParent, inputs.solutionName);
-    const ok = r.status === 0 && fs.existsSync(path.join(solutionDir, 'package.json'));
+    let ok = r.status === 0 && fs.existsSync(path.join(outParent, inputs.solutionName, 'package.json'));
+    if (ok) {
+      // Guard against the wrong generator having run: it records its own version.
+      const rc = fs.readFileSync(path.join(outParent, inputs.solutionName, '.yo-rc.json'), 'utf8');
+      const m = rc.match(/"version":\s*"([^"]+)"/);
+      if (!m || m[1] !== version) { ok = false; console.error(`     generator ${m ? m[1] : 'unknown'} ran, expected ${version}`); }
+    }
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${setName} ${t.name}`);
-    if (!ok) { failures.push(`${setName}/${t.name}`); fs.writeFileSync(path.join(outParent, 'yo.log'), (r.stdout || '') + (r.stderr || '')); }
+    fs.writeFileSync(path.join(outParent, 'yo.log'), (r.stdout || '') + (r.stderr || ''));
+    if (!ok) failures.push(`${setName}/${t.name}`);
   }
 }
 if (failures.length) { console.error(`Failed: ${failures.join(', ')}`); process.exit(1); }
