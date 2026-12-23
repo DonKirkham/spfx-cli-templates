@@ -1,0 +1,29 @@
+{
+  "name": "<%- escapeJsonString(libraryName) %>",
+  "version": "0.0.1",
+  "private": true,
+  "engines": {
+    "node": ">=0.10.0"
+  },
+  "scripts": {
+    "build": "gulp bundle",
+    "clean": "gulp clean",
+    "test": "gulp test"
+  },
+  "dependencies": {
+    "@microsoft/sp-core-library": "~<%= spfxVersion %>",
+    "@microsoft/sp-webpart-base": "~<%= spfxVersion %>",
+    "@microsoft/sp-lodash-subset": "~<%= spfxVersion %>",
+    "@microsoft/sp-office-ui-fabric-core": "~<%= spfxVersion %>",
+    "@types/webpack-env": ">=1.12.1 <1.14.0"
+  },
+  "devDependencies": {
+    "@microsoft/sp-build-web": "~<%= spfxVersion %>",
+    "@microsoft/sp-module-interfaces": "~<%= spfxVersion %>",
+    "@microsoft/sp-webpart-workbench": "~<%= spfxVersion %>",
+    "gulp": "~3.9.1",
+    "@types/chai": ">=3.4.34 <3.6.0",
+    "@types/mocha": ">=2.2.33 <2.6.0",
+    "ajv": "~5.2.2"
+  }
+}
