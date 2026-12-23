@@ -1,0 +1,2 @@
+# Templates must keep the exact bytes the generator produced, including CRLF line endings.
+* -text
