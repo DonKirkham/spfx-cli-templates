@@ -10,14 +10,93 @@ branch per SPFx version, from two sources:
 
 ## Using the templates
 
-```bash
-spfx create --template-url https://github.com/<owner>/<repo> --spfx-version 1.21.1 \
-  --template webpart-react --library-name my-solution --component-name "Hello World"
-```
+These steps use [fnm](https://github.com/Schniz/fnm) to manage Node versions. They are a first
+draft: steps marked *untested* have not been tried end to end.
 
-`--spfx-version X.Y.Z` selects the branch `version/X.Y.Z`. Versions are always the full three-part
-number; there is no `version/X.Y` alias. This repo has no `version/latest` or `version/next` branch
-either, so `--spfx-version` is required: without it the CLI looks for `version/latest`.
+The CLI and the solution it creates usually need different Node versions. The CLI needs Node 22.14
+or later; SPFx 1.15.2, for example, needs Node 12, 14 or 16. So the CLI creates the files, and the
+install and build run afterwards under the solution's own Node.
+
+### Set up once
+
+1. Install fnm and enable switching on directory change in your shell profile:
+
+   ```bash
+   eval "$(fnm env --use-on-cd)"
+   ```
+
+   fnm then selects Node from `.node-version` or `.nvmrc`, or failing those from `engines.node` in
+   `package.json`. Reading `engines.node` is on by default (`FNM_RESOLVE_ENGINES`).
+
+2. Install a Node version the CLI supports and make it the default, so that `spfx` is available in
+   any folder that is not a project:
+
+   ```bash
+   fnm install 24
+   fnm default 24
+   ```
+
+3. Install the CLI under that Node:
+
+   ```bash
+   npm install -g @microsoft/spfx-cli
+   ```
+
+### For each new solution
+
+4. From a folder that is not inside another project, create the solution. The CLI makes a
+   subfolder named after the component.
+
+   ```bash
+   spfx create --template-url https://github.com/DonKirkham/spfx-cli-templates \
+     --spfx-version 1.15.2 --template webpart-react --component-name "Hello World"
+   ```
+
+   - `--spfx-version X.Y.Z` selects the branch `version/X.Y.Z`. It is required, and always the
+     full three-part number: this repo has no `version/X.Y`, `version/latest` or `version/next`.
+   - Leave `--package-manager` at its default, `none`. Otherwise the CLI runs the install under
+     its own Node, not the solution's.
+   - While this repo is private, the CLI needs a token: set `GITHUB_TOKEN`, for example with
+     `GITHUB_TOKEN=$(gh auth token)` in front of the command.
+
+5. Change into the new folder and open it in VS Code from there:
+
+   ```bash
+   cd hello-world
+   code .
+   ```
+
+6. Open the integrated terminal. fnm switches to a Node that satisfies the solution's
+   `engines.node`; check with `node -v`.
+
+   - If fnm reports `Requested version ... is not currently installed`, it has left you on the
+     default Node. Install a matching version, for example `fnm install 16`, and open a new
+     terminal.
+   - fnm picks the newest installed version that satisfies the range.
+   - `version/1.4.1` declares `>=0.10.0`, as the generator did, which matches every Node. For that
+     version, select Node yourself with `fnm use`. The tools here ran its generator under Node 10.
+   - Only interactive terminals switch. VS Code tasks and extensions run under the Node that VS
+     Code was started with, which is why step 5 starts it from the solution folder. *Untested.*
+
+7. If the solution uses `pnpm` or `yarn`, install it for this Node version. Global packages are
+   per Node version under fnm. A global `gulp-cli` or Heft is not needed: the commands below use
+   the copy in the solution's `node_modules`.
+
+8. Install the dependencies:
+
+   ```bash
+   npm install
+   ```
+
+9. Build:
+
+   ```bash
+   npm run build
+   ```
+
+   For versions before 1.24.1 a clean build is not guaranteed. The templates reproduce what the
+   generator created at the time, and the packages they depend on have moved since. Only 1.15.2
+   has been built from these templates; its templates pin `eslint` to 8.7.0 for that reason.
 
 ## Branches
 
