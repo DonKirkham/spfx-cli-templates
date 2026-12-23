@@ -1,6 +1,6 @@
 // Proves the templates: scaffolds each one with spfx-cli and compares the result with what
 // the Yeoman generator produced for the same inputs, for both input sets.
-// Usage: node tools/verify.js <spfxVersion> <workDir> <templatesDir> <path-to-spfx-bin>
+// Usage: node .claude/tools/verify.js <spfxVersion> <workDir> <templatesDir> <path-to-spfx-bin>
 'use strict';
 const { spawnSync } = require('child_process');
 const fs = require('fs');
