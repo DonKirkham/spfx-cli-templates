@@ -56,4 +56,12 @@ function casings(componentName) {
   };
 }
 
-module.exports = { GUID_RE, walk, isBinary, guidsIn, readKnownGuids, casings };
+// The matrix entry for a full SPFx version (X.Y.Z). A two-part version is rejected, not guessed at.
+function configFor(version) {
+  if (!/^\d+\.\d+\.\d+$/.test(version || '')) throw new Error(`Expected a full SPFx version X.Y.Z, got "${version}"`);
+  const config = require('./matrix')[version];
+  if (!config) throw new Error(`No matrix entry for ${version}`);
+  return config;
+}
+
+module.exports = { GUID_RE, walk, isBinary, guidsIn, readKnownGuids, casings, configFor };
