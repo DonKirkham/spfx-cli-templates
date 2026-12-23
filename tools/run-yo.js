@@ -6,12 +6,11 @@
 const { spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
-const matrix = require('./matrix');
 const { INPUT_SETS } = require('./inputs');
+const { configFor } = require('./lib');
 
 const [version, workDir, ...only] = process.argv.slice(2);
-const config = matrix[version.split('.').slice(0, 2).join('.')];
-if (!config) throw new Error(`No matrix entry for ${version}`);
+const config = configFor(version);
 const fnm = ['fnm', 'exec', `--using=${config.node}`, '--'];
 const q = (s) => `'${String(s).replace(/'/g, `'\\''`)}'`;
 const flag = (name) => '--' + (config.optionStyle === 'kebab' ? name.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()) : name);

@@ -5,12 +5,11 @@
 const { spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
-const matrix = require('./matrix');
 const { INPUT_SETS } = require('./inputs');
-const { GUID_RE, walk, isBinary, guidsIn, readKnownGuids } = require('./lib');
+const { GUID_RE, walk, isBinary, guidsIn, readKnownGuids, configFor } = require('./lib');
 
 const [version, workDir, templatesDir, spfxBin] = process.argv.slice(2);
-const config = matrix[version.split('.').slice(0, 2).join('.')];
+const config = configFor(version);
 let failed = 0;
 
 for (const t of config.templates) {

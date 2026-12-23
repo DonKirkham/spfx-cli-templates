@@ -3,13 +3,11 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const matrix = require('./matrix');
 const { INPUT_SETS } = require('./inputs');
-const { GUID_RE, walk, isBinary, guidsIn, readKnownGuids, casings } = require('./lib');
+const { GUID_RE, walk, isBinary, guidsIn, readKnownGuids, casings, configFor } = require('./lib');
 
 const [version, workDir, templatesDir] = process.argv.slice(2);
-const minor = version.split('.').slice(0, 2).join('.');
-const config = matrix[minor];
+const config = configFor(version);
 const inputs = INPUT_SETS.a;
 const names = casings(inputs.componentName);
 const problems = [];

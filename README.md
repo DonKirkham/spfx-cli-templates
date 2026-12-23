@@ -8,20 +8,19 @@ before 1.24.1. Later versions are published by Microsoft in
 ## Using the templates
 
 ```bash
-spfx create --template-url https://github.com/<owner>/<repo> --spfx-version 1.21 \
+spfx create --template-url https://github.com/<owner>/<repo> --spfx-version 1.21.1 \
   --template webpart-react --library-name my-solution --component-name "Hello World"
 ```
 
-`--spfx-version X.Y` selects the branch `version/X.Y`; `--spfx-version X.Y.Z` selects the tag
-`version/X.Y.Z`.
+`--spfx-version X.Y.Z` selects the branch `version/X.Y.Z`. Versions are always the full three-part
+number; there is no `version/X.Y` alias.
 
 ## Branches
 
 | Ref | Kind | Holds |
 |---|---|---|
 | `main` | branch | The tools in `tools/`. No templates. |
-| `version/X.Y` | branch | Templates for the newest patch of SPFx X.Y, in `templates/`. |
-| `version/X.Y.Z` | tag | Templates for exactly SPFx X.Y.Z. |
+| `version/X.Y.Z` | branch | Templates for exactly SPFx X.Y.Z, in `templates/`. |
 
 The CLI treats any folder that contains a `template.json` as a template, so the `templates/`
 folder is a convention, not a requirement.
