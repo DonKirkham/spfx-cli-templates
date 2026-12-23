@@ -1,7 +1,7 @@
 // Runs the Yeoman generator for every template in the matrix, once per input set.
 // Run this under a current Node; it starts the generator under the Node version from the
 // matrix by way of fnm.
-// Usage: node tools/run-yo.js <spfxVersion> <workDir> [templateName...]
+// Usage: node .claude/tools/run-yo.js <spfxVersion> <workDir> [templateName...]
 'use strict';
 const { spawnSync } = require('child_process');
 const fs = require('fs');

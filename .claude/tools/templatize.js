@@ -1,5 +1,5 @@
 // Turns generator output into spfx-cli templates.
-// Usage: node tools/templatize.js <spfxVersion> <workDir> <templatesDir>
+// Usage: node .claude/tools/templatize.js <spfxVersion> <workDir> <templatesDir>
 'use strict';
 const fs = require('fs');
 const path = require('path');
