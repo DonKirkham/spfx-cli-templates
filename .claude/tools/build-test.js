@@ -159,7 +159,7 @@ async function serve(dir, pmBin, pmVersion, scripts, logFile) {
 // Lines the build tools print for a real error. Both gulp and Heft can report one and carry on.
 function errorLines(log) {
   return log.split(/\r?\n/).map((l) => l.replace(/\u001b\[[0-9;]*m/g, '').trim())
-    .filter((l) => /^(\[[^\]]*\] )?Error( -|:| TS\d+)/.test(l) || /\berror TS\d+:/.test(l) || /^(npm ERR! code|npm error code|ERR_PNPM_|error (An unexpected error|Command failed|Couldn't find|Found incompatible|The engine))/.test(l) || /ERR_PNPM_/.test(l));
+    .filter((l) => /^(\[[^\]]*\] )?Error( -|:| TS\d+)/.test(l) || /\berror TS\d+:/.test(l) || /^(npm ERR! code|npm error code|ERR_PNPM_|error (An unexpected error|Command failed|Couldn't find|Found incompatible|The engine|Error:))/.test(l) || /ERR_PNPM_/.test(l));
 }
 
 const warningCount = (log) => log.split(/\r?\n/).filter((l) => /^(\[[^\]]*\] )?Warning( -|:)/.test(l.replace(/\u001b\[[0-9;]*m/g, '').trim())).length;
