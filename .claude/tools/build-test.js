@@ -105,10 +105,13 @@ async function withServeLock(fn) {
 
 // Starts the local server the way the project's own scripts do, waits until it serves the
 // component manifests, then stops it.
-async function serve(dir, pmBin, scripts, logFile) {
+async function serve(dir, pmBin, pmVersion, scripts, logFile) {
   let args;
-  if (scripts.start) args = [...pmBin, 'run', 'start', ...(pm === 'yarn' ? [] : ['--']), '--nobrowser'];
-  else if (scripts.serve) args = [...pmBin, 'run', 'serve', ...(pm === 'yarn' ? [] : ['--']), '--nobrowser'];
+  // npm needs `--` in front of arguments meant for the script, and so does pnpm before 7. Later
+  // pnpm and yarn hand everything after the script name to it, a `--` included.
+  const sep = pm === 'npm' || (pm === 'pnpm' && Number(pmVersion.split('.')[0]) < 7) ? ['--'] : [];
+  if (scripts.start) args = [...pmBin, 'run', 'start', ...sep, '--nobrowser'];
+  else if (scripts.serve) args = [...pmBin, 'run', 'serve', ...sep, '--nobrowser'];
   else args = ['node', 'node_modules/gulp/bin/gulp.js', 'serve', '--nobrowser'];
   return withServeLock(async () => {
     const started = Date.now();
@@ -204,7 +207,7 @@ async function main() {
       result.steps.build = { ok: build.ok && !buildErrors.length, seconds: build.seconds, warnings: warningCount(build.text) };
       if (!result.steps.build.ok) { fail('build', buildErrors[0] || 'non-zero exit'); result.steps.build.seconds = build.seconds; continue; }
 
-      const s = await serve(dir, bin, scripts, path.join(logs, 'serve.log'));
+      const s = await serve(dir, bin, version, scripts, path.join(logs, 'serve.log'));
       result.steps.serve = s;
       if (!s.ok) result.failed = 'serve';
     } catch (e) {
