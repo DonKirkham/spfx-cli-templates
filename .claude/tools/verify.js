@@ -6,7 +6,7 @@ const { spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { INPUT_SETS } = require('./inputs');
-const { GUID_RE, walk, isBinary, guidsIn, readKnownGuids, configFor } = require('./lib');
+const { GUID_RE, walk, isBinary, guidsIn, readKnownGuids, configFor, adjustPackageJson } = require('./lib');
 
 const [version, workDir, templatesDir, spfxBin] = process.argv.slice(2);
 const config = configFor(version);
@@ -41,7 +41,9 @@ for (const t of config.templates) {
       for (const rel of expected.keys()) if (!actual.has(rel)) diffs.push(`missing: ${rel}`);
       for (const [rel, renderRel] of actual) {
         if (!expected.has(rel)) { diffs.push(`extra: ${rel}`); continue; }
-        const want = fs.readFileSync(path.join(yoDir, expected.get(rel)));
+        let want = fs.readFileSync(path.join(yoDir, expected.get(rel)));
+        // The templates change the generator's package.json on purpose; expect the same change.
+        if (rel === 'package.json') want = Buffer.from(adjustPackageJson(want.toString('utf8'), config));
         const got = fs.readFileSync(path.join(renderDir, renderRel));
         const same = isBinary(want) ? want.equals(got) : canonYo(want.toString('utf8')) === canonRender(got.toString('utf8'));
         if (!same) diffs.push(`differs: ${rel}`);
