@@ -232,6 +232,43 @@ module.exports = {
     engines: '>=8.9.4 <9.0.0 || >=10.13.0 <11.0.0',
     templates: [...WEBPARTS_CLASSIC, KNOCKOUT, ...EXTENSIONS_CLASSIC, ...onPremTemplates([...WEBPARTS_CLASSIC, KNOCKOUT])]
   },
+  // As on 1.8.2, the 1.8 generators only create a library on the beta packages.
+  '1.8.1': {
+    node: '10.24.1', yo: '2.0.6', optionStyle: 'kebab', extraArgs: ['--no-skip-feature-deployment', '--no-is-domain-isolated'],
+    engines: '>=8.9.4 <9.0.0',
+    templates: [...WEBPARTS_CLASSIC, KNOCKOUT, ...EXTENSIONS_CLASSIC, ...onPremTemplates([...WEBPARTS_CLASSIC, KNOCKOUT])]
+  },
+  '1.8.0': {
+    node: '10.24.1', yo: '2.0.6', optionStyle: 'kebab', extraArgs: ['--no-skip-feature-deployment', '--no-is-domain-isolated'],
+    engines: '>=8.9.4 <9.0.0',
+    templates: [...WEBPARTS_CLASSIC, KNOCKOUT, ...EXTENSIONS_CLASSIC, ...onPremTemplates([...WEBPARTS_CLASSIC, KNOCKOUT])]
+  },
+  '1.7.1': {
+    node: '10.24.1', yo: '2.0.6', optionStyle: 'kebab', extraArgs: ['--no-skip-feature-deployment', '--no-is-domain-isolated'],
+    engines: '>=8.9.4 <9.0.0',
+    templates: [...WEBPARTS_CLASSIC, KNOCKOUT, ...EXTENSIONS_CLASSIC, ...onPremTemplates([...WEBPARTS_CLASSIC, KNOCKOUT])]
+  },
+  '1.7.0': {
+    node: '10.24.1', yo: '2.0.6', optionStyle: 'kebab', extraArgs: ['--no-skip-feature-deployment', '--no-is-domain-isolated'],
+    engines: '>=8.9.4 <9.0.0',
+    templates: [...WEBPARTS_CLASSIC, KNOCKOUT, ...EXTENSIONS_CLASSIC, ...onPremTemplates([...WEBPARTS_CLASSIC, KNOCKOUT])]
+  },
+  // Before 1.7 the only on-premises target is SharePoint 2016.
+  '1.6.0': {
+    node: '10.24.1', yo: '2.0.6', optionStyle: 'kebab', extraArgs: ['--no-skip-feature-deployment'],
+    engines: '>=6.9.1 <7.0.0 || >=8.9.4 <9.0.0',
+    templates: [...WEBPARTS_CLASSIC, KNOCKOUT, ...EXTENSIONS_CLASSIC, ...[...WEBPARTS_CLASSIC, KNOCKOUT].map(onprem)]
+  },
+  '1.5.1': {
+    node: '10.24.1', yo: '2.0.6', optionStyle: 'kebab', extraArgs: ['--no-skip-feature-deployment'],
+    engines: '>=6.9.1 <7.0.0 || >=8.9.4 <9.0.0',
+    templates: [...WEBPARTS_CLASSIC, KNOCKOUT, ...EXTENSIONS_CLASSIC, ...[...WEBPARTS_CLASSIC, KNOCKOUT].map(onprem)]
+  },
+  '1.5.0': {
+    node: '10.24.1', yo: '2.0.6', optionStyle: 'kebab', extraArgs: ['--no-skip-feature-deployment'],
+    engines: '>=6.9.1 <7.0.0 || >=8.9.4 <9.0.0',
+    templates: [...WEBPARTS_CLASSIC, KNOCKOUT, ...EXTENSIONS_CLASSIC, ...[...WEBPARTS_CLASSIC, KNOCKOUT].map(onprem)]
+  },
   '1.4.1': {
     node: '10.24.1', yo: '2.0.6', optionStyle: 'camel', extraArgs: ['--no-skipFeatureDeployment'],
     engines: '>=6.9.1 <7.0.0 || >=8.9.4 <9.0.0',
@@ -246,5 +283,20 @@ module.exports = {
       t('webpart-react-onprem', 'webpart', { componentType: 'webpart', framework: 'react', environment: 'onprem' }),
       t('webpart-knockout-onprem', 'webpart', { componentType: 'webpart', framework: 'knockout', environment: 'onprem' })
     ]
+  },
+  '1.4.0': {
+    node: '10.24.1', yo: '2.0.6', optionStyle: 'camel', extraArgs: ['--no-skipFeatureDeployment'],
+    engines: '>=6.9.1 <7.0.0',
+    templates: [...WEBPARTS_CLASSIC, KNOCKOUT, ...EXTENSIONS_CLASSIC, ...[...WEBPARTS_CLASSIC, KNOCKOUT].map(onprem)]
+  },
+  '1.3.4': {
+    node: '10.24.1', yo: '2.0.6', optionStyle: 'camel', extraArgs: ['--no-skipFeatureDeployment'],
+    engines: '>=6.9.1 <7.0.0',
+    templates: [...WEBPARTS_CLASSIC, KNOCKOUT, ...EXTENSIONS_CLASSIC, ...[...WEBPARTS_CLASSIC, KNOCKOUT].map(onprem)]
+  },
+  '1.3.2': {
+    node: '10.24.1', yo: '2.0.6', optionStyle: 'camel', extraArgs: ['--no-skipFeatureDeployment'],
+    engines: '>=6.9.1 <7.0.0',
+    templates: [...WEBPARTS_CLASSIC, KNOCKOUT, ...EXTENSIONS_CLASSIC, ...[...WEBPARTS_CLASSIC, KNOCKOUT].map(onprem)]
   }
 };
