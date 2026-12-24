@@ -1,0 +1,12 @@
+{
+  "$schema": "https://dev.office.com/json-schemas/spfx-build/package-solution.schema.json",
+  "solution": {
+    "name": "<%- escapeJsonString(libraryName) %>-client-side-solution",
+    "id": "<%= solutionId %>",
+    "version": "1.0.0.0",
+    "skipFeatureDeployment": false
+  },
+  "paths": {
+    "zippedPackage": "solution/<%- escapeJsonString(libraryName) %>.sppkg"
+  }
+}
