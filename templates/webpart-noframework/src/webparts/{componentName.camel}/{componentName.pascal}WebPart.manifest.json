@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../node_modules/@microsoft/sp-module-interfaces/lib/manifestSchemas/jsonSchemas/clientSideComponentManifestSchema.json",
+
+  "id": "<%= componentId %>",
+  "alias": "<%= componentAlias.pascal %>WebPart",
+  "componentType": "WebPart",
+  "version": "0.0.1",
+  "manifestVersion": 2,
+
+  "preconfiguredEntries": [{
+    "groupId": "<%= componentId %>",
+    "group": { "default": "Under Development" },
+    "title": { "default": "<%- escapeJsonString(componentName) %>" },
+    "description": { "default": "<%- escapeJsonString(componentDescription) %>" },
+    "officeFabricIconFontName": "Page",
+    "properties": {
+      "description": "<%- escapeJsonString(componentName) %>"
+    }
+  }]
+}
