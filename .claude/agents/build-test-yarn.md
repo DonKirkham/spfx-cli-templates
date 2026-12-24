@@ -87,6 +87,11 @@ worth fills the disk. The rest of the project and the logs stay. To look inside 
 after a failure, rerun that one template with `--keep-node-modules`, and delete the folder when
 you are done.
 
+The tool does not pass on package manager settings from the environment (`npm_config_*` and the
+like), and prints the ones it left out. The test is of the package manager's defaults, which is
+what a user of the template has. If a setting it left out turns out to be needed, that is a
+finding: give it as an option (`--install-arg=--config.<name>=<value>`) and report it.
+
 Every SPFx project serves on port 4321, so the tool lets only one serve at a time on the machine
 and waits its turn when another run is serving. If it reports that the port is already in use, a
 server from outside the tool is running: report it and do not stop a process you did not start.

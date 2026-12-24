@@ -57,10 +57,17 @@ function pnpmVersionFor(nodeMajor) {
 
 const fnm = (args) => ['fnm', ['exec', '--', ...args]];
 
+// Package manager settings that reach the tool through the environment (npm_config_*, which pnpm
+// and yarn read too) would be tested instead of the package manager's defaults, and a user of the
+// template does not have them. They are left out, and named once so that the run says so.
+const droppedConfig = Object.keys(process.env).filter((k) => /^(npm|pnpm|yarn)_config_/i.test(k));
+const childEnv = { ...process.env, CI: 'true' };
+for (const k of droppedConfig) delete childEnv[k];
+
 function run(dir, args, logFile, timeout) {
   const [cmd, full] = fnm(args);
   const started = Date.now();
-  const r = spawnSync(cmd, full, { cwd: dir, encoding: 'utf8', timeout, maxBuffer: 1 << 28, env: { ...process.env, CI: 'true' } });
+  const r = spawnSync(cmd, full, { cwd: dir, encoding: 'utf8', timeout, maxBuffer: 1 << 28, env: childEnv });
   const text = `$ ${args.join(' ')}\n${r.stdout || ''}${r.stderr || ''}${r.error ? `\n${r.error.message}\n` : ''}`;
   fs.writeFileSync(logFile, text);
   return { ok: r.status === 0, seconds: Math.round((Date.now() - started) / 1000), text };
@@ -69,7 +76,7 @@ function run(dir, args, logFile, timeout) {
 // pnpm and yarn are installed into the work folder, once per Node major, so that nothing global is
 // touched and the version suits the Node the project runs under.
 function packageManagerBin(dir, nodeMajor) {
-  if (pm === 'npm') return { bin: ['npm'], version: spawnSync(...fnm(['npm', '-v']), { cwd: dir, encoding: 'utf8' }).stdout.trim() };
+  if (pm === 'npm') return { bin: ['npm'], version: spawnSync(...fnm(['npm', '-v']), { cwd: dir, encoding: 'utf8', env: childEnv }).stdout.trim() };
   const spec = `${pm}@${pmVersionWanted || (pm === 'pnpm' ? pnpmVersionFor(nodeMajor) : '1')}`;
   const home = path.join(workDir, 'package-managers', `node${nodeMajor}-${spec.replace('@', '-')}`);
   const entry = path.join(home, 'node_modules', pm, 'bin', pm === 'pnpm' ? 'pnpm.cjs' : 'yarn.js');
@@ -79,11 +86,11 @@ function packageManagerBin(dir, nodeMajor) {
     fs.mkdirSync(home, { recursive: true });
     fs.writeFileSync(path.join(home, 'package.json'), '{"name":"package-manager","private":true}');
     // Run from the project folder so that fnm selects the project's Node, and install elsewhere.
-    const r = spawnSync(...fnm(['npm', 'install', '--prefix', home, '--no-audit', '--no-fund', spec]), { cwd: dir, encoding: 'utf8' });
+    const r = spawnSync(...fnm(['npm', 'install', '--prefix', home, '--no-audit', '--no-fund', spec]), { cwd: dir, encoding: 'utf8', env: childEnv });
     if (r.status !== 0 || !found()) throw new Error(`could not install ${spec}: ${(r.stderr || r.stdout || '').trim().split('\n').slice(-3).join(' | ')}`);
   }
   const bin = ['node', found()];
-  return { bin, version: spawnSync(...fnm([...bin, '-v']), { cwd: dir, encoding: 'utf8' }).stdout.trim() };
+  return { bin, version: spawnSync(...fnm([...bin, '-v']), { cwd: dir, encoding: 'utf8', env: childEnv }).stdout.trim() };
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -136,7 +143,7 @@ async function serve(dir, pmBin, pmVersion, scripts, logFile) {
     const out = fs.openSync(logFile, 'w');
     fs.writeSync(out, `$ ${args.join(' ')}\n`);
     const [cmd, full] = fnm(args);
-    const child = spawn(cmd, full, { cwd: dir, detached: true, stdio: ['ignore', out, out], env: { ...process.env, CI: 'true' } });
+    const child = spawn(cmd, full, { cwd: dir, detached: true, stdio: ['ignore', out, out], env: childEnv });
     let exited = null;
     child.on('exit', (code, signal) => { exited = { code, signal }; });
     let served = null;
@@ -168,6 +175,7 @@ function errorLines(log) {
 const warningCount = (log) => log.split(/\r?\n/).filter((l) => /^(\[[^\]]*\] )?Warning( -|:)/.test(l.replace(/\u001b\[[0-9;]*m/g, '').trim())).length;
 
 async function main() {
+  if (droppedConfig.length) console.log(`Not passed on to ${pm}: ${droppedConfig.map((k) => `${k}=${process.env[k]}`).join(', ')}\n`);
   const root = path.resolve(templatesDir);
   const names = fs.readdirSync(root).filter((n) => fs.existsSync(path.join(root, n, 'template.json'))).sort()
     .filter((n) => !only.length || only.includes(n));
@@ -193,7 +201,7 @@ async function main() {
       result.steps.create = { ok: true };
 
       const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
-      const nodeRun = spawnSync(...fnm(['node', '-v']), { cwd: dir, encoding: 'utf8' });
+      const nodeRun = spawnSync(...fnm(['node', '-v']), { cwd: dir, encoding: 'utf8', env: childEnv });
       const node = (nodeRun.stdout || '').trim();
       result.engines = pkg.engines && pkg.engines.node;
       if (nodeRun.status !== 0 || !/^v\d+/.test(node)) {
