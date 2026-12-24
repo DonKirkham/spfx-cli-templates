@@ -182,5 +182,5 @@ exceptions:
   a Node from it. The generator wrote `>=0.10.0` for 1.4.1 and no entry at all for 1.15.2.
 - On 1.15.2, `eslint` is pinned to 8.7.0 in `devDependencies`.
 
-The last two are edits made by hand to the templates. `templatize.js` does not make them, so
-regenerating a version loses them, and `verify.js` reports them as differences.
+The last two come from the `engines` and `pins` entries for the version in
+`.claude/tools/matrix.js`. `templatize.js` applies them, and `verify.js` expects them.
