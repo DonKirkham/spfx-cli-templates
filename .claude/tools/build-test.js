@@ -159,7 +159,8 @@ async function serve(dir, pmBin, pmVersion, scripts, logFile) {
     fs.closeSync(out);
     const seconds = Math.round((Date.now() - started) / 1000);
     const log = fs.readFileSync(logFile, 'utf8');
-    const errors = errorLines(log);
+    // yarn reports the server being stopped by the tool as a failed command. That is not an error.
+    const errors = errorLines(log).filter((l) => !/Command failed with signal "SIG(TERM|KILL)"/.test(l));
     if (!served) return { ok: false, seconds, reason: exited && Date.now() - started < SERVE_TIMEOUT ? `server exited (${exited.code === null ? exited.signal : exited.code}) before serving` : 'nothing served before the timeout' };
     if (errors.length) return { ok: false, seconds, reason: `served ${served}, but the log has errors: ${errors[0]}` };
     return { ok: true, seconds, served };
