@@ -33,6 +33,10 @@ const EXTENSIONS_MODERN = [
 const LIBRARY = t('library', 'library', { componentType: 'library' });
 
 const ACES_MODERN = [ace('generic-card', 'Generic'), ace('search-card', 'Search'), ace('data-visualization', 'DataVisualization')];
+// 1.18 has the Generic and Search cards but not yet the data visualization card.
+const ACES_1_18 = [ace('generic-card', 'Generic'), ace('search-card', 'Search')];
+// Up to 1.17 the generator offered three card views instead.
+const ACES_CARD_VIEWS = [ace('generic-card', 'Basic'), ace('generic-image-card', 'Image'), ace('generic-primarytext-card', 'PrimaryText')];
 
 module.exports = {
   // From 1.22.0 the generator scaffolds Heft tooling unless given --use-gulp. These are the Heft
@@ -87,13 +91,63 @@ module.exports = {
     engines: '>=18.17.1 <19.0.0',
     templates: [...WEBPARTS_MODERN, ...EXTENSIONS_MODERN, LIBRARY, ...ACES_MODERN]
   },
+  '1.18.2': {
+    node: '18.20.8', yo: '4.3.1', optionStyle: 'kebab', extraArgs: [],
+    engines: '>=18.17.1 <19.0.0',
+    templates: [...WEBPARTS_MODERN, ...EXTENSIONS_MODERN, LIBRARY, ...ACES_1_18]
+  },
+  '1.18.1': {
+    node: '18.20.8', yo: '4.3.1', optionStyle: 'kebab', extraArgs: [],
+    engines: '>=18.17.1 <19.0.0',
+    templates: [...WEBPARTS_MODERN, ...EXTENSIONS_MODERN, LIBRARY, ...ACES_1_18]
+  },
+  // The 1.18.0 generator also runs under Node 16; Node 18 is what the later 1.18 patches need.
+  '1.18.0': {
+    node: '18.20.8', yo: '4.3.1', optionStyle: 'kebab', extraArgs: [],
+    engines: '>=16.13.0 <17.0.0 || >=18.17.1 <19.0.0',
+    templates: [...WEBPARTS_MODERN, ...EXTENSIONS_MODERN, LIBRARY, ...ACES_1_18]
+  },
+  '1.17.4': {
+    node: '16.20.2', yo: '4.3.1', optionStyle: 'kebab', extraArgs: [],
+    engines: '>=12.13.0 <13.0.0 || >=14.15.0 <15.0.0 || >=16.13.0 <17.0.0',
+    templates: [...WEBPARTS_MODERN, ...EXTENSIONS_MODERN, LIBRARY, ...ACES_CARD_VIEWS]
+  },
+  '1.17.3': {
+    node: '16.20.2', yo: '4.3.1', optionStyle: 'kebab', extraArgs: [],
+    engines: '>=12.13.0 <13.0.0 || >=14.15.0 <15.0.0 || >=16.13.0 <17.0.0',
+    templates: [...WEBPARTS_MODERN, ...EXTENSIONS_MODERN, LIBRARY, ...ACES_CARD_VIEWS]
+  },
+  '1.17.2': {
+    node: '16.20.2', yo: '4.3.1', optionStyle: 'kebab', extraArgs: [],
+    engines: '>=12.13.0 <13.0.0 || >=14.15.0 <15.0.0 || >=16.13.0 <17.0.0',
+    templates: [...WEBPARTS_MODERN, ...EXTENSIONS_MODERN, LIBRARY, ...ACES_CARD_VIEWS]
+  },
+  '1.17.1': {
+    node: '16.20.2', yo: '4.3.1', optionStyle: 'kebab', extraArgs: [],
+    engines: '>=12.13.0 <13.0.0 || >=14.15.0 <15.0.0 || >=16.13.0 <17.0.0',
+    templates: [...WEBPARTS_MODERN, ...EXTENSIONS_MODERN, LIBRARY, ...ACES_CARD_VIEWS]
+  },
+  '1.17.0': {
+    node: '16.20.2', yo: '4.3.1', optionStyle: 'kebab', extraArgs: [],
+    engines: '>=12.13.0 <13.0.0 || >=14.15.0 <15.0.0 || >=16.13.0 <17.0.0',
+    templates: [...WEBPARTS_MODERN, ...EXTENSIONS_MODERN, LIBRARY, ...ACES_CARD_VIEWS]
+  },
+  '1.16.1': {
+    node: '16.20.2', yo: '4.3.1', optionStyle: 'kebab', extraArgs: [],
+    engines: '>=12.13.0 <13.0.0 || >=14.15.0 <15.0.0 || >=16.13.0 <17.0.0',
+    templates: [...WEBPARTS_MODERN, ...EXTENSIONS_MODERN, LIBRARY, ...ACES_CARD_VIEWS]
+  },
+  '1.16.0': {
+    node: '16.20.2', yo: '4.3.1', optionStyle: 'kebab', extraArgs: [],
+    engines: '>=12.13.0 <13.0.0 || >=14.15.0 <15.0.0 || >=16.13.0 <17.0.0',
+    templates: [...WEBPARTS_MODERN, ...EXTENSIONS_MODERN, LIBRARY, ...ACES_CARD_VIEWS]
+  },
   '1.15.2': {
     node: '16.20.2', yo: '4.3.1', optionStyle: 'kebab', extraArgs: [],
     engines: '>=12.13.0 <13.0.0 || >=14.15.0 <15.0.0 || >=16.13.0 <17.0.0',
     // Without it npm also installs a newer eslint, and the lint step crashes in getFirstToken.
     pins: [{ name: 'eslint', version: '8.7.0', before: 'gulp' }],
-    templates: [...WEBPARTS_MODERN, ...EXTENSIONS_MODERN, LIBRARY,
-      ace('generic-card', 'Basic'), ace('generic-image-card', 'Image'), ace('generic-primarytext-card', 'PrimaryText')]
+    templates: [...WEBPARTS_MODERN, ...EXTENSIONS_MODERN, LIBRARY, ...ACES_CARD_VIEWS]
   },
   '1.4.1': {
     node: '10.24.1', yo: '2.0.6', optionStyle: 'camel', extraArgs: ['--no-skipFeatureDeployment'],
