@@ -4,7 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const { INPUT_SETS } = require('./inputs');
-const { GUID_RE, walk, isBinary, guidsIn, readKnownGuids, casings, configFor } = require('./lib');
+const { GUID_RE, walk, isBinary, guidsIn, readKnownGuids, casings, configFor, adjustPackageJson } = require('./lib');
 
 const [version, workDir, templatesDir] = process.argv.slice(2);
 const config = configFor(version);
@@ -81,6 +81,7 @@ for (const t of config.templates) {
     const buf = fs.readFileSync(path.join(srcA, rel));
     if (isBinary(buf)) { fs.writeFileSync(out, buf); continue; }
     let text = templatizeText(rel, buf.toString('utf8'), ids);
+    if (rel === 'package.json') text = adjustPackageJson(text, config);
     for (const g of inline) {
       if (text.toLowerCase().includes(g)) notes.push(`${t.name}/${rel}: extra random GUID generated in place with crypto.randomUUID()`);
       text = text.replace(new RegExp(g, 'gi'), '<%= crypto.randomUUID() %>');
