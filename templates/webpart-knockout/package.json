@@ -1,0 +1,35 @@
+{
+  "name": "<%- escapeJsonString(libraryName) %>",
+  "version": "0.0.1",
+  "private": true,
+  "main": "lib/index.js",
+  "engines": {
+    "node": ">=8.9.4 <9.0.0 || >=10.13.0 <11.0.0"
+  },
+  "scripts": {
+    "build": "gulp bundle",
+    "clean": "gulp clean",
+    "test": "gulp test"
+  },
+  "dependencies": {
+    "knockout": "3.4.0",
+    "@types/knockout": "3.4.39",
+    "@microsoft/sp-core-library": "<%= spfxVersion %>",
+    "@microsoft/sp-webpart-base": "<%= spfxVersion %>",
+    "@microsoft/sp-lodash-subset": "<%= spfxVersion %>",
+    "@microsoft/sp-office-ui-fabric-core": "<%= spfxVersion %>",
+    "@types/webpack-env": "1.13.1",
+    "@types/es6-promise": "0.0.33"
+  },
+  "devDependencies": {
+    "@microsoft/sp-build-web": "<%= spfxVersion %>",
+    "@microsoft/sp-tslint-rules": "<%= spfxVersion %>",
+    "@microsoft/sp-module-interfaces": "<%= spfxVersion %>",
+    "@microsoft/sp-webpart-workbench": "<%= spfxVersion %>",
+    "@microsoft/rush-stack-compiler-2.9": "0.7.16",
+    "gulp": "~3.9.1",
+    "@types/chai": "3.4.34",
+    "@types/mocha": "2.2.38",
+    "ajv": "~5.2.2"
+  }
+}
