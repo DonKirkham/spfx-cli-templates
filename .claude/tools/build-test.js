@@ -15,12 +15,15 @@ const { INPUT_SETS } = require('./inputs');
 //   --pm-version=<version>  use this version of pnpm or yarn, not the newest that suits the Node
 //   --install-arg=<arg>     add an argument to the install command; repeat it for several
 //   --label=<name>          keep this run apart from the plain one, in build/<pm>-<name>/
-const USAGE = 'Usage: node .claude/tools/build-test.js [--pm-version=<v>] [--install-arg=<arg>]... [--label=<name>] <npm|pnpm|yarn> <workDir> <templatesDir> <path-to-spfx-bin> [templateName...]';
+//   --keep-node-modules     leave each project's node_modules in place; by default it is deleted
+//                           after the template's test, because a version's worth fills the disk
+const USAGE = 'Usage: node .claude/tools/build-test.js [--pm-version=<v>] [--install-arg=<arg>]... [--label=<name>] [--keep-node-modules] <npm|pnpm|yarn> <workDir> <templatesDir> <path-to-spfx-bin> [templateName...]';
 const optionValues = (name) => process.argv.slice(2).filter((a) => a.startsWith(`--${name}=`)).map((a) => a.slice(name.length + 3));
-const [pm, workDir, templatesDir, spfxBin, ...only] = process.argv.slice(2).filter((a) => !/^--(pm-version|install-arg|label)=/.test(a));
+const [pm, workDir, templatesDir, spfxBin, ...only] = process.argv.slice(2).filter((a) => a !== '--keep-node-modules' && !/^--(pm-version|install-arg|label)=/.test(a));
 const pmVersionWanted = optionValues('pm-version')[0];
 const installArgs = optionValues('install-arg');
 const label = optionValues('label')[0];
+const keepNodeModules = process.argv.includes('--keep-node-modules');
 if (!['npm', 'pnpm', 'yarn'].includes(pm) || !spfxBin || (pmVersionWanted && pm === 'npm') || (label && !/^[\w.-]+$/.test(label))) {
   console.error(USAGE);
   process.exit(2);
@@ -224,6 +227,7 @@ async function main() {
     } catch (e) {
       fail(result.failed || 'tool', e.message);
     } finally {
+      if (!keepNodeModules) fs.rmSync(path.join(dir, 'node_modules'), { recursive: true, force: true });
       const st = result.steps;
       const cell = (k) => (st[k] ? (st[k].ok ? `${k} ok${st[k].seconds !== undefined ? ` ${st[k].seconds}s` : ''}` : `${k} FAILED`) : `${k} -`);
       console.log(`${result.failed ? 'FAIL' : 'ok  '} ${name}  [node ${result.node || '?'}, ${pm} ${result.packageManagerVersion || '?'}]  ${['install', 'build', 'serve'].map(cell).join(', ')}`

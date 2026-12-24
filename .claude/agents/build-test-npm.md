@@ -78,6 +78,11 @@ It prints one line per template, and for a failure the step, the first error and
 logs (`create.log`, `install.log`, `build.log`, `serve.log`). `$WORK/build/npm/results.json`
 holds the same in full. Each step stops the template at the first failure.
 
+The tool deletes each project's `node_modules` when its test is over, because a whole version's
+worth fills the disk. The rest of the project and the logs stay. To look inside `node_modules`
+after a failure, rerun that one template with `--keep-node-modules`, and delete the folder when
+you are done.
+
 Every SPFx project serves on port 4321, so the tool lets only one serve at a time on the machine
 and waits its turn when another run is serving. If it reports that the port is already in use, a
 server from outside the tool is running: report it and do not stop a process you did not start.
