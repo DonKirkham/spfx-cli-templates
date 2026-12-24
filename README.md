@@ -92,8 +92,9 @@ install and build run afterwards under the solution's own Node.
    npm run build
    ```
 
-   Every template on every branch was scaffolded, installed and built this way in December 2026,
-   under the Node fnm selected. All built cleanly except `extension-search-query-modifier` on
+   Every template on the 1.4.1, 1.15.2, 1.21.1, 1.23.2 and 1.24.1-and-later branches was
+   scaffolded, installed and built this way in December 2026, under the Node fnm selected. All
+   built cleanly except `extension-search-query-modifier` on
    1.15.2: `@microsoft/sp-search-extensibility` 1.15.2 exports the types it needs only in its beta
    typings, so TypeScript fails.
 
@@ -110,6 +111,9 @@ install and build run afterwards under the solution's own Node.
 | `version/X.Y.Z-tag.N` | branch | Templates for a prerelease, such as `version/1.25.0-beta.0`. |
 
 Every version branch is `main` plus a `templates/` folder.
+
+From 1.22.0 the generator scaffolds Heft tooling unless given `--use-gulp`. The templates for
+1.22.0 and later are those Heft solutions; there are no gulp variants.
 
 The CLI treats any folder that contains a `template.json` as a template, so the `templates/`
 folder is a convention, not a requirement.
