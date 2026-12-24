@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "entry": "./lib/webparts/<%= componentName.camel %>/<%= componentName.pascal %>WebPart.js",
+      "manifest": "./src/webparts/<%= componentName.camel %>/<%= componentName.pascal %>WebPart.manifest.json",
+      "outputPath": "./dist/<%= componentName.hyphen %>-web-part.js"
+    }
+  ],
+  "externals": {},
+  "localizedResources": {
+    "<%= componentName.pascal %>WebPartStrings": "webparts/<%= componentName.camel %>/loc/{locale}.js"
+  }
+}
