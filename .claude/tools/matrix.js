@@ -34,13 +34,13 @@ const LIBRARY = t('library', 'library', { componentType: 'library' });
 
 module.exports = {
   '1.21.1': {
-    node: '22.23.3', yo: '5', optionStyle: 'kebab', extraArgs: [],
+    node: '22.24.0', yo: '5', optionStyle: 'kebab', extraArgs: [],
     engines: '>=22.14.0 < 23.0.0',
     templates: [...WEBPARTS_MODERN, ...EXTENSIONS_MODERN, LIBRARY,
       ace('generic-card', 'Generic'), ace('search-card', 'Search'), ace('data-visualization', 'DataVisualization')]
   },
   '1.15.2': {
-    node: '16.20.1', yo: '4.3.1', optionStyle: 'kebab', extraArgs: [],
+    node: '16.20.2', yo: '4.3.1', optionStyle: 'kebab', extraArgs: [],
     engines: '>=12.13.0 <13.0.0 || >=14.15.0 <15.0.0 || >=16.13.0 <17.0.0',
     // Without it npm also installs a newer eslint, and the lint step crashes in getFirstToken.
     pins: [{ name: 'eslint', version: '8.7.0', before: 'gulp' }],
