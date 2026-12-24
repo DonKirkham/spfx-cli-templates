@@ -121,6 +121,11 @@ solutions use the SPFx 1.4.1 and 1.1.0 packages, so they are separate templates,
 cannot create are missing: a library on 1.8.2, which it only offers on beta packages, and the
 SharePoint 2019 command set on 1.12.0 and 1.12.1, where the generator fails.
 
+The oldest generators create less. 1.0 has web parts only. 1.1.0 and 1.1.1 have web parts only
+here: they create an extension only by prompting, and fail on some. Up to 1.2.0 there are no
+on-premises templates, because those generators create a SharePoint Online solution whatever
+environment they are given as an option.
+
 The CLI treats any folder that contains a `template.json` as a template, so the `templates/`
 folder is a convention, not a requirement.
 

@@ -66,6 +66,14 @@ const ACES_CARD_VIEWS = [ace('generic-card', 'Basic'), ace('generic-image-card',
 module.exports = {
   // From 1.22.0 the generator scaffolds Heft tooling unless given --use-gulp. These are the Heft
   // solutions, its default.
+  '1.24.0': {
+    node: '22.24.0', yo: '5', optionStyle: 'kebab', extraArgs: [],
+    engines: '>=18.17.1 <19.0.0 || >=22.14.0 <23.0.0 || >=24.0.0 <25.0.0 || >=26.0.0 <27.0.0',
+    templates: [...WEBPARTS_MODERN, ...EXTENSIONS_MODERN, LIBRARY, ...ACES_MODERN,
+      t('copilot-component-minimal', 'copilot', { componentType: 'copilotComponent', framework: 'minimal' }),
+      t('copilot-component-noframework', 'copilot', { componentType: 'copilotComponent', framework: 'none' }),
+      t('copilot-component-react', 'copilot', { componentType: 'copilotComponent', framework: 'react' })]
+  },
   '1.23.2': {
     node: '22.24.0', yo: '5', optionStyle: 'kebab', extraArgs: [],
     engines: '>=22.14.0 < 23.0.0',
@@ -298,5 +306,58 @@ module.exports = {
     node: '10.24.1', yo: '2.0.6', optionStyle: 'camel', extraArgs: ['--no-skipFeatureDeployment'],
     engines: '>=6.9.1 <7.0.0',
     templates: [...WEBPARTS_CLASSIC, KNOCKOUT, ...EXTENSIONS_CLASSIC, ...[...WEBPARTS_CLASSIC, KNOCKOUT].map(onprem)]
+  },
+  '1.3.1': {
+    node: '10.24.1', yo: '2.0.6', optionStyle: 'camel', extraArgs: ['--no-skipFeatureDeployment'],
+    engines: '>=6.9.1 <7.0.0',
+    templates: [...WEBPARTS_CLASSIC, KNOCKOUT, ...EXTENSIONS_CLASSIC, ...[...WEBPARTS_CLASSIC, KNOCKOUT].map(onprem)]
+  },
+  '1.3.0': {
+    node: '10.24.1', yo: '2.0.6', optionStyle: 'camel', extraArgs: ['--no-skipFeatureDeployment'],
+    engines: '>=6.9.1 <7.0.0',
+    templates: [...WEBPARTS_CLASSIC, KNOCKOUT, ...EXTENSIONS_CLASSIC, ...[...WEBPARTS_CLASSIC, KNOCKOUT].map(onprem)]
+  },
+  // Up to 1.2.0 the generator creates for SharePoint Online whatever environment it is given, so
+  // there are no on-premises templates. Extensions are still a preview here.
+  '1.2.0': {
+    node: '10.24.1', yo: '2.0.6', optionStyle: 'camel', extraArgs: ['--no-skipFeatureDeployment'],
+    engines: '>=6.9.1 <7.0.0',
+    templates: [...WEBPARTS_CLASSIC, KNOCKOUT, ...EXTENSIONS_CLASSIC]
+  },
+  // The 1.1 generators always write into the current folder.
+  '1.1.3': {
+    node: '10.24.1', yo: '2.0.6', optionStyle: 'camel', extraArgs: ['--no-skipFeatureDeployment'],
+    currentFolder: true,
+    engines: '>=6.9.1 <7.0.0',
+    templates: [...WEBPARTS_CLASSIC, KNOCKOUT, ...EXTENSIONS_CLASSIC]
+  },
+  // 1.1.1 and 1.1.0 only create an extension by prompting for its type, and fail on the React ones.
+  '1.1.1': {
+    node: '10.24.1', yo: '2.0.6', optionStyle: 'camel', extraArgs: ['--no-skipFeatureDeployment'],
+    currentFolder: true,
+    engines: '>=6.9.1 <7.0.0',
+    templates: [...WEBPARTS_CLASSIC, KNOCKOUT]
+  },
+  '1.1.0': {
+    node: '10.24.1', yo: '2.0.6', optionStyle: 'camel', extraArgs: ['--no-skipFeatureDeployment'],
+    currentFolder: true,
+    engines: '>=6.9.1 <7.0.0',
+    templates: [...WEBPARTS_CLASSIC, KNOCKOUT]
+  },
+  // 1.0 creates web parts only, and for SharePoint Online only.
+  '1.0.2': {
+    node: '10.24.1', yo: '2.0.6', optionStyle: 'camel', extraArgs: [],
+    engines: '>=6.9.1 <7.0.0',
+    templates: [...WEBPARTS_CLASSIC, KNOCKOUT]
+  },
+  '1.0.1': {
+    node: '10.24.1', yo: '2.0.6', optionStyle: 'camel', extraArgs: [],
+    engines: '>=6.9.1 <7.0.0',
+    templates: [...WEBPARTS_CLASSIC, KNOCKOUT]
+  },
+  '1.0.0': {
+    node: '10.24.1', yo: '2.0.6', optionStyle: 'camel', extraArgs: [],
+    engines: '>=6.9.1 <7.0.0',
+    templates: [...WEBPARTS_CLASSIC, KNOCKOUT]
   }
 };
