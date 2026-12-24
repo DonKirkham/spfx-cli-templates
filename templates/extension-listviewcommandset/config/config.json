@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "entry": "./lib/extensions/<%= componentName.camel %>/<%= componentName.pascal %>CommandSet.js",
+      "manifest": "./src/extensions/<%= componentName.camel %>/<%= componentName.pascal %>CommandSet.manifest.json",
+      "outputPath": "./dist/<%= componentName.hyphen %>.bundle.js"
+    }
+  ],
+  "externals": {},
+  "localizedResources": {
+    "<%= componentName.camel %>Strings": "extensions/<%= componentName.camel %>/loc/{locale}.js"
+  }
+}
