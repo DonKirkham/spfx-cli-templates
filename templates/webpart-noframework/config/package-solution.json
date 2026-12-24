@@ -1,0 +1,10 @@
+{
+  "solution": {
+    "name": "<%- escapeJsonString(libraryName) %>-client-side-solution",
+    "id": "<%= solutionId %>",
+    "version": "1.0.0.0"
+  },
+  "paths": {
+    "zippedPackage": "solution/<%- escapeJsonString(libraryName) %>.sppkg"
+  }
+}
