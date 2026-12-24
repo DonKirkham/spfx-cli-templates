@@ -154,6 +154,25 @@ version listed for it in `.claude/tools/matrix.js`, using `fnm`, so that version
 `fnm`. It installs the generator inside the work folder and stops if any other generator version
 ends up running.
 
+## How templates are tested
+
+Reproducing the generator says nothing about whether a project still installs and builds today.
+`.claude/tools/build-test.js` tests that for one package manager: it scaffolds every template of a
+version with `spfx create`, installs its dependencies, runs its `build` script and starts the local
+server, under the Node that fnm selects from the project's `engines.node`.
+
+```bash
+WORK=/path/to/scratch/1.23.2      # outside this repo
+mkdir -p "$WORK/src" && git archive origin/version/1.23.2 templates | tar x -C "$WORK/src"
+node .claude/tools/build-test.js npm "$WORK" "$WORK/src/templates" /path/to/node_modules/@microsoft/spfx-cli/bin/spfx
+```
+
+The first argument is `npm`, `pnpm` or `yarn` (classic). pnpm and yarn are installed into the work
+folder, in a version that suits the project's Node. `--pm-version` and `--install-arg` try another
+version or an install option when a package manager fails: the templates are not changed to suit
+one. The `build-test-npm`, `build-test-pnpm` and `build-test-yarn` agents in `.claude/agents/` run
+the tool for a version and report the cause of each failure.
+
 ## How templates are made: 1.24.1 and later
 
 Microsoft publishes these templates on moving branches of SharePoint/spfx. Each branch here is a
