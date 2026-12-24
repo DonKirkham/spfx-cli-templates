@@ -1,0 +1,244 @@
+// Proves that a template gives a working project: scaffolds it with spfx-cli, installs its
+// dependencies with one package manager, builds it and starts the local server.
+// Run this under a current Node; each project's commands run under the Node that fnm selects from
+// the project's own engines.node, as they would for a user.
+// Usage: node .claude/tools/build-test.js <npm|pnpm|yarn> <workDir> <templatesDir> <path-to-spfx-bin> [templateName...]
+'use strict';
+const { spawn, spawnSync } = require('child_process');
+const fs = require('fs');
+const https = require('https');
+const os = require('os');
+const path = require('path');
+const { INPUT_SETS } = require('./inputs');
+
+// Options, for finding out what makes a failing package manager work:
+//   --pm-version=<version>  use this version of pnpm or yarn, not the newest that suits the Node
+//   --install-arg=<arg>     add an argument to the install command; repeat it for several
+//   --label=<name>          keep this run apart from the plain one, in build/<pm>-<name>/
+//   --keep-node-modules     leave each project's node_modules in place; by default it is deleted
+//                           after the template's test, because a version's worth fills the disk
+const USAGE = 'Usage: node .claude/tools/build-test.js [--pm-version=<v>] [--install-arg=<arg>]... [--label=<name>] [--keep-node-modules] <npm|pnpm|yarn> <workDir> <templatesDir> <path-to-spfx-bin> [templateName...]';
+const optionValues = (name) => process.argv.slice(2).filter((a) => a.startsWith(`--${name}=`)).map((a) => a.slice(name.length + 3));
+const [pm, workDir, templatesDir, spfxBin, ...only] = process.argv.slice(2).filter((a) => a !== '--keep-node-modules' && !/^--(pm-version|install-arg|label)=/.test(a));
+const pmVersionWanted = optionValues('pm-version')[0];
+const installArgs = optionValues('install-arg');
+const label = optionValues('label')[0];
+const keepNodeModules = process.argv.includes('--keep-node-modules');
+if (!['npm', 'pnpm', 'yarn'].includes(pm) || !spfxBin || (pmVersionWanted && pm === 'npm') || (label && !/^[\w.-]+$/.test(label))) {
+  console.error(USAGE);
+  process.exit(2);
+}
+if ((pmVersionWanted || installArgs.length) && !label) { console.error(`${USAGE}\nGive --label with --pm-version or --install-arg, so the plain run's results are kept.`); process.exit(2); }
+const runName = label ? `${pm}-${label}` : pm;
+
+const INSTALL_TIMEOUT = 30 * 60 * 1000;
+const BUILD_TIMEOUT = 15 * 60 * 1000;
+const SERVE_TIMEOUT = 5 * 60 * 1000;
+const SERVE_PORT = 4321;
+// gulp serve publishes the manifests at the first path, heft start at the second.
+const SERVE_PATHS = ['/temp/manifests.js', '/temp/build/manifests.js'];
+// Every SPFx project serves on the same port, so only one may be serving on this machine at a time.
+const SERVE_LOCK = path.join(os.tmpdir(), 'spfx-build-test-serve.lock');
+const inputs = INPUT_SETS.a;
+const NETWORK_ERROR = /\b(ETIMEDOUT|ECONNRESET|ECONNREFUSED|EAI_AGAIN|ENOTFOUND|ERR_SOCKET_TIMEOUT|ESOCKETTIMEDOUT)\b/;
+
+// The newest pnpm that runs on a given Node major. yarn is always classic (1.x), which is what
+// the generator's "yarn" choice meant and which runs on every Node SPFx has supported.
+function pnpmVersionFor(nodeMajor) {
+  if (nodeMajor >= 20) return '10';
+  if (nodeMajor >= 18) return '9';
+  if (nodeMajor >= 16) return '8';
+  if (nodeMajor >= 14) return '7';
+  if (nodeMajor >= 12) return '6';
+  if (nodeMajor >= 10) return '5';
+  if (nodeMajor >= 8) return '3';
+  return '2';
+}
+
+const fnm = (args) => ['fnm', ['exec', '--', ...args]];
+
+function run(dir, args, logFile, timeout) {
+  const [cmd, full] = fnm(args);
+  const started = Date.now();
+  const r = spawnSync(cmd, full, { cwd: dir, encoding: 'utf8', timeout, maxBuffer: 1 << 28, env: { ...process.env, CI: 'true' } });
+  const text = `$ ${args.join(' ')}\n${r.stdout || ''}${r.stderr || ''}${r.error ? `\n${r.error.message}\n` : ''}`;
+  fs.writeFileSync(logFile, text);
+  return { ok: r.status === 0, seconds: Math.round((Date.now() - started) / 1000), text };
+}
+
+// pnpm and yarn are installed into the work folder, once per Node major, so that nothing global is
+// touched and the version suits the Node the project runs under.
+function packageManagerBin(dir, nodeMajor) {
+  if (pm === 'npm') return { bin: ['npm'], version: spawnSync(...fnm(['npm', '-v']), { cwd: dir, encoding: 'utf8' }).stdout.trim() };
+  const spec = `${pm}@${pmVersionWanted || (pm === 'pnpm' ? pnpmVersionFor(nodeMajor) : '1')}`;
+  const home = path.join(workDir, 'package-managers', `node${nodeMajor}-${spec.replace('@', '-')}`);
+  const entry = path.join(home, 'node_modules', pm, 'bin', pm === 'pnpm' ? 'pnpm.cjs' : 'yarn.js');
+  const legacyEntry = path.join(home, 'node_modules', pm, 'bin', 'pnpm.js');
+  const found = () => [entry, legacyEntry].find((p) => fs.existsSync(p));
+  if (!found()) {
+    fs.mkdirSync(home, { recursive: true });
+    fs.writeFileSync(path.join(home, 'package.json'), '{"name":"package-manager","private":true}');
+    // Run from the project folder so that fnm selects the project's Node, and install elsewhere.
+    const r = spawnSync(...fnm(['npm', 'install', '--prefix', home, '--no-audit', '--no-fund', spec]), { cwd: dir, encoding: 'utf8' });
+    if (r.status !== 0 || !found()) throw new Error(`could not install ${spec}: ${(r.stderr || r.stdout || '').trim().split('\n').slice(-3).join(' | ')}`);
+  }
+  const bin = ['node', found()];
+  return { bin, version: spawnSync(...fnm([...bin, '-v']), { cwd: dir, encoding: 'utf8' }).stdout.trim() };
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function probe(urlPath) {
+  return new Promise((resolve) => {
+    const req = https.get({ host: 'localhost', port: SERVE_PORT, path: urlPath, rejectUnauthorized: false, timeout: 5000 }, (res) => {
+      res.resume();
+      resolve(res.statusCode);
+    });
+    req.on('timeout', () => req.destroy());
+    req.on('error', () => resolve(0));
+  });
+}
+
+async function portInUse() {
+  for (const p of SERVE_PATHS) if (await probe(p)) return true;
+  return false;
+}
+
+async function withServeLock(fn) {
+  for (;;) {
+    try { fs.mkdirSync(SERVE_LOCK); break; } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+      // A lock left behind by a run that was killed.
+      const age = Date.now() - fs.statSync(SERVE_LOCK).mtimeMs;
+      if (age > SERVE_TIMEOUT + 120000) { fs.rmSync(SERVE_LOCK, { recursive: true, force: true }); continue; }
+      await sleep(3000);
+    }
+  }
+  try { return await fn(); } finally { fs.rmSync(SERVE_LOCK, { recursive: true, force: true }); }
+}
+
+// Starts the local server the way the project's own scripts do, waits until it serves the
+// component manifests, then stops it.
+async function serve(dir, pmBin, pmVersion, scripts, logFile) {
+  let args;
+  // npm needs `--` in front of arguments meant for the script, and so does pnpm before 7. Later
+  // pnpm and yarn hand everything after the script name to it, a `--` included.
+  const sep = pm === 'npm' || (pm === 'pnpm' && Number(pmVersion.split('.')[0]) < 7) ? ['--'] : [];
+  if (scripts.start) args = [...pmBin, 'run', 'start', ...sep, '--nobrowser'];
+  else if (scripts.serve) args = [...pmBin, 'run', 'serve', ...sep, '--nobrowser'];
+  else args = ['node', 'node_modules/gulp/bin/gulp.js', 'serve', '--nobrowser'];
+  return withServeLock(async () => {
+    const started = Date.now();
+    if (await portInUse()) {
+      fs.writeFileSync(logFile, `Port ${SERVE_PORT} is already serving something else; not started.\n`);
+      return { ok: false, seconds: 0, reason: `port ${SERVE_PORT} already in use` };
+    }
+    const out = fs.openSync(logFile, 'w');
+    fs.writeSync(out, `$ ${args.join(' ')}\n`);
+    const [cmd, full] = fnm(args);
+    const child = spawn(cmd, full, { cwd: dir, detached: true, stdio: ['ignore', out, out], env: { ...process.env, CI: 'true' } });
+    let exited = null;
+    child.on('exit', (code, signal) => { exited = { code, signal }; });
+    let served = null;
+    while (!served && !exited && Date.now() - started < SERVE_TIMEOUT) {
+      await sleep(2000);
+      for (const p of SERVE_PATHS) if (!served && (await probe(p)) === 200) served = p;
+    }
+    if (!exited) {
+      try { process.kill(-child.pid, 'SIGTERM'); } catch (e) { /* already gone */ }
+      for (let i = 0; i < 20 && !exited; i++) await sleep(500);
+      if (!exited) { try { process.kill(-child.pid, 'SIGKILL'); } catch (e) { /* already gone */ } }
+    }
+    fs.closeSync(out);
+    const seconds = Math.round((Date.now() - started) / 1000);
+    const log = fs.readFileSync(logFile, 'utf8');
+    const errors = errorLines(log);
+    if (!served) return { ok: false, seconds, reason: exited && Date.now() - started < SERVE_TIMEOUT ? `server exited (${exited.code === null ? exited.signal : exited.code}) before serving` : 'nothing served before the timeout' };
+    if (errors.length) return { ok: false, seconds, reason: `served ${served}, but the log has errors: ${errors[0]}` };
+    return { ok: true, seconds, served };
+  });
+}
+
+// Lines the build tools print for a real error. Both gulp and Heft can report one and carry on.
+function errorLines(log) {
+  return log.split(/\r?\n/).map((l) => l.replace(/\u001b\[[0-9;]*m/g, '').trim())
+    .filter((l) => /^(\[[^\]]*\] )?Error( -|:| TS\d+)/.test(l) || /\berror TS\d+:/.test(l) || /^(npm ERR! code|npm error code|ERR_PNPM_|error (An unexpected error|Command failed|Couldn't find|Found incompatible|The engine|Error:))/.test(l) || /ERR_PNPM_/.test(l));
+}
+
+const warningCount = (log) => log.split(/\r?\n/).filter((l) => /^(\[[^\]]*\] )?Warning( -|:)/.test(l.replace(/\u001b\[[0-9;]*m/g, '').trim())).length;
+
+async function main() {
+  const root = path.resolve(templatesDir);
+  const names = fs.readdirSync(root).filter((n) => fs.existsSync(path.join(root, n, 'template.json'))).sort()
+    .filter((n) => !only.length || only.includes(n));
+  const unknown = only.filter((n) => !names.includes(n));
+  if (unknown.length || !names.length) { console.error(`No such template in ${root}: ${unknown.join(', ') || '(none found)'}`); process.exit(2); }
+
+  const results = [];
+  for (const name of names) {
+    const dir = path.join(path.resolve(workDir), 'build', runName, name);
+    const logs = path.join(path.resolve(workDir), 'build', runName, `${name}.logs`);
+    fs.rmSync(dir, { recursive: true, force: true });
+    fs.rmSync(logs, { recursive: true, force: true });
+    fs.mkdirSync(logs, { recursive: true });
+    const result = { template: name, packageManager: pm, installArgs, steps: {} };
+    results.push(result);
+    const fail = (step, reason) => { result.steps[step] = { ok: false, reason }; result.failed = step; };
+    try {
+      const c = spawnSync(process.execPath, [spfxBin, 'create', '--template', name, '--local-source', root, '--target-dir', dir,
+        '--library-name', inputs.solutionName, '--component-name', inputs.componentName,
+        '--component-description', inputs.componentDescription, '--package-manager', 'none'], { encoding: 'utf8' });
+      fs.writeFileSync(path.join(logs, 'create.log'), (c.stdout || '') + (c.stderr || ''));
+      if (c.status !== 0) { fail('create', (c.stderr || c.stdout || '').trim().split('\n').slice(-2).join(' | ')); continue; }
+      result.steps.create = { ok: true };
+
+      const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
+      const nodeRun = spawnSync(...fnm(['node', '-v']), { cwd: dir, encoding: 'utf8' });
+      const node = (nodeRun.stdout || '').trim();
+      result.engines = pkg.engines && pkg.engines.node;
+      if (nodeRun.status !== 0 || !/^v\d+/.test(node)) {
+        fail('node', `fnm has no Node for engines.node "${result.engines}": ${(nodeRun.stderr || '').trim().split('\n').pop()}`);
+        continue;
+      }
+      result.node = node;
+      const { bin, version } = packageManagerBin(dir, Number(node.slice(1).split('.')[0]));
+      result.packageManagerVersion = version;
+
+      let install = run(dir, [...bin, 'install', ...installArgs], path.join(logs, 'install.log'), INSTALL_TIMEOUT);
+      // A registry that could not be reached says nothing about the template: try once more.
+      if (!install.ok && NETWORK_ERROR.test(install.text)) {
+        fs.renameSync(path.join(logs, 'install.log'), path.join(logs, 'install-first-attempt.log'));
+        install = run(dir, [...bin, 'install', ...installArgs], path.join(logs, 'install.log'), INSTALL_TIMEOUT);
+        result.installRetried = true;
+      }
+      result.steps.install = { ok: install.ok, seconds: install.seconds };
+      if (!install.ok) { fail('install', (NETWORK_ERROR.test(install.text) ? 'network error, twice: ' : '') + (errorLines(install.text)[0] || 'non-zero exit')); result.steps.install.seconds = install.seconds; continue; }
+
+      const scripts = pkg.scripts || {};
+      if (!scripts.build) { fail('build', 'package.json has no build script'); continue; }
+      const build = run(dir, [...bin, 'run', 'build'], path.join(logs, 'build.log'), BUILD_TIMEOUT);
+      const buildErrors = errorLines(build.text);
+      result.steps.build = { ok: build.ok && !buildErrors.length, seconds: build.seconds, warnings: warningCount(build.text) };
+      if (!result.steps.build.ok) { fail('build', buildErrors[0] || 'non-zero exit'); result.steps.build.seconds = build.seconds; continue; }
+
+      const s = await serve(dir, bin, version, scripts, path.join(logs, 'serve.log'));
+      result.steps.serve = s;
+      if (!s.ok) result.failed = 'serve';
+    } catch (e) {
+      fail(result.failed || 'tool', e.message);
+    } finally {
+      if (!keepNodeModules) fs.rmSync(path.join(dir, 'node_modules'), { recursive: true, force: true });
+      const st = result.steps;
+      const cell = (k) => (st[k] ? (st[k].ok ? `${k} ok${st[k].seconds !== undefined ? ` ${st[k].seconds}s` : ''}` : `${k} FAILED`) : `${k} -`);
+      console.log(`${result.failed ? 'FAIL' : 'ok  '} ${name}  [node ${result.node || '?'}, ${pm} ${result.packageManagerVersion || '?'}]  ${['install', 'build', 'serve'].map(cell).join(', ')}`
+        + (st.build && st.build.warnings ? `  (${st.build.warnings} build warnings)` : ''));
+      if (result.failed) console.log(`       ${result.failed}: ${st[result.failed].reason}\n       logs: ${logs}`);
+    }
+  }
+  fs.writeFileSync(path.join(path.resolve(workDir), 'build', runName, 'results.json'), JSON.stringify(results, null, 2) + '\n');
+  const failed = results.filter((r) => r.failed).length;
+  console.log(failed ? `\n${failed} of ${results.length} templates failed with ${runName}` : `\nAll ${results.length} templates install, build and serve with ${runName}`);
+  process.exit(failed ? 1 : 0);
+}
+
+main().catch((e) => { console.error(e); process.exit(2); });
