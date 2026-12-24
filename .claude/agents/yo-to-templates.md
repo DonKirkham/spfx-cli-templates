@@ -63,8 +63,12 @@ from evidence, not by analogy:
 - `optionStyle` and `extraArgs`: run the generator with `--help` under the right Node and read its
   options. A wrong value shows up as the generator stopping to prompt, which `run-yo.js` reports as
   a failure or a timeout.
+- `currentFolder`: set it only when the generator puts the component in the wrong place when given
+  `--solution-name` (compare the file list with a neighbouring version). `run-yo.js` then runs it
+  inside the solution folder and accepts its two folder prompts.
 - `templates`: the component types, frameworks and ACE template types that generator version
-  offers. Use the same template names as the other entries for the same kind of component, so a
+  offers. A generator that offers other target environments (`onprem`, `onprem19`)
+  gets a template per environment, with the `engines` of the SPFx version that environment uses. Use the same template names as the other entries for the same kind of component, so a
   user finds `webpart-react` under every version.
 
 Do this on `main`, because the tools live there. Changes to `.claude/tools/` are tool work, separate from
@@ -170,7 +174,26 @@ the branch to be updated. Otherwise leave the templates in `$WORK/templates` and
 3. Replace `templates/` with `$WORK/templates`. When the run was limited to some templates,
    replace only those folders.
 4. Run `verify.js` once more against `templates/` in the repo, to prove the copy.
-5. Leave the result uncommitted unless the caller asked for a commit. Never push, and never
+5. Check whether any template contains a `.gitattributes` of its own
+   (`find templates -name .gitattributes`). The generators up to 1.1.3 wrote one, with
+   `* text=auto`. Inside this repo it applies to the template's own files and overrides the
+   `* -text` at the root, so a plain `git add` stores their CRLF files with LF. Stage those
+   templates as their exact bytes instead, one file at a time:
+
+   ```bash
+   sha=$(git hash-object -w --no-filters "templates/$f")
+   git update-index --add --cacheinfo "100644,$sha,templates/$f"
+   ```
+
+   Git then shows the files as modified in the working tree. That is expected; do not "fix" it.
+6. After a commit, prove what was committed, not what is on disk: export it and verify the export.
+
+   ```bash
+   mkdir -p "$WORK/export" && git archive HEAD templates | tar x -C "$WORK/export"
+   node .claude/tools/verify.js X.Y.Z "$WORK" "$WORK/export/templates" "$SPFX_BIN"
+   ```
+
+7. Leave the result uncommitted unless the caller asked for a commit. Never push, and never
    create a tag or a two-part `version/X.Y` ref: every version ref is a `version/X.Y.Z` branch.
 
 ## Report

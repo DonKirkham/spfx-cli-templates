@@ -36,13 +36,24 @@ for (const [setName, inputs] of Object.entries(INPUT_SETS)) {
     fs.mkdirSync(outParent, { recursive: true });
     const answers = { solutionName: inputs.solutionName, componentName: inputs.componentName,
       componentDescription: inputs.componentDescription, environment: 'spo', ...t.answers };
+    // currentFolder: the generator is run inside a folder named after the solution and asked for
+    // no subfolder. It then prompts for the solution name and the folder, and the defaults are
+    // right for both, so Enter is typed until it finishes.
+    let cwd = outParent;
+    if (config.currentFolder) {
+      cwd = path.join(outParent, inputs.solutionName);
+      fs.mkdirSync(cwd);
+      delete answers.solutionName;
+    }
     const args = ['@microsoft/sharepoint', '--skip-install', '--skip-cache', ...config.extraArgs];
     // aceTemplateType never had a kebab-case option; the generator reads it as given.
     for (const [k, v] of Object.entries(answers)) args.push(k === 'aceTemplateType' ? '--aceTemplateType' : flag(k), v);
     if (config.optionStyle === 'kebab') args.push('--package-manager', 'npm');
     // The generator insists on a TTY, so run it under `script`.
     const cmd = [...fnm, 'node', yo, ...args].map(q).join(' ');
-    const r = spawnSync('script', ['-qec', cmd, '/dev/null'], { cwd: outParent, encoding: 'utf8', timeout: 180000 });
+    const r = config.currentFolder
+      ? spawnSync('sh', ['-c', `(while sleep 3; do printf '\\r' || exit; done) | script -qec ${q(cmd)} /dev/null`], { cwd, encoding: 'utf8', timeout: 180000 })
+      : spawnSync('script', ['-qec', cmd, '/dev/null'], { cwd, encoding: 'utf8', timeout: 180000 });
     let ok = r.status === 0 && fs.existsSync(path.join(outParent, inputs.solutionName, 'package.json'));
     if (ok) {
       // Guard against the wrong generator having run: it records its own version.

@@ -115,6 +115,17 @@ Every version branch is `main` plus a `templates/` folder.
 From 1.22.0 the generator scaffolds Heft tooling unless given `--use-gulp`. The templates for
 1.22.0 and later are those Heft solutions; there are no gulp variants.
 
+From 1.8.2 to 1.12.1 the generator could also target SharePoint 2019 and SharePoint 2016. Those
+solutions use the SPFx 1.4.1 and 1.1.0 packages, so they are separate templates, named with
+`-onprem19` and `-onprem`: `webpart-react-onprem19`, for example. Two things those generators
+cannot create are missing: a library on 1.8.2, which it only offers on beta packages, and the
+SharePoint 2019 command set on 1.12.0 and 1.12.1, where the generator fails.
+
+The oldest generators create less. 1.0 has web parts only. 1.1.0 and 1.1.1 have web parts only
+here: they create an extension only by prompting, and fail on some. Up to 1.2.0 there are no
+on-premises templates, because those generators create a SharePoint Online solution whatever
+environment they are given as an option.
+
 The CLI treats any folder that contains a `template.json` as a template, so the `templates/`
 folder is a convention, not a requirement.
 
@@ -183,7 +194,8 @@ exceptions:
 - The component manifest `alias` follows `--component-alias` when one is given. By default it is
   the same as the generator's.
 - `engines.node` in `package.json` is the range that SPFx version supports, so that fnm can select
-  a Node from it. The generator wrote `>=0.10.0` for 1.4.1 and no entry at all for 1.15.2.
+  a Node from it. Before 1.12.1 no SPFx package declares one, so it follows Microsoft's
+  [compatibility table](https://learn.microsoft.com/sharepoint/dev/spfx/compatibility). The generator wrote `>=0.10.0` for 1.4.1 and no entry at all for 1.15.2.
 - On 1.15.2, `eslint` is pinned to 8.7.0 in `devDependencies`.
 
 The last two come from the `engines` and `pins` entries for the version in
