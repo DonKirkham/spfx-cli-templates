@@ -11,11 +11,22 @@ const os = require('os');
 const path = require('path');
 const { INPUT_SETS } = require('./inputs');
 
-const [pm, workDir, templatesDir, spfxBin, ...only] = process.argv.slice(2);
-if (!['npm', 'pnpm', 'yarn'].includes(pm) || !spfxBin) {
-  console.error('Usage: node .claude/tools/build-test.js <npm|pnpm|yarn> <workDir> <templatesDir> <path-to-spfx-bin> [templateName...]');
+// Options, for finding out what makes a failing package manager work:
+//   --pm-version=<version>  use this version of pnpm or yarn, not the newest that suits the Node
+//   --install-arg=<arg>     add an argument to the install command; repeat it for several
+//   --label=<name>          keep this run apart from the plain one, in build/<pm>-<name>/
+const USAGE = 'Usage: node .claude/tools/build-test.js [--pm-version=<v>] [--install-arg=<arg>]... [--label=<name>] <npm|pnpm|yarn> <workDir> <templatesDir> <path-to-spfx-bin> [templateName...]';
+const optionValues = (name) => process.argv.slice(2).filter((a) => a.startsWith(`--${name}=`)).map((a) => a.slice(name.length + 3));
+const [pm, workDir, templatesDir, spfxBin, ...only] = process.argv.slice(2).filter((a) => !/^--(pm-version|install-arg|label)=/.test(a));
+const pmVersionWanted = optionValues('pm-version')[0];
+const installArgs = optionValues('install-arg');
+const label = optionValues('label')[0];
+if (!['npm', 'pnpm', 'yarn'].includes(pm) || !spfxBin || (pmVersionWanted && pm === 'npm') || (label && !/^[\w.-]+$/.test(label))) {
+  console.error(USAGE);
   process.exit(2);
 }
+if ((pmVersionWanted || installArgs.length) && !label) { console.error(`${USAGE}\nGive --label with --pm-version or --install-arg, so the plain run's results are kept.`); process.exit(2); }
+const runName = label ? `${pm}-${label}` : pm;
 
 const INSTALL_TIMEOUT = 30 * 60 * 1000;
 const BUILD_TIMEOUT = 15 * 60 * 1000;
@@ -56,8 +67,8 @@ function run(dir, args, logFile, timeout) {
 // touched and the version suits the Node the project runs under.
 function packageManagerBin(dir, nodeMajor) {
   if (pm === 'npm') return { bin: ['npm'], version: spawnSync(...fnm(['npm', '-v']), { cwd: dir, encoding: 'utf8' }).stdout.trim() };
-  const spec = pm === 'pnpm' ? `pnpm@${pnpmVersionFor(nodeMajor)}` : 'yarn@1';
-  const home = path.join(workDir, 'package-managers', `node${nodeMajor}-${pm}`);
+  const spec = `${pm}@${pmVersionWanted || (pm === 'pnpm' ? pnpmVersionFor(nodeMajor) : '1')}`;
+  const home = path.join(workDir, 'package-managers', `node${nodeMajor}-${spec.replace('@', '-')}`);
   const entry = path.join(home, 'node_modules', pm, 'bin', pm === 'pnpm' ? 'pnpm.cjs' : 'yarn.js');
   const legacyEntry = path.join(home, 'node_modules', pm, 'bin', 'pnpm.js');
   const found = () => [entry, legacyEntry].find((p) => fs.existsSync(p));
@@ -162,12 +173,12 @@ async function main() {
 
   const results = [];
   for (const name of names) {
-    const dir = path.join(path.resolve(workDir), 'build', pm, name);
-    const logs = path.join(path.resolve(workDir), 'build', pm, `${name}.logs`);
+    const dir = path.join(path.resolve(workDir), 'build', runName, name);
+    const logs = path.join(path.resolve(workDir), 'build', runName, `${name}.logs`);
     fs.rmSync(dir, { recursive: true, force: true });
     fs.rmSync(logs, { recursive: true, force: true });
     fs.mkdirSync(logs, { recursive: true });
-    const result = { template: name, packageManager: pm, steps: {} };
+    const result = { template: name, packageManager: pm, installArgs, steps: {} };
     results.push(result);
     const fail = (step, reason) => { result.steps[step] = { ok: false, reason }; result.failed = step; };
     try {
@@ -190,11 +201,11 @@ async function main() {
       const { bin, version } = packageManagerBin(dir, Number(node.slice(1).split('.')[0]));
       result.packageManagerVersion = version;
 
-      let install = run(dir, [...bin, 'install'], path.join(logs, 'install.log'), INSTALL_TIMEOUT);
+      let install = run(dir, [...bin, 'install', ...installArgs], path.join(logs, 'install.log'), INSTALL_TIMEOUT);
       // A registry that could not be reached says nothing about the template: try once more.
       if (!install.ok && NETWORK_ERROR.test(install.text)) {
         fs.renameSync(path.join(logs, 'install.log'), path.join(logs, 'install-first-attempt.log'));
-        install = run(dir, [...bin, 'install'], path.join(logs, 'install.log'), INSTALL_TIMEOUT);
+        install = run(dir, [...bin, 'install', ...installArgs], path.join(logs, 'install.log'), INSTALL_TIMEOUT);
         result.installRetried = true;
       }
       result.steps.install = { ok: install.ok, seconds: install.seconds };
@@ -220,9 +231,9 @@ async function main() {
       if (result.failed) console.log(`       ${result.failed}: ${st[result.failed].reason}\n       logs: ${logs}`);
     }
   }
-  fs.writeFileSync(path.join(path.resolve(workDir), 'build', pm, 'results.json'), JSON.stringify(results, null, 2) + '\n');
+  fs.writeFileSync(path.join(path.resolve(workDir), 'build', runName, 'results.json'), JSON.stringify(results, null, 2) + '\n');
   const failed = results.filter((r) => r.failed).length;
-  console.log(failed ? `\n${failed} of ${results.length} templates failed with ${pm}` : `\nAll ${results.length} templates install, build and serve with ${pm}`);
+  console.log(failed ? `\n${failed} of ${results.length} templates failed with ${runName}` : `\nAll ${results.length} templates install, build and serve with ${runName}`);
   process.exit(failed ? 1 : 0);
 }
 

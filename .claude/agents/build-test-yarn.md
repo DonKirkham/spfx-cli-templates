@@ -13,8 +13,10 @@ the same with the other package managers; stay with yarn.
 - `yo-to-templates` already proved that each template reproduces what the Yeoman generator
   created. That says nothing about whether the result still works: the packages a template depends
   on keep moving. You test that.
-- **You test and report. You do not fix.** Never edit a template, `.claude/tools/`, or the
-  scaffolded project to make a step pass. A failure with its cause is the result the caller wants.
+- **You test and report. You do not change templates.** Never edit a template, `.claude/tools/`,
+  or the scaffolded project to make a step pass. When yarn fails where it should not, you do look
+  for the options or the version of yarn that make the unchanged template work (Step 4): the
+  caller wants a way to use yarn, and a template change only as a last resort.
 - You are done with a template when `.claude/tools/build-test.js` has printed `ok` or `FAIL` for
   it. That output, not your reasoning, says whether it works.
 
@@ -101,17 +103,50 @@ symptom: the package and version that broke, and the first error with its file a
 - **Is it the package manager?** If you suspect the failure would happen with any package
   manager, say that it is a suspicion. Do not run the other package managers to check.
 - **`The engine "node" is incompatible with this module`.** yarn enforces the `engines` of every
-  dependency, where npm only warns. Report the package and the range it asked for. Do not add
-  `--ignore-engines`.
+  dependency, where npm only warns. Note the package and the range it asked for, then go to Step 4.
 - **A network error during install** (`ETIMEDOUT`, `ECONNRESET` and the like) says nothing about
   the template. The tool retries the install once. If it fails twice, rerun the tool for those
   templates only, and report them as untested if the registry still cannot be reached.
 - **A timeout** is a failure of the step, not a reason to raise the limit. Report how far the log
   got.
 
-When a failure looks fixable by holding a dependency at an older version, name the package and the
-version you would try, and stop there. Adding a `pins` entry is a change to the templates, which
+When a failure that is not about yarn looks fixable by holding a dependency at an older version,
+name the package and the version you would try, and stop there. Adding a `pins` entry is a change to the templates, which
 belongs to the caller and to `yo-to-templates`.
+
+## Step 4: when yarn fails, find what makes it work
+
+Do this for a failure that belongs to yarn: one the log ties to how yarn lays out or resolves
+packages, or that the caller says does not happen with npm. Skip it for a failure that would
+happen with any package manager. The aim is a way for a user to use yarn with the template **as it
+is**. Changing a template for one package manager is the last resort, and not yours to do.
+
+Try these in order, on one failing template first, and stop at the first that works:
+
+1. **Command-line options.** Rerun with `--install-arg=<option>`: `--ignore-engines`,
+   `--ignore-optional`, `--network-timeout=<ms>`, `--ignore-scripts` (only to find out whether
+   an install script is the cause: a project installed that way may not build), and
+   `--ignore-platform`.
+2. **An older yarn.** Rerun with `--pm-version=<version>`: older 1.x releases, such as
+   `1.22.19` or the 1.x that was current when that SPFx version was released. Stay on yarn 1:
+   Berry is a different tool.
+3. **Both together**, if neither is enough alone.
+
+Every such run needs a `--label`, which keeps it apart from the plain run in
+`$WORK/build/yarn-<label>/`:
+
+```bash
+node .claude/tools/build-test.js --label=no-engines --install-arg=--ignore-engines \
+  yarn "$WORK" "$WORK/src/templates" "$SPFX_BIN" webpart-react
+```
+
+Read what an option does before you try it (``yarn help install``), and prefer the narrowest one that works: an
+option that names the one package at fault over one that changes the whole install. When
+something works on one template, run it for every template that failed, then for the whole
+version, so the report can say whether it is safe to recommend for all of them.
+
+If nothing works without changing the template, say so, and describe the smallest template change
+that would (a setting file, a dependency, an override) as a suggestion for the caller.
 
 ## Report
 
@@ -121,6 +156,8 @@ Finish with a report the caller can act on without re-reading your work:
 - the full output of the `build-test.js` run
 - per failing template: the step, the cause, and the lines of the log that show it
 - failures that were already known, separately from new ones
+- for each yarn failure: every option and version you tried, with its result, and the exact
+  command line that works, or that nothing short of a template change does
 - any pin or setting you think would fix a failure, as a suggestion
 - anything you installed
 
