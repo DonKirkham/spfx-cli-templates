@@ -6,6 +6,10 @@
 // yo:          yo version compatible with that generator's yeoman-generator dependency.
 // optionStyle: 'kebab' (--component-name) or 'camel' (--componentName); the generator changed.
 // extraArgs:   arguments needed to stop the generator from prompting.
+// engines:     engines.node for the template's package.json: the Node range that SPFx version
+//              supports. It replaces whatever the generator wrote, or is added if it wrote none.
+// pins:        devDependencies to add or override, where a current install of the generator's own
+//              set no longer builds. A new one goes in front of the entry named by `before`.
 // templates:   name and category for spfx-cli, and the generator answers that produce it.
 'use strict';
 
@@ -31,16 +35,21 @@ const LIBRARY = t('library', 'library', { componentType: 'library' });
 module.exports = {
   '1.21.1': {
     node: '22.23.3', yo: '5', optionStyle: 'kebab', extraArgs: [],
+    engines: '>=22.14.0 < 23.0.0',
     templates: [...WEBPARTS_MODERN, ...EXTENSIONS_MODERN, LIBRARY,
       ace('generic-card', 'Generic'), ace('search-card', 'Search'), ace('data-visualization', 'DataVisualization')]
   },
   '1.15.2': {
     node: '16.20.1', yo: '4.3.1', optionStyle: 'kebab', extraArgs: [],
+    engines: '>=12.13.0 <13.0.0 || >=14.15.0 <15.0.0 || >=16.13.0 <17.0.0',
+    // Without it npm also installs a newer eslint, and the lint step crashes in getFirstToken.
+    pins: [{ name: 'eslint', version: '8.7.0', before: 'gulp' }],
     templates: [...WEBPARTS_MODERN, ...EXTENSIONS_MODERN, LIBRARY,
       ace('generic-card', 'Basic'), ace('generic-image-card', 'Image'), ace('generic-primarytext-card', 'PrimaryText')]
   },
   '1.4.1': {
     node: '10.24.1', yo: '2.0.6', optionStyle: 'camel', extraArgs: ['--no-skipFeatureDeployment'],
+    engines: '>=6.9.1 <7.0.0 || >=8.9.4 <9.0.0',
     templates: [
       webpart('none', 'noframework'), webpart('react', 'react'), webpart('knockout', 'knockout'),
       extension('application-customizer', 'ApplicationCustomizer'),

@@ -64,4 +64,29 @@ function configFor(version) {
   return config;
 }
 
-module.exports = { GUID_RE, walk, isBinary, guidsIn, readKnownGuids, casings, configFor };
+// The edits these templates make to the generator's package.json on purpose, from the matrix:
+// engines.node, so that fnm can select a Node for the solution, and any pinned devDependencies.
+// templatize.js applies them to the template, and verify.js to what it expects from the generator.
+// Works on the text, so that formatting, key order and line endings stay as the generator wrote them.
+function adjustPackageJson(text, config) {
+  let t = text;
+  const nl = t.includes('\r\n') ? '\r\n' : '\n';
+  const must = (next, what) => { if (next === t) throw new Error(`package.json: ${what}`); t = next; };
+  if (config.engines) {
+    const node = `"node": "${config.engines}"`;
+    const existing = /("engines":\s*\{[^}]*?)"node":\s*"[^"]*"/;
+    if (existing.test(t)) t = t.replace(existing, (m, head) => head + node);
+    else must(t.replace(/^([ \t]*)"private":[^\n]*\n/m, (line, indent) =>
+      `${line}${indent}"engines": {${nl}${indent}${indent}${node}${nl}${indent}},${nl}`), 'no "private" line to put engines after');
+  }
+  for (const pin of config.pins || []) {
+    const entry = `"${pin.name}": "${pin.version}"`;
+    const existing = new RegExp(`"${pin.name}":\\s*"[^"]*"`);
+    if (existing.test(t)) t = t.replace(existing, entry);
+    else must(t.replace(new RegExp(`("devDependencies":\\s*\\{[^}]*?\\n)([ \\t]*)("${pin.before}":)`), (m, head, indent, anchor) =>
+      `${head}${indent}${entry},${nl}${indent}${anchor}`), `no devDependency "${pin.before}" to put ${pin.name} before`);
+  }
+  return t;
+}
+
+module.exports = { GUID_RE, walk, isBinary, guidsIn, readKnownGuids, casings, configFor, adjustPackageJson };
