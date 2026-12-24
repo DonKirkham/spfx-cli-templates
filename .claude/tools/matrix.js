@@ -32,12 +32,60 @@ const EXTENSIONS_MODERN = [
 ];
 const LIBRARY = t('library', 'library', { componentType: 'library' });
 
+const ACES_MODERN = [ace('generic-card', 'Generic'), ace('search-card', 'Search'), ace('data-visualization', 'DataVisualization')];
+
 module.exports = {
+  // From 1.22.0 the generator scaffolds Heft tooling unless given --use-gulp. These are the Heft
+  // solutions, its default.
+  '1.23.2': {
+    node: '22.24.0', yo: '5', optionStyle: 'kebab', extraArgs: [],
+    engines: '>=22.14.0 < 23.0.0',
+    templates: [...WEBPARTS_MODERN, ...EXTENSIONS_MODERN, LIBRARY, ...ACES_MODERN]
+  },
+  '1.23.1': {
+    node: '22.24.0', yo: '5', optionStyle: 'kebab', extraArgs: [],
+    engines: '>=22.14.0 < 23.0.0',
+    templates: [...WEBPARTS_MODERN, ...EXTENSIONS_MODERN, LIBRARY, ...ACES_MODERN]
+  },
+  '1.23.0': {
+    node: '22.24.0', yo: '5', optionStyle: 'kebab', extraArgs: [],
+    engines: '>=22.14.0 < 23.0.0',
+    templates: [...WEBPARTS_MODERN, ...EXTENSIONS_MODERN, LIBRARY, ...ACES_MODERN]
+  },
+  '1.22.2': {
+    node: '22.24.0', yo: '5', optionStyle: 'kebab', extraArgs: [],
+    engines: '>=22.14.0 < 23.0.0',
+    templates: [...WEBPARTS_MODERN, ...EXTENSIONS_MODERN, LIBRARY, ...ACES_MODERN]
+  },
+  '1.22.1': {
+    node: '22.24.0', yo: '5', optionStyle: 'kebab', extraArgs: [],
+    engines: '>=22.14.0 < 23.0.0',
+    templates: [...WEBPARTS_MODERN, ...EXTENSIONS_MODERN, LIBRARY, ...ACES_MODERN]
+  },
+  '1.22.0': {
+    node: '22.24.0', yo: '5', optionStyle: 'kebab', extraArgs: [],
+    engines: '>=22.14.0 < 23.0.0',
+    templates: [...WEBPARTS_MODERN, ...EXTENSIONS_MODERN, LIBRARY, ...ACES_MODERN]
+  },
   '1.21.1': {
     node: '22.24.0', yo: '5', optionStyle: 'kebab', extraArgs: [],
     engines: '>=22.14.0 < 23.0.0',
-    templates: [...WEBPARTS_MODERN, ...EXTENSIONS_MODERN, LIBRARY,
-      ace('generic-card', 'Generic'), ace('search-card', 'Search'), ace('data-visualization', 'DataVisualization')]
+    templates: [...WEBPARTS_MODERN, ...EXTENSIONS_MODERN, LIBRARY, ...ACES_MODERN]
+  },
+  '1.21.0': {
+    node: '22.24.0', yo: '5', optionStyle: 'kebab', extraArgs: [],
+    engines: '>=22.14.0 < 23.0.0',
+    templates: [...WEBPARTS_MODERN, ...EXTENSIONS_MODERN, LIBRARY, ...ACES_MODERN]
+  },
+  '1.20.0': {
+    node: '18.20.8', yo: '5', optionStyle: 'kebab', extraArgs: [],
+    engines: '>=18.17.1 <19.0.0',
+    templates: [...WEBPARTS_MODERN, ...EXTENSIONS_MODERN, LIBRARY, ...ACES_MODERN]
+  },
+  '1.19.0': {
+    node: '18.20.8', yo: '4.3.1', optionStyle: 'kebab', extraArgs: [],
+    engines: '>=18.17.1 <19.0.0',
+    templates: [...WEBPARTS_MODERN, ...EXTENSIONS_MODERN, LIBRARY, ...ACES_MODERN]
   },
   '1.15.2': {
     node: '16.20.2', yo: '4.3.1', optionStyle: 'kebab', extraArgs: [],
