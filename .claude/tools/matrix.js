@@ -72,6 +72,21 @@ module.exports = {
     engines: '>=22.14.0 < 23.0.0',
     templates: [...WEBPARTS_MODERN, ...EXTENSIONS_MODERN, LIBRARY, ...ACES_MODERN]
   },
+  '1.21.0': {
+    node: '22.24.0', yo: '5', optionStyle: 'kebab', extraArgs: [],
+    engines: '>=22.14.0 < 23.0.0',
+    templates: [...WEBPARTS_MODERN, ...EXTENSIONS_MODERN, LIBRARY, ...ACES_MODERN]
+  },
+  '1.20.0': {
+    node: '18.20.8', yo: '5', optionStyle: 'kebab', extraArgs: [],
+    engines: '>=18.17.1 <19.0.0',
+    templates: [...WEBPARTS_MODERN, ...EXTENSIONS_MODERN, LIBRARY, ...ACES_MODERN]
+  },
+  '1.19.0': {
+    node: '18.20.8', yo: '4.3.1', optionStyle: 'kebab', extraArgs: [],
+    engines: '>=18.17.1 <19.0.0',
+    templates: [...WEBPARTS_MODERN, ...EXTENSIONS_MODERN, LIBRARY, ...ACES_MODERN]
+  },
   '1.15.2': {
     node: '16.20.2', yo: '4.3.1', optionStyle: 'kebab', extraArgs: [],
     engines: '>=12.13.0 <13.0.0 || >=14.15.0 <15.0.0 || >=16.13.0 <17.0.0',
