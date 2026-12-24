@@ -63,8 +63,12 @@ from evidence, not by analogy:
 - `optionStyle` and `extraArgs`: run the generator with `--help` under the right Node and read its
   options. A wrong value shows up as the generator stopping to prompt, which `run-yo.js` reports as
   a failure or a timeout.
+- `currentFolder`: set it only when the generator puts the component in the wrong place when given
+  `--solution-name` (compare the file list with a neighbouring version). `run-yo.js` then runs it
+  inside the solution folder and accepts its two folder prompts.
 - `templates`: the component types, frameworks and ACE template types that generator version
-  offers. Use the same template names as the other entries for the same kind of component, so a
+  offers. A generator that offers other target environments (`onprem`, `onprem19`)
+  gets a template per environment, with the `engines` of the SPFx version that environment uses. Use the same template names as the other entries for the same kind of component, so a
   user finds `webpart-react` under every version.
 
 Do this on `main`, because the tools live there. Changes to `.claude/tools/` are tool work, separate from

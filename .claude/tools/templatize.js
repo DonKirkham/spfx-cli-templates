@@ -81,7 +81,7 @@ for (const t of config.templates) {
     const buf = fs.readFileSync(path.join(srcA, rel));
     if (isBinary(buf)) { fs.writeFileSync(out, buf); continue; }
     let text = templatizeText(rel, buf.toString('utf8'), ids);
-    if (rel === 'package.json') text = adjustPackageJson(text, config);
+    if (rel === 'package.json') text = adjustPackageJson(text, t.engines ? { ...config, engines: t.engines } : config);
     for (const g of inline) {
       if (text.toLowerCase().includes(g)) notes.push(`${t.name}/${rel}: extra random GUID generated in place with crypto.randomUUID()`);
       text = text.replace(new RegExp(g, 'gi'), '<%= crypto.randomUUID() %>');

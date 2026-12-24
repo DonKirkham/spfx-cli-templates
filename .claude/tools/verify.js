@@ -43,7 +43,7 @@ for (const t of config.templates) {
         if (!expected.has(rel)) { diffs.push(`extra: ${rel}`); continue; }
         let want = fs.readFileSync(path.join(yoDir, expected.get(rel)));
         // The templates change the generator's package.json on purpose; expect the same change.
-        if (rel === 'package.json') want = Buffer.from(adjustPackageJson(want.toString('utf8'), config));
+        if (rel === 'package.json') want = Buffer.from(adjustPackageJson(want.toString('utf8'), t.engines ? { ...config, engines: t.engines } : config));
         const got = fs.readFileSync(path.join(renderDir, renderRel));
         const same = isBinary(want) ? want.equals(got) : canonYo(want.toString('utf8')) === canonRender(got.toString('utf8'));
         if (!same) diffs.push(`differs: ${rel}`);
