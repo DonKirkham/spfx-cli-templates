@@ -50,7 +50,10 @@ should be written, and their rules apply here: `../spfx-cli/common/docs/template
 
 `.claude/tools/matrix.js` is keyed by full version (`'1.21.1'`). The tools reject a two-part version. Each entry records the Node version, the
 `yo` version, the option style and the list of templates with the generator answers that produce
-them.
+them. It also records `engines`, the Node range that SPFx version supports (from the `engines.node`
+of its `@microsoft/sp-build-web`), which `templatize.js` writes into every template's `package.json`,
+and optionally `pins`: devDependencies to add or override when a fresh install of the generator's
+own set no longer builds. `verify.js` expects both, so they do not show up as differences.
 
 If the version has no entry, add one, even when another patch of the same minor version is listed. Model it on the nearest entry and establish each value
 from evidence, not by analogy:
