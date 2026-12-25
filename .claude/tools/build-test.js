@@ -67,10 +67,15 @@ for (const k of droppedConfig) delete childEnv[k];
 function run(dir, args, logFile, timeout) {
   const [cmd, full] = fnm(args);
   const started = Date.now();
-  const r = spawnSync(cmd, full, { cwd: dir, encoding: 'utf8', timeout, maxBuffer: 1 << 28, env: childEnv });
-  const text = `$ ${args.join(' ')}\n${r.stdout || ''}${r.stderr || ''}${r.error ? `\n${r.error.message}\n` : ''}`;
+  // `timeout` stops the whole process group when the time is up. A timeout of spawnSync's own
+  // would stop fnm alone and leave the package manager running beside whatever comes next.
+  const r = spawnSync('timeout', ['-k', '15', String(Math.ceil(timeout / 1000)), cmd, ...full],
+    { cwd: dir, encoding: 'utf8', maxBuffer: 1 << 28, env: childEnv });
+  const timedOut = r.status === 124 || r.status === 137;
+  const text = `$ ${args.join(' ')}\n${r.stdout || ''}${r.stderr || ''}${r.error ? `\n${r.error.message}\n` : ''}`
+    + (timedOut ? `\nStopped by the tool: not finished after ${Math.round(timeout / 60000)} minutes.\n` : '');
   fs.writeFileSync(logFile, text);
-  return { ok: r.status === 0, seconds: Math.round((Date.now() - started) / 1000), text };
+  return { ok: r.status === 0, timedOut, seconds: Math.round((Date.now() - started) / 1000), text };
 }
 
 // pnpm and yarn are installed into the work folder, once per Node major, so that nothing global is
@@ -215,20 +220,20 @@ async function main() {
 
       let install = run(dir, [...bin, 'install', ...installArgs], path.join(logs, 'install.log'), INSTALL_TIMEOUT);
       // A registry that could not be reached says nothing about the template: try once more.
-      if (!install.ok && NETWORK_ERROR.test(install.text)) {
+      if (!install.ok && !install.timedOut && NETWORK_ERROR.test(install.text)) {
         fs.renameSync(path.join(logs, 'install.log'), path.join(logs, 'install-first-attempt.log'));
         install = run(dir, [...bin, 'install', ...installArgs], path.join(logs, 'install.log'), INSTALL_TIMEOUT);
         result.installRetried = true;
       }
       result.steps.install = { ok: install.ok, seconds: install.seconds };
-      if (!install.ok) { fail('install', (NETWORK_ERROR.test(install.text) ? 'network error, twice: ' : '') + (errorLines(install.text)[0] || 'non-zero exit')); result.steps.install.seconds = install.seconds; continue; }
+      if (!install.ok) { fail('install', install.timedOut ? `not finished after ${INSTALL_TIMEOUT / 60000} minutes` : (result.installRetried ? 'network error, twice: ' : '') + (errorLines(install.text)[0] || 'non-zero exit')); result.steps.install.seconds = install.seconds; continue; }
 
       const scripts = pkg.scripts || {};
       if (!scripts.build) { fail('build', 'package.json has no build script'); continue; }
       const build = run(dir, [...bin, 'run', 'build'], path.join(logs, 'build.log'), BUILD_TIMEOUT);
       const buildErrors = errorLines(build.text);
       result.steps.build = { ok: build.ok && !buildErrors.length, seconds: build.seconds, warnings: warningCount(build.text) };
-      if (!result.steps.build.ok) { fail('build', buildErrors[0] || 'non-zero exit'); result.steps.build.seconds = build.seconds; continue; }
+      if (!result.steps.build.ok) { fail('build', build.timedOut ? `not finished after ${BUILD_TIMEOUT / 60000} minutes` : buildErrors[0] || 'non-zero exit'); result.steps.build.seconds = build.seconds; continue; }
 
       const s = await serve(dir, bin, version, scripts, path.join(logs, 'serve.log'));
       result.steps.serve = s;
