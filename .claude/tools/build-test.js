@@ -237,6 +237,9 @@ async function main() {
       // A registry that could not be reached says nothing about the template: try once more.
       if (!install.ok && !install.timedOut && NETWORK_ERROR.test(install.text)) {
         fs.renameSync(path.join(logs, 'install.log'), path.join(logs, 'install-first-attempt.log'));
+        // From scratch: npm accepts a half-filled node_modules, reports success, and leaves packages
+        // without their files, which then looks like a template that does not build.
+        for (const f of ['node_modules', 'package-lock.json', 'pnpm-lock.yaml', 'yarn.lock']) fs.rmSync(path.join(dir, f), { recursive: true, force: true });
         install = run(dir, [...bin, 'install', ...installArgs], path.join(logs, 'install.log'), INSTALL_TIMEOUT);
         result.installRetried = true;
       }
