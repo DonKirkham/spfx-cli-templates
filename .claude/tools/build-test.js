@@ -203,7 +203,12 @@ async function main() {
     const dir = path.join(path.resolve(workDir), 'build', runName, name);
     const logs = path.join(path.resolve(workDir), 'build', runName, `${name}.logs`);
     fs.rmSync(dir, { recursive: true, force: true });
-    fs.rmSync(logs, { recursive: true, force: true });
+    // The logs of an earlier run of this template are evidence: they are set aside, not deleted.
+    if (fs.existsSync(logs)) {
+      let n = 1;
+      while (fs.existsSync(`${logs}.earlier-${n}`)) n++;
+      fs.renameSync(logs, `${logs}.earlier-${n}`);
+    }
     fs.mkdirSync(logs, { recursive: true });
     const result = { template: name, packageManager: pm, installArgs, steps: {} };
     results.push(result);
@@ -259,7 +264,15 @@ async function main() {
       if (result.failed) console.log(`       ${result.failed}: ${st[result.failed].reason}\n       logs: ${logs}`);
     }
   }
-  fs.writeFileSync(path.join(path.resolve(workDir), 'build', runName, 'results.json'), JSON.stringify(results, null, 2) + '\n');
+  // results.json holds the latest result of every template tested under this name, so a rerun of
+  // some templates does not drop the others. What it replaces goes to results.history.jsonl.
+  const resultsFile = path.join(path.resolve(workDir), 'build', runName, 'results.json');
+  let earlier = [];
+  try { earlier = JSON.parse(fs.readFileSync(resultsFile, 'utf8')); } catch (e) { /* first run under this name */ }
+  const replaced = earlier.filter((r) => names.includes(r.template));
+  if (replaced.length) fs.appendFileSync(path.join(path.dirname(resultsFile), 'results.history.jsonl'), replaced.map((r) => JSON.stringify(r)).join('\n') + '\n');
+  const merged = [...earlier.filter((r) => !names.includes(r.template)), ...results].sort((x, y) => x.template.localeCompare(y.template));
+  fs.writeFileSync(resultsFile, JSON.stringify(merged, null, 2) + '\n');
   const failed = results.filter((r) => r.failed).length;
   console.log(failed ? `\n${failed} of ${results.length} templates failed with ${runName}` : `\nAll ${results.length} templates install, build and serve with ${runName}`);
   process.exit(failed ? 1 : 0);
