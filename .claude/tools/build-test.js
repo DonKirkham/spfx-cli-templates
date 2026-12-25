@@ -156,6 +156,15 @@ async function serve(dir, pmBin, pmVersion, scripts, logFile) {
       await sleep(2000);
       for (const p of SERVE_PATHS) if (!served && (await probe(p)) === 200) served = p;
     }
+    // gulp starts its server before it builds, and the manifests of the earlier build step are
+    // already on disk. So being served proves little there: wait for the serve build itself.
+    const serveBuildPending = () => {
+      const soFar = fs.readFileSync(logFile, 'utf8').replace(/\x1b\[[0-9;?]*[a-zA-Z]/g, ''); // gulp colours the task names
+      return /Starting gulp/.test(soFar) && !/Finished subtask 'webpack'/.test(soFar);
+    };
+    let unfinished = false;
+    while (served && (unfinished = serveBuildPending()) && !exited && Date.now() - started < SERVE_TIMEOUT) await sleep(2000);
+    const exitedByItself = Boolean(exited);
     if (!exited) {
       try { process.kill(-child.pid, 'SIGTERM'); } catch (e) { /* already gone */ }
       for (let i = 0; i < 20 && !exited; i++) await sleep(500);
@@ -168,6 +177,7 @@ async function serve(dir, pmBin, pmVersion, scripts, logFile) {
     const errors = errorLines(log).filter((l) => !/Command failed with signal "SIG(TERM|KILL)"/.test(l));
     if (!served) return { ok: false, seconds, reason: exited && Date.now() - started < SERVE_TIMEOUT ? `server exited (${exited.code === null ? exited.signal : exited.code}) before serving` : 'nothing served before the timeout' };
     if (errors.length) return { ok: false, seconds, reason: `served ${served}, but the log has errors: ${errors[0]}` };
+    if (unfinished) return { ok: false, seconds, reason: `served ${served}, but ${exitedByItself ? 'gulp exited' : 'the time ran out'} before the serve build finished` };
     return { ok: true, seconds, served };
   });
 }
