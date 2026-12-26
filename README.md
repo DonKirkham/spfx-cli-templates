@@ -80,7 +80,7 @@ Remove-Item Env:SPFX_TEMPLATE_REPO_URL    # PowerShell
 ## Install, build and run
 
 The Node version and the install command depend on the SPFx version. **Open your version below: its
-page has the full steps for npm, pnpm and yarn**, and says so where a template needs an edit first.
+page has the full steps for npm, pnpm and yarn**.
 
 ## SPFx versions
 
