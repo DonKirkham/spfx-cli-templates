@@ -1,6 +1,6 @@
 import * as ko from 'knockout';
 import styles from './<%= componentName.pascal %>.module.scss';
-import { I<%= componentName.pascal %>WebPartProps } from './I<%= componentName.pascal %>WebPartProps';
+import { I<%= componentName.pascal %>WebPartProps } from './<%= componentName.pascal %>WebPart';
 
 export interface I<%= componentName.pascal %>BindingContext extends I<%= componentName.pascal %>WebPartProps {
   shouter: KnockoutSubscribable<{}>;
