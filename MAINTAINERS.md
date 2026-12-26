@@ -110,8 +110,8 @@ install, build and serve.
 | 4 | 1.8.0 | the six on-premises web parts | correct an import, remove `supportedHosts` | apply |
 | 5 | 1.8.2 to 1.11.0 | 13 SharePoint Online templates | add `@types/prop-types` 15.7.3 | skip |
 
-With npm, every fix makes all of its templates install, build and serve. Tests of fixes 1 to 4 with
-pnpm and yarn are in progress.
+With fixes 1 to 4, all of their templates install, build and serve with npm, pnpm and yarn, using the
+install commands in the README of their branch.
 
 1. **A mistake here.** The 1.0.x generators add these packages with a separate `npm install`, which
    `--skip-install` skips. `run-yo.js` always passes that option, so the templates lack them, and
