@@ -8,7 +8,7 @@
 // --has-fix  on the original branch: adds a line that points to its -fix branch.
 'use strict';
 const fs = require('fs');
-const { fixesFor, unfixedFor } = require('./fixes');
+const { FIXES, fixesFor, unfixedFor } = require('./fixes');
 
 const REPO = 'https://github.com/DonKirkham/spfx-cli-templates';
 const FLAGS = ['--latest', '--fix', '--has-fix'];
@@ -164,13 +164,14 @@ if (!fix && version === '1.8.0') edits.push({
 
 // On a -fix branch, what still fails comes from fixes.js, and so does the list of changes.
 const broken = fix ? unfixedFor(version, names).map((u) => u.text) : [];
-const packageOf = (n) => JSON.parse(fs.readFileSync(`${templatesDir}/${n}/package.json`, 'utf8'));
 const changes = [];   // { id, why, managers, names, package, lines, edits }: templates with the same change share one
-if (fix) for (const n of names) for (const f of fixesFor(version, n, packageOf(n))) {
+if (fix) for (const n of names) for (const f of fixesFor(version, n, `${templatesDir}/${n}`)) {
   const key = JSON.stringify([f.id, f.package, f.lines, f.edits]);
   const same = changes.find((c) => c.key === key);
   if (same) same.names.push(n); else changes.push({ ...f, key, names: [n] });
 }
+const order = (c) => FIXES.findIndex((f) => f.id === c.id);
+changes.sort((a, b) => order(a) - order(b));
 if (!fix && between('1.11.0', '1.15.2')) broken.push('`extension-search-query-modifier` does not build with npm, pnpm or yarn. Its package `@microsoft/sp-search-extensibility` exports the types it needs only in its beta typings.');
 if (!fix && from('1.24.0') && tested) broken.push('`copilot-component-react` cannot be installed with yarn, which runs out of memory. Use npm or pnpm for it.');
 
