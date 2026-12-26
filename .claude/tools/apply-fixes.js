@@ -4,20 +4,9 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { fixesFor } = require('./fixes');
+const { fixesFor, merge } = require('./fixes');
 
 const templateNames = (dir) => fs.readdirSync(dir).filter((n) => fs.existsSync(path.join(dir, n, 'template.json'))).sort();
-const isObject = (v) => v && typeof v === 'object' && !Array.isArray(v);
-
-function merge(target, change) {
-  for (const [k, v] of Object.entries(change)) {
-    if (v === null) delete target[k];
-    else if (isObject(v)) { if (!isObject(target[k])) target[k] = {}; merge(target[k], v); }
-    else target[k] = v;
-  }
-  return target;
-}
-
 // package.json is parsed and written again. That is only safe when writing the unchanged file
 // gives back its exact text, so that is checked first, with the file's own indent and line ending.
 function mergePackageJson(text, change, where) {
@@ -58,8 +47,7 @@ function applyFixes(version, srcDir, destDir) {
     const dir = path.join(destDir, name);
     const pkgFile = path.join(dir, 'package.json');
     const applied = [];
-    // Each fix sees the package.json as the generator wrote it, not as an earlier fix left it.
-    for (const fix of fixesFor(version, name, JSON.parse(fs.readFileSync(path.join(srcDir, name, 'package.json'), 'utf8')))) {
+    for (const fix of fixesFor(version, name, path.join(srcDir, name))) {
       const files = new Set();
       const where = `${version} ${name}, ${fix.id}`;
       if (fix.package) {
