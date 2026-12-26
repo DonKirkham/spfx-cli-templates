@@ -1,8 +1,7 @@
 # SPFx templates by version
 
-Templates for [`@microsoft/spfx-cli`](https://www.npmjs.com/package/@microsoft/spfx-cli), for every
-SharePoint Framework (SPFx) version from 1.0.0 to 1.25.0-beta.0. Point the CLI at this
-repo to create a project for the version you need.
+This repository contains [`@microsoft/spfx-cli`](https://www.npmjs.com/package/@microsoft/spfx-cli) templates for every
+SharePoint Framework (SPFx) version from 1.0.0 to 1.25.0-beta.0. Point the CLI at this repo to create a project for the version you need.
 
 ## Create a project
 
@@ -27,8 +26,7 @@ spfx create --template-url https://github.com/DonKirkham/spfx-cli-templates --sp
 
 - `--template-url` makes the CLI use this repo instead of Microsoft's.
 - `--spfx-version` is always the full version, such as `1.21.1`. See [SPFx versions](#spfx-versions).
-  Without it, the CLI uses the [`version/latest`](https://github.com/DonKirkham/spfx-cli-templates/tree/version/latest)
-  branch, which holds the newest stable version. Prereleases are never used unless you ask for one.
+  Without it, the CLI uses the [`version/latest`](https://github.com/DonKirkham/spfx-cli-templates/tree/version/latest) branch, which holds the newest stable version. Prereleases are never used unless you ask for one.
 - `--template` is the name of a template of that version. To list them, with or without
   `--spfx-version`:
 
@@ -37,7 +35,7 @@ spfx create --template-url https://github.com/DonKirkham/spfx-cli-templates --sp
   ```
 
 - Leave out `--package-manager`. With it, the CLI installs the dependencies under its own Node
-  version, which is usually not the one the project needs.
+  version, which may not be the one the project needs.
 
 The two `single-page-application-generic-*` templates exist only in the 1.25 prerelease, so they need
 `--spfx-version 1.25.0-beta.0`.
@@ -57,7 +55,7 @@ It lasts until you close the terminal. To keep it, add the line to your shell pr
 `~/.zshrc`, or the file that `$PROFILE` names in PowerShell.
 
 While it is set, `spfx create` and `spfx list-templates` use this repo unless you say otherwise.
-Without `--spfx-version` they use its `version/latest` branch.
+Without `--spfx-version` they use the `version/latest` branch.
 
 ### Use Microsoft's templates instead
 
