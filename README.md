@@ -99,6 +99,7 @@ install and build run afterwards under the solution's own Node.
    2026, with npm, pnpm and yarn. With the install commands in [INSTALLING.md](INSTALLING.md), all
    but a few templates build; the
    [exceptions and their causes](INSTALLING.md#templates-that-do-not-build) are listed there.
+   [TEMPLATE-FIXES.md](TEMPLATE-FIXES.md) describes the template changes still to be made.
 
    For versions before 1.24.1 a clean build is still not guaranteed in future. The templates
    reproduce what the generator created at the time, and the packages they depend on keep moving.
