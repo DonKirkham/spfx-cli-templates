@@ -39,5 +39,21 @@
     "@types/react-dom": "17.0.17",
     "eslint-plugin-react-hooks": "4.3.0",
     "@microsoft/sp-module-interfaces": "<%= spfxVersion %>"
+  },
+  "overrides": {
+    "@rushstack/eslint-config": {
+      "typescript": "$typescript"
+    },
+    "sax": "1.8.1"
+  },
+  "resolutions": {
+    "sax": "1.8.1",
+    "@types/react": "17.0.45"
+  },
+  "pnpm": {
+    "overrides": {
+      "sax": "1.8.1",
+      "@types/react": "17.0.45"
+    }
   }
 }
