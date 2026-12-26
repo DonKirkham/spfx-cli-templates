@@ -9,6 +9,7 @@
 //   --accept-changed=<version>  with --push, also replace templates Microsoft has changed since they
 //                               were copied. Without it they are reported and left alone.
 //   --table                     rewrite the version table in ./README.md (run on a branch off main)
+//   --coauthor=<name>           the model that runs the tool, for the commit messages
 //   --upstream=<url>, --remote=<name>   other repos, for testing
 // Exit code: 0 in step, 3 something to publish, 1 something needs a decision or failed.
 // Works on commits, never on the checkout, and only ever fast-forwards a branch.
@@ -20,7 +21,7 @@ const path = require('path');
 
 const args = process.argv.slice(2);
 const values = (name) => args.filter((a) => a.startsWith(`--${name}=`)).map((a) => a.slice(name.length + 3));
-const unknown = args.filter((a) => !/^--(push|table|(accept-changed|upstream|remote)=.+)$/.test(a));
+const unknown = args.filter((a) => !/^--(push|table|(accept-changed|upstream|remote|coauthor)=.+)$/.test(a));
 if (unknown.length) { console.error(`Unknown argument: ${unknown.join(' ')}`); process.exit(2); }
 const push = args.includes('--push');
 const accepted = values('accept-changed');
@@ -29,7 +30,7 @@ const remote = values('remote')[0] || 'origin';
 const REPO = 'https://github.com/DonKirkham/spfx-cli-templates';
 const FIRST = '1.24.1'; // older versions come from the Yeoman generator, not from Microsoft's repo
 const README_TOOL = path.join(__dirname, 'branch-readme.js');
-const COAUTHOR = 'Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>';
+const COAUTHOR = `Co-Authored-By: ${values('coauthor')[0] || 'Claude'} <noreply@anthropic.com>`;
 
 const git = (a, opts = {}) => execFileSync('git', a, { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['pipe', 'pipe', 'pipe'], ...opts });
 const line = (a, opts) => git(a, opts).trim();
