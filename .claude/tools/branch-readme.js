@@ -1,14 +1,16 @@
 // Writes the README.md of a version branch: how to create a project from its templates and how to
 // install the dependencies with npm, pnpm and yarn. The install facts below come from the
 // build tests (build-test.js); change them here, not in the branches.
-// Usage: node .claude/tools/branch-readme.js <spfxVersion> <templatesDir> > README.md
+// Usage: node .claude/tools/branch-readme.js [--latest] <spfxVersion> <templatesDir> > README.md
+// --latest writes the README of version/latest, which holds a copy of that version.
 'use strict';
 const fs = require('fs');
 
 const REPO = 'https://github.com/DonKirkham/spfx-cli-templates';
-const [version, templatesDir] = process.argv.slice(2);
+const latest = process.argv.includes('--latest');
+const [version, templatesDir] = process.argv.slice(2).filter((a) => a !== '--latest');
 if (!/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(version || '') || !templatesDir) {
-  console.error('Usage: node .claude/tools/branch-readme.js <spfxVersion> <templatesDir>');
+  console.error('Usage: node .claude/tools/branch-readme.js [--latest] <spfxVersion> <templatesDir>');
   process.exit(2);
 }
 
@@ -17,12 +19,23 @@ const V = num(version);
 const between = (from, to) => V >= num(from) && V <= num(to);
 const from = (v) => V >= num(v);
 const names = fs.readdirSync(templatesDir).filter((n) => fs.existsSync(`${templatesDir}/${n}/template.json`)).sort();
+const microsoft = from('1.24.1');
+
+// When the build tests ran. A version from Microsoft that is not listed has not been tested: its
+// README says so instead of claiming that a plain install works. Add it here after testing it, and
+// any install option or known problem below.
+const TESTED = {
+  // '1.24.3': 'January 2027',
+};
+const tested = TESTED[version] || (!from('1.24.3') || version === '1.25.0-beta.0' ? 'December 2026' : undefined);
 const code = (list) => list.map((n) => `\`${n}\``).join(', ');
 const block = (...lines) => ['```bash', ...lines, '```'].join('\n');
 const isReact = (n) => /-react(-|$)/.test(n);
 
 // Groups: templates that share a target, a Node version and install commands.
-const spoNode = from('1.24.0') ? 26 : from('1.21.0') ? 22 : from('1.18.0') ? 18 : from('1.15.0') ? 16 : from('1.12.1') ? 14
+// From 1.24.0 the newest Node that the templates allow, which is the one fnm picks.
+const newestNode = () => Math.max(...fs.readFileSync(`${templatesDir}/webpart-minimal/package.json`, 'utf8').match(/"node":\s*"([^"]*)"/)[1].match(/>=\s*(\d+)/g).map((x) => Number(x.replace(/\D/g, ''))));
+const spoNode = from('1.24.0') ? newestNode() : from('1.21.0') ? 22 : from('1.18.0') ? 18 : from('1.15.0') ? 16 : from('1.12.1') ? 14
   : from('1.12.0') ? 12 : from('1.8.2') ? 10 : from('1.4.1') ? 8 : 6;
 const groups = [
   { title: 'SharePoint Online', node: spoNode, spo: true, names: names.filter((n) => !/-onprem(19)?$/.test(n)) },
@@ -37,7 +50,7 @@ const BEFORE = [['1.17.0', '1.17.4', '2026-07-01'], ['1.16.0', '1.16.1', '2023-0
   ['1.9.1', '1.9.1', '2019-10-01'], ['1.8.2', '1.8.2', '2019-06-15']];
 const before = (BEFORE.find(([a, b]) => between(a, b)) || [])[2];
 const CACHE = '--cache=../npm-cache-empty';
-const PLAIN = 'Nothing extra is needed:';
+const PLAIN = tested ? 'Nothing extra is needed:' : 'Not tested for this version yet. Start with a plain install:';
 
 function npm(g) {
   if (!g.spo || !before) return [{ text: PLAIN, commands: ['npm install'] }];
@@ -140,7 +153,7 @@ if (version === '1.8.0') edits.push({
 
 const broken = [];
 if (between('1.11.0', '1.15.2')) broken.push('`extension-search-query-modifier` does not build with npm, pnpm or yarn. Its package `@microsoft/sp-search-extensibility` exports the types it needs only in its beta typings.');
-if (from('1.24.0')) broken.push('`copilot-component-react` cannot be installed with yarn, which runs out of memory. Use npm or pnpm for it.');
+if (from('1.24.0') && tested) broken.push('`copilot-component-react` cannot be installed with yarn, which runs out of memory. Use npm or pnpm for it.');
 
 const heft = from('1.22.0');
 const node6 = groups.some((g) => g.node === 6);
@@ -174,7 +187,8 @@ function installSection(tool, partsOf) {
 }
 
 const example = names.includes('webpart-react') ? 'webpart-react' : names[0];
-p(`# SPFx ${version} templates`);
+p(latest ? `# Latest SPFx templates (${version})` : `# SPFx ${version} templates`);
+if (latest) p(`This branch holds the newest stable SPFx version, now **${version}**. The CLI uses it when you give no \`--spfx-version\`. It moves when a new version comes out. For a branch that stays on ${version}, use [version/${version}](${REPO}/tree/version/${version}).`);
 p(`Templates for creating SharePoint Framework ${version} projects with [\`@microsoft/spfx-cli\`](https://www.npmjs.com/package/@microsoft/spfx-cli). For other versions, see the [main branch](${REPO}).`);
 p('## Templates');
 if (groups.length === 1) p(...names.map((n) => `- \`${n}\``));
@@ -182,7 +196,7 @@ else {
   p('| Target | Node | Templates |\n|---|---|---|\n' + groups.map((g) => `| ${g.title} | ${g.node} | ${code(g.names)} |`).join('\n'));
 }
 p('## Set up once');
-p(`The CLI and the projects it creates usually need different Node versions. The CLI needs Node 22.14 or later; these projects are tested on Node ${[...new Set(groups.map((g) => g.node))].join(', ').replace(/, (\d+)$/, ' and $1')}. These steps use [fnm](https://github.com/Schniz/fnm) to switch; other version managers work too.`);
+p(`The CLI and the projects it creates usually need different Node versions. The CLI needs Node 22.14 or later; these projects ${tested ? 'are tested on' : 'need'} Node ${[...new Set(groups.map((g) => g.node))].join(', ').replace(/, (\d+)$/, ' and $1')}. These steps use [fnm](https://github.com/Schniz/fnm) to switch; other version managers work too.`);
 p('1. Install fnm and [set up your shell](https://github.com/Schniz/fnm#shell-setup) with `--use-on-cd`, so that fnm selects the Node version a project asks for.');
 p('2. Install Node for the CLI, and the CLI itself:');
 p(block('fnm install 24', 'fnm default 24', 'fnm use 24', 'npm install -g @microsoft/spfx-cli'));
@@ -194,12 +208,12 @@ if (node6) {
 }
 p('## Create a project');
 p('Run this in a folder that is not inside another project:');
-p(block(`spfx create --template-url ${REPO} --spfx-version ${version} --template ${example} --component-name "Hello World"`, 'cd hello-world'));
+p(block(`spfx create --template-url ${REPO}${latest ? '' : ` --spfx-version ${version}`} --template ${example} --component-name "Hello World"`, 'cd hello-world'));
 p(`Put the name of the template you want after \`--template\`. Leave out \`--package-manager\`: with it, the CLI installs under its own Node version, not the project's.`);
 p('Check with `node -v` that fnm has switched to the project\'s Node version.');
 if (version === '1.4.1') p('**For the SharePoint 2016 templates, run `fnm use 6` first.** Their `engines.node` also allows Node 8, and fnm picks that when it is installed. On Node 8 they build, but the local server does not answer.');
 p('## Edit the project first');
-if (!edits.length) p('Nothing needs to be changed in the created project.');
+if (!edits.length) p(tested ? 'Nothing needs to be changed in the created project.' : 'No change is known to be needed. These templates have not been tested here yet.');
 else {
   const rest = names.filter((n) => !edits.some((e) => e.names.includes(n)));
   p(`${edits.length === 1 && edits[0].names.length === 1 ? 'One template does' : 'These templates do'} not build as created. Make the change below before you install. The names are those of a component called Hello World.`);
@@ -219,8 +233,10 @@ p(block('npm run build', `${trust}   # once per machine`, serve));
 if (node6) p(`On Node 6, \`npx\` does not work. Use \`node node_modules/gulp/bin/gulp.js\` in place of \`npx gulp\`.`);
 if (broken.length) { p('## Known problems'); p(...broken.map((b) => `- ${b}`)); }
 p('## How this was tested');
-p('Every template was tested with npm, pnpm and yarn in December 2026, on Linux: created, installed, built and served.'
+if (!tested) p('These templates have not been tested here yet.');
+if (tested) p(`Every template was tested with npm, pnpm and yarn in ${tested}, on Linux: created, installed, built and served.`
   + (edits.length ? ' The templates that need an edit were tested with the edit made.' : '')
   + ' Newer releases of a dependency can change the result, so commit the lock file you get.');
-p(`How these templates were made, and where they differ from ${from('1.24.1') ? 'the originals' : "the generator's output"}, is in [MAINTAINERS.md](${REPO}/blob/main/MAINTAINERS.md).`);
+if (microsoft) p('The templates are unchanged copies of the ones Microsoft publishes in [SharePoint/spfx](https://github.com/SharePoint/spfx).');
+else p(`How these templates were made, and where they differ from the generator's output, is in [MAINTAINERS.md](${REPO}/blob/main/MAINTAINERS.md).`);
 process.stdout.write(out.join('\n').replace(/\n{3,}/g, '\n\n').trimEnd() + '\n');

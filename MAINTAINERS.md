@@ -25,6 +25,7 @@ For people who change this repo. To use the templates, see the [README](README.m
 | `main` | branch | The documentation, and the tools in `.claude/tools/`. No templates. |
 | `version/X.Y.Z` | branch | Templates for exactly SPFx X.Y.Z, in `templates/`. |
 | `version/X.Y.Z-tag.N` | branch | Templates for a prerelease, such as `version/1.25.0-beta.0`. |
+| `version/latest` | branch | A copy of the newest stable version. The CLI uses it when it is given no `--spfx-version`. |
 
 A version branch started as a copy of `main` plus a `templates/` folder. Its `README.md` is its own,
 and its copy of the tools is not kept up to date: use those on `main`.
@@ -48,7 +49,8 @@ folder is a convention, not a requirement.
 
 ## Changes to the default templates
 
-**1.24.1 and later:** none. They are exact copies.
+**1.24.1 and later:** none. They are exact copies, plus Microsoft's `LICENSE` file in `templates/`, which
+is in the root of the original repo. The CLI does not copy it into a project.
 
 **Before 1.24.1**, a created project matches the generator's file for file, except for this.
 
@@ -199,19 +201,26 @@ Only `templates/` is copied. The CLI reads nothing else from a template reposito
 the upstream repo includes a test template that would otherwise appear in the template list. The
 commit message of each copy records the upstream branch and commit it was taken from.
 
-To copy a version, name the branch after the `spfxVersion` in the upstream `template.json` files,
-not after the upstream branch:
+Name the branch after the `spfxVersion` in the upstream `template.json` files, not after the upstream
+branch. An existing branch keeps the version it is named for: when an upstream branch moves on to a
+new version, that becomes a new branch here.
 
-```bash
-git fetch --no-tags https://github.com/SharePoint/spfx version/1.24
-git grep -h '"spfxVersion"' FETCH_HEAD -- 'templates/*/template.json' | sort -u   # e.g. 1.24.2
-git switch -c version/1.24.2 main
-git read-tree --prefix=templates/ -u FETCH_HEAD:templates
-git commit -m "Add templates for SPFx 1.24.2"
-```
+`.claude/tools/sync-microsoft.js` does all of this. Without options it only reports: which versions are
+new, and whether those already here still match Microsoft's byte for byte. With `--push` it publishes.
+If Microsoft has changed a version since it was copied, the tool lists the files and leaves the branch
+alone until it is told to accept the change. The `sync-microsoft` skill runs the tool, has new versions
+tested, and updates the documentation: type `/sync-microsoft`, or `/sync-microsoft check` to only report.
 
-When an upstream branch moves on to a new version, copy it to a new branch. An existing branch
-keeps the version it is named for.
+### `version/latest`
+
+Without `--spfx-version`, the CLI fetches the branch `version/latest` from whichever repo it is pointed
+at. Here that branch holds the newest stable version, and the sync tool moves it. Two differences from
+Microsoft's branch of the same name:
+
+- **It can be ahead.** In December 2026 Microsoft's held 1.24.1, while 1.24.2 was already on its
+  `version/1.24` branch and was the latest version on npm.
+- **It has no single-page application templates yet.** For Microsoft's repo only, the CLI switches to
+  `version/next` when one of these is asked for. Here they need `--spfx-version 1.25.0-beta.0`.
 
 ## How templates are tested
 
@@ -245,6 +254,7 @@ the tool for a version and report the cause of each failure.
   ```
 
 - **`MAINTAINERS.md`:** this file.
+- **The version table in the `main` README** is written by `node .claude/tools/sync-microsoft.js --table`.
 
-After adding a version branch, add its install commands to `branch-readme.js`, write its README, and
-add it to the table in the `main` README.
+After adding a version branch from the generator, add its install commands to `branch-readme.js`, write
+its README, and rewrite the table. For a version from Microsoft, the `sync-microsoft` skill covers this.
