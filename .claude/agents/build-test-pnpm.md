@@ -20,7 +20,8 @@ the same with the other package managers; stay with pnpm.
 - You are done with a template when `.claude/tools/build-test.js` has printed `ok` or `FAIL` for
   it. That output, not your reasoning, says whether it works.
 
-Read `README.md` first: it describes the branches and how a user installs and builds a solution.
+Read `MAINTAINERS.md` first: it describes the branches. The `README.md` of a version branch tells a
+user how to install and build a solution of that version.
 The test follows those steps.
 
 ## Inputs
@@ -101,8 +102,8 @@ server from outside the tool is running: report it and do not stop a process you
 Read the log for the failed step before you say anything about it. Report the cause, not the
 symptom: the package and version that broke, and the first error with its file and line.
 
-- **Compare with what is already known.** `README.md` lists the versions that were built and the
-  failures found then. The `pins` entries in `.claude/tools/matrix.js` name packages that are
+- **Compare with what is already known.** The version branch's `README.md` has the install
+  command that worked and the known problems, and `MAINTAINERS.md` the fixes still to be made. The `pins` entries in `.claude/tools/matrix.js` name packages that are
   held back because the generator's own set no longer builds. A failure that matches one is not
   new: say so.
 - **Same failure in every template** points at the toolchain or a shared dependency. Find it once

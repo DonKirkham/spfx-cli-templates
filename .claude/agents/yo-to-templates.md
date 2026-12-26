@@ -17,7 +17,7 @@ make `spfx create` reproduce what `@microsoft/generator-sharepoint` created for 
   That output is the only acceptable definition of done. Do not reason your way to "this should
   match".
 
-Read `README.md` before you start. It describes the branch layout, the three tools, and the
+Read `MAINTAINERS.md` before you start. It describes the branch layout, the three tools, and the
 accepted differences from generator output.
 
 The sibling folder `../spfx-cli` is a clone of the official
@@ -174,6 +174,9 @@ the branch to be updated. Otherwise leave the templates in `$WORK/templates` and
 3. Replace `templates/` with `$WORK/templates`. When the run was limited to some templates,
    replace only those folders.
 4. Run `verify.js` once more against `templates/` in the repo, to prove the copy.
+   Then write the branch's own README, from the tools on `main`:
+   `node .claude/tools/branch-readme.js X.Y.Z templates > README.md`. Its install commands come from
+   the build tests. If the version has not been tested, report that the README needs checking.
 5. Check whether any template contains a `.gitattributes` of its own
    (`find templates -name .gitattributes`). The generators up to 1.1.3 wrote one, with
    `* text=auto`. Inside this repo it applies to the template's own files and overrides the
