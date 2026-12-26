@@ -16,7 +16,8 @@
     "@microsoft/sp-property-pane": "<%= spfxVersion %>",
     "@microsoft/sp-webpart-base": "<%= spfxVersion %>",
     "@microsoft/sp-lodash-subset": "<%= spfxVersion %>",
-    "@microsoft/sp-office-ui-fabric-core": "<%= spfxVersion %>"
+    "@microsoft/sp-office-ui-fabric-core": "<%= spfxVersion %>",
+    "office-ui-fabric-core": "9.6.1-fluent2"
   },
   "devDependencies": {
     "@microsoft/sp-build-web": "<%= spfxVersion %>",

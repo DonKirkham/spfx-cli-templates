@@ -15,7 +15,8 @@
     "@microsoft/sp-core-library": "<%= spfxVersion %>",
     "@microsoft/decorators": "<%= spfxVersion %>",
     "@microsoft/sp-dialog": "<%= spfxVersion %>",
-    "@microsoft/sp-application-base": "<%= spfxVersion %>"
+    "@microsoft/sp-application-base": "<%= spfxVersion %>",
+    "@types/prop-types": "15.7.3"
   },
   "devDependencies": {
     "@microsoft/sp-build-web": "<%= spfxVersion %>",
@@ -29,5 +30,13 @@
     "ajv": "~5.2.2",
     "@types/webpack-env": "1.13.1",
     "@types/es6-promise": "0.0.33"
+  },
+  "resolutions": {
+    "@types/prop-types": "15.7.3"
+  },
+  "pnpm": {
+    "overrides": {
+      "@types/prop-types": "15.7.3"
+    }
   }
 }

@@ -1,6 +1,8 @@
-# SPFx 1.11.0 templates
+# SPFx 1.11.0 templates, fixed
 
 Templates for creating SharePoint Framework 1.11.0 projects with [`@microsoft/spfx-cli`](https://www.npmjs.com/package/@microsoft/spfx-cli). For other versions, see the [main branch](https://github.com/DonKirkham/spfx-cli-templates).
+
+These are the templates of [version/1.11.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.11.0), changed so that a plain `npm install`, `pnpm install` or `yarn install` works. See [What was changed](#what-was-changed).
 
 ## Templates
 
@@ -44,7 +46,7 @@ fnm exec --using=6 -- npm install -g npm@6.14.12
 Run this in a folder that is not inside another project:
 
 ```bash
-spfx create --template-url https://github.com/DonKirkham/spfx-cli-templates --spfx-version 1.11.0 --template webpart-react --component-name "Hello World"
+spfx create --template-url https://github.com/DonKirkham/spfx-cli-templates --spfx-version 1.11.0-fix --template webpart-react --component-name "Hello World"
 cd hello-world
 ```
 
@@ -52,25 +54,11 @@ Put the name of the template you want after `--template`. Leave out `--package-m
 
 Check with `node -v` that fnm has switched to the project's Node version.
 
-## Edit the project first
-
-Nothing needs to be changed in the created project.
-
 ## Install the dependencies
 
-Use one of the three. See also [Known problems](#known-problems).
+Use one of the three. No options are needed. See also [Known problems](#known-problems).
 
 ### npm
-
-#### SharePoint Online
-
-Add a date, so that npm ignores packages published later. Newer ones break the build. The cache folder must be empty or not exist yet: npm 6 ignores the date for packages it has already cached.
-
-```bash
-npm install --before=2020-09-01 --cache=../npm-cache-empty
-```
-
-#### SharePoint 2019 and SharePoint 2016
 
 Nothing extra is needed:
 
@@ -82,79 +70,20 @@ npm install
 
 Install pnpm once, in a version that runs on the project's Node: `npm install -g pnpm@5` on Node 10, `npm install -g pnpm@3` on Node 8, `npm install -g pnpm@2` on Node 6.
 
-#### SharePoint Online
-
-pnpm 5 cannot choose package versions by date, and pnpm 7 does not run on Node 10. So pnpm 7 writes the lock file under Node 14 (`fnm install 14`), and pnpm 5 installs from it:
+Nothing extra is needed:
 
 ```bash
-fnm exec --using=14 -- npx pnpm@7 install --lockfile-only "--config.resolution-mode=time-based"
-pnpm install "--config.public-hoist-pattern=office-ui-fabric-core"
-```
-
-#### SharePoint 2019 and SharePoint 2016
-
-Put all packages at the top level, as npm does:
-
-```bash
-pnpm install --shamefully-flatten
+pnpm install
 ```
 
 ### yarn
 
 Install yarn once under the project's Node: `npm install -g yarn`. These commands are for yarn 1 (classic). If one stops with a network timeout, add `--network-timeout=600000` to it.
 
-#### SharePoint Online
-
-**For `extension-application-customizer`, `extension-fieldcustomizer-react`, `webpart-react`**
-
-yarn picks package versions that break the build. npm does not, so let npm write the lock file and yarn take it over:
+Nothing extra is needed:
 
 ```bash
-npm install --package-lock-only --before=2020-09-01 --cache=../npm-cache-empty
-yarn import --ignore-engines
-rm package-lock.json
-yarn install --ignore-engines --force
-```
-
-The cache folder must be empty or not exist yet.
-
-**For the other templates**
-
-A dependency asks for a newer Node, which yarn treats as an error. Tell it not to:
-
-```bash
-yarn install --ignore-engines
-```
-
-#### SharePoint 2019
-
-A dependency asks for a newer Node, which yarn treats as an error. Tell it not to:
-
-```bash
-yarn install --ignore-engines
-```
-
-#### SharePoint 2016
-
-**For `webpart-react-onprem`**
-
-yarn picks package versions that break the build. npm does not, so let npm write the lock file and yarn take it over:
-
-```bash
-npm install --package-lock-only --cache=../npm-cache-empty
-yarn import --ignore-engines
-rm package-lock.json
-yarn install --ignore-engines --force
-```
-
-The cache folder must be empty or not exist yet.
-
-**For the other templates**
-
-A dependency asks for a newer Node, which yarn treats as an error. Tell it not to:
-
-```bash
-yarn install --ignore-engines
+yarn install
 ```
 
 ## Build and run
@@ -169,7 +98,107 @@ On Node 6, `npx` does not work. Use `node node_modules/gulp/bin/gulp.js` in plac
 
 ## Known problems
 
-- `extension-search-query-modifier` does not build with npm, pnpm or yarn. Its package `@microsoft/sp-search-extensibility` exports the types it needs only in its beta typings.
+- `extension-search-query-modifier` does not build with npm, pnpm or yarn. The typings of `@microsoft/sp-search-extensibility` in this SPFx version leave out the types that the extension needs, and the package has no other typings file.
+
+## What was changed
+
+Compared with [version/1.11.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.11.0). A file that is not named here is the same in both. The changes are kept in [`fixes.js`](https://github.com/DonKirkham/spfx-cli-templates/blob/main/.claude/tools/fixes.js).
+
+**`extension-application-customizer`, `extension-fieldcustomizer-react`, `webpart-react`**
+
+The build failed in `@types/prop-types`. `@types/react` accepts any version of it, and from 15.7.11 on it uses syntax that the TypeScript of this SPFx version cannot read. It is held at 15.7.3. It is listed in `dependencies` because npm 6 has no `overrides`, and there it must not be in `devDependencies`.
+
+In `package.json`:
+```json
+{
+  "dependencies": {
+    "@types/prop-types": "15.7.3"
+  },
+  "resolutions": {
+    "@types/prop-types": "15.7.3"
+  },
+  "pnpm": {
+    "overrides": {
+      "@types/prop-types": "15.7.3"
+    }
+  }
+}
+```
+
+**`extension-fieldcustomizer-react`, `webpart-react`**, for pnpm and yarn
+
+The build failed in a second, newer copy of `@types/react`. The other React typings accept any version of it, so the newest was installed beside the listed one. The listed version is now the only one.
+
+In `package.json`:
+```json
+{
+  "resolutions": {
+    "@types/react": "16.8.8"
+  },
+  "pnpm": {
+    "overrides": {
+      "@types/react": "16.8.8"
+    }
+  }
+}
+```
+
+**`extension-fieldcustomizer-react-onprem19`, `webpart-react-onprem19`**, for pnpm and yarn
+
+The build failed in a second, newer copy of `@types/react`. The other React typings accept any version of it, so the newest was installed beside the listed one. The listed version is now the only one.
+
+In `package.json`:
+```json
+{
+  "resolutions": {
+    "@types/react": "15.6.6"
+  }
+}
+```
+
+**`webpart-react-onprem`**, for pnpm and yarn
+
+The build failed in a second, newer copy of `@types/react`. The other React typings accept any version of it, so the newest was installed beside the listed one. The listed version is now the only one.
+
+In `package.json`:
+```json
+{
+  "resolutions": {
+    "@types/react": "0.14.46"
+  }
+}
+```
+
+**`webpart-noframework`**, for pnpm
+
+The sass step could not find `office-ui-fabric-core`. The style sheet imports it through `@microsoft/sp-office-ui-fabric-core`, and pnpm only puts listed packages at the top level. It is now listed, in the version that package uses.
+
+In `package.json`:
+```json
+{
+  "dependencies": {
+    "office-ui-fabric-core": "9.6.1-fluent2"
+  }
+}
+```
+
+**All templates**, for yarn
+
+yarn refused to install. Newer releases of many dependencies ask for a newer Node, which yarn treats as an error; npm and pnpm only warn. A `.yarnrc` file tells yarn to do the same.
+
+In `.yarnrc`:
+```ini
+--install.ignore-engines true
+```
+
+**`extension-application-customizer-onprem19`, `extension-fieldcustomizer-noframework-onprem19`, `extension-fieldcustomizer-react-onprem19`, `extension-listviewcommandset-onprem19`, `webpart-noframework-onprem`, `webpart-noframework-onprem19`, `webpart-react-onprem`, `webpart-react-onprem19`**, for pnpm
+
+The build could not find packages such as `typescript`. The build tools of this SPFx version expect every package at the top level of `node_modules`, where npm puts them. An `.npmrc` file tells pnpm to do the same. npm ignores the setting.
+
+In `.npmrc`:
+```ini
+shamefully-flatten=true
+```
 
 ## How this was tested
 
