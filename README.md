@@ -12,25 +12,35 @@ You need the CLI, on Node 22.14 or later:
 npm install -g @microsoft/spfx-cli
 ```
 
-Then give this repo as the template source, with the SPFx version and a template:
+Then give this repo as the template source, and name a template:
 
 ```bash
-spfx create --template-url https://github.com/DonKirkham/spfx-cli-templates --spfx-version 1.23.2 --template webpart-react --component-name "Hello World"
+spfx create --template-url https://github.com/DonKirkham/spfx-cli-templates --template webpart-react --component-name "Hello World"
 ```
 
-This creates the project in a new folder, `hello-world`.
+This creates a project for the newest stable SPFx version, in a new folder, `hello-world`. For another
+version, add `--spfx-version`:
+
+```bash
+spfx create --template-url https://github.com/DonKirkham/spfx-cli-templates --spfx-version 1.21.1 --template webpart-react --component-name "Hello World"
+```
 
 - `--template-url` makes the CLI use this repo instead of Microsoft's.
-- `--spfx-version` is required, and always the full version, such as `1.23.2`. See
-  [SPFx versions](#spfx-versions).
-- `--template` is the name of a template of that version. To list them:
+- `--spfx-version` is always the full version, such as `1.21.1`. See [SPFx versions](#spfx-versions).
+  Without it, the CLI uses the [`version/latest`](https://github.com/DonKirkham/spfx-cli-templates/tree/version/latest)
+  branch, which holds the newest stable version. Prereleases are never used unless you ask for one.
+- `--template` is the name of a template of that version. To list them, with or without
+  `--spfx-version`:
 
   ```bash
-  spfx list-templates --template-url https://github.com/DonKirkham/spfx-cli-templates --spfx-version 1.23.2
+  spfx list-templates --template-url https://github.com/DonKirkham/spfx-cli-templates --spfx-version 1.21.1
   ```
 
 - Leave out `--package-manager`. With it, the CLI installs the dependencies under its own Node
   version, which is usually not the one the project needs.
+
+The two `single-page-application-generic-*` templates exist only in the 1.25 prerelease, so they need
+`--spfx-version 1.25.0-beta.0`.
 
 `spfx create --help` shows the other options.
 
@@ -46,9 +56,8 @@ $env:SPFX_TEMPLATE_REPO_URL = "https://github.com/DonKirkham/spfx-cli-templates"
 It lasts until you close the terminal. To keep it, add the line to your shell profile: `~/.bashrc`,
 `~/.zshrc`, or the file that `$PROFILE` names in PowerShell.
 
-While it is set, `spfx create` and `spfx list-templates` use this repo unless you say otherwise. You
-still need `--spfx-version`: without it, the CLI looks for a `version/latest` branch, which this repo
-does not have, and stops with a 404 error.
+While it is set, `spfx create` and `spfx list-templates` use this repo unless you say otherwise.
+Without `--spfx-version` they use its `version/latest` branch.
 
 ### Use Microsoft's templates instead
 
@@ -58,7 +67,7 @@ does not have, and stops with a 404 error.
 spfx create --template-url https://github.com/SharePoint/spfx --template webpart-react --component-name "Hello World"
 ```
 
-Without `--spfx-version`, this uses Microsoft's latest version.
+Without `--spfx-version`, this uses the `version/latest` branch of Microsoft's repo.
 
 To go back to Microsoft's templates for every command, remove the variable, and the line in your
 shell profile if you added one:
@@ -75,8 +84,10 @@ page has the full steps for npm, pnpm and yarn**, and says so where a template n
 
 ## SPFx versions
 
+<!-- versions:start (written by .claude/tools/sync-microsoft.js --table) -->
 | SPFx | Instructions and templates |
 |---|---|
+| Latest | [1.24.2, the newest stable version](https://github.com/DonKirkham/spfx-cli-templates/tree/version/latest) |
 | 1.25 | [1.25.0-beta.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.25.0-beta.0) |
 | 1.24 | [1.24.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.24.2), [1.24.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.24.1), [1.24.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.24.0) |
 | 1.23 | [1.23.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.23.2), [1.23.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.23.1), [1.23.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.23.0) |
@@ -103,6 +114,7 @@ page has the full steps for npm, pnpm and yarn**, and says so where a template n
 | 1.2 | [1.2.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.2.0) |
 | 1.1 | [1.1.3](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.1.3), [1.1.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.1.1), [1.1.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.1.0) |
 | 1.0 | [1.0.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.0.2), [1.0.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.0.1), [1.0.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.0.0) |
+<!-- versions:end -->
 
 ## Maintaining this repo
 
