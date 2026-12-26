@@ -111,4 +111,4 @@ npm start
 
 Every template was tested with npm, pnpm and yarn in December 2026, on Linux: created, installed, built and served. Newer releases of a dependency can change the result, so commit the lock file you get.
 
-How these templates were made, and where they differ from the originals, is in [MAINTAINERS.md](https://github.com/DonKirkham/spfx-cli-templates/blob/main/MAINTAINERS.md).
+The templates are unchanged copies of the ones Microsoft publishes in [SharePoint/spfx](https://github.com/SharePoint/spfx).
