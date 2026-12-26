@@ -52,7 +52,7 @@ folder is a convention, not a requirement.
 **1.24.1 and later:** none. They are exact copies, plus Microsoft's `LICENSE` file in `templates/`, which
 is in the root of the original repo. The CLI does not copy it into a project.
 
-**Before 1.24.1**, a created project matches the generator's file for file, except for this.
+**Before 1.24.1**, a created project matches the generator's project, file for file, except for this.
 
 ### `engines.node` in `package.json`
 
