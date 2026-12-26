@@ -86,17 +86,19 @@ install and build run afterwards under the solution's own Node.
    npm install
    ```
 
+   Many versions before 1.18.0 need an option here, and pnpm and yarn need one more often than npm.
+   [INSTALLING.md](INSTALLING.md) lists the command for each version.
+
 9. Build:
 
    ```bash
    npm run build
    ```
 
-   Every template on the 1.4.1, 1.15.2, 1.21.1, 1.23.2 and 1.24.1-and-later branches was
-   scaffolded, installed and built this way in December 2026, under the Node fnm selected. All
-   built cleanly except `extension-search-query-modifier` on
-   1.15.2: `@microsoft/sp-search-extensibility` 1.15.2 exports the types it needs only in its beta
-   typings, so TypeScript fails.
+   Every template on every version branch was scaffolded, installed, built and served in December
+   2026, with npm, pnpm and yarn. With the install commands in [INSTALLING.md](INSTALLING.md), all
+   but a few templates build; the
+   [exceptions and their causes](INSTALLING.md#templates-that-do-not-build) are listed there.
 
    For versions before 1.24.1 a clean build is still not guaranteed in future. The templates
    reproduce what the generator created at the time, and the packages they depend on keep moving.
