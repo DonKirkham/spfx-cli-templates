@@ -34,11 +34,38 @@ This creates the project in a new folder, `hello-world`.
 
 `spfx create --help` shows the other options.
 
-To avoid typing the address each time, set it once:
+### Make this repo the default
+
+To avoid typing the address each time, set this variable:
 
 ```bash
 export SPFX_TEMPLATE_REPO_URL=https://github.com/DonKirkham/spfx-cli-templates      # bash, zsh
 $env:SPFX_TEMPLATE_REPO_URL = "https://github.com/DonKirkham/spfx-cli-templates"    # PowerShell
+```
+
+It lasts until you close the terminal. To keep it, add the line to your shell profile: `~/.bashrc`,
+`~/.zshrc`, or the file that `$PROFILE` names in PowerShell.
+
+While it is set, `spfx create` and `spfx list-templates` use this repo unless you say otherwise. You
+still need `--spfx-version`: without it, the CLI looks for a `version/latest` branch, which this repo
+does not have, and stops with a 404 error.
+
+### Use Microsoft's templates instead
+
+`--template-url` overrides the variable for one command:
+
+```bash
+spfx create --template-url https://github.com/SharePoint/spfx --template webpart-react --component-name "Hello World"
+```
+
+Without `--spfx-version`, this uses Microsoft's latest version.
+
+To go back to Microsoft's templates for every command, remove the variable, and the line in your
+shell profile if you added one:
+
+```bash
+unset SPFX_TEMPLATE_REPO_URL              # bash, zsh
+Remove-Item Env:SPFX_TEMPLATE_REPO_URL    # PowerShell
 ```
 
 ## Install, build and run
