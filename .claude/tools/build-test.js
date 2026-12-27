@@ -42,17 +42,8 @@ const SERVE_LOCK = path.join(os.tmpdir(), 'spfx-build-test-serve.lock');
 const inputs = INPUT_SETS.a;
 const NETWORK_ERROR = /\b(ETIMEDOUT|ECONNRESET|ECONNREFUSED|EAI_AGAIN|ENOTFOUND|ERR_SOCKET_TIMEOUT|ESOCKETTIMEDOUT)\b/;
 
-// The pnpm to test with on a given Node major: the newest that runs on it, but 10 where 11 also runs.
-function pnpmVersionFor(nodeMajor) {
-  if (nodeMajor >= 20) return '10';
-  if (nodeMajor >= 18) return '9';
-  if (nodeMajor >= 16) return '8';
-  if (nodeMajor >= 14) return '7';
-  if (nodeMajor >= 12) return '6';
-  if (nodeMajor >= 10) return '5';
-  if (nodeMajor >= 8) return '3';
-  return '2';
-}
+// The pnpm to test with on a given Node major: the newest that runs on it.
+const pnpmVersionFor = (nodeMajor) => String(require('./lib').pnpmMajorFor(nodeMajor));
 
 const fnm = (args) => ['fnm', ['exec', '--', ...args]];
 

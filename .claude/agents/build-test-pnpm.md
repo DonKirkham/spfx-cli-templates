@@ -43,7 +43,7 @@ The test follows those steps.
   may use the same one: each writes under `<work>/build/<package manager>/`.
 
 The tool installs pnpm into `<work>/package-managers/`, once per Node major, and picks the newest
-pnpm that runs on that Node (pnpm 10 for Node 20 and later, 9 for Node 18, 8 for 16, 7 for 14, 6
+pnpm that runs on that Node (pnpm 11 for Node 22 and later, 10 for Node 18 and 20, 8 for 16, 7 for 14, 6
 for 12, 5 for 10, 3 for 8, 2 for 6). The line it prints for each template names the version used:
 put it in your report. Nothing global is installed or changed.
 
@@ -143,7 +143,9 @@ Try these in order, on one failing template first, and stop at the first that wo
    install scripts pnpm 10 did not run, `--config.dangerously-allow-all-builds=true` or
    `--config.only-built-dependencies=<package>`. Options given this way apply to that install
    only and write no file into the project.
-2. **An older pnpm.** Rerun with `--pm-version=<version>`: the previous major versions that run on the
+2. **An older pnpm, to find the cause only.** A template counts as working only with the newest
+   pnpm that runs on its Node, which is the tool's own choice: an older pnpm is never the answer.
+   To see which pnpm change broke it, rerun with `--pm-version=<version>`: the previous major versions that run on the
    project's Node, newest first (the tool's own choice is listed above). pnpm 10 changed several
    defaults, so pnpm 9 and 8 are the first to try; the pnpm the generator of that SPFx version
    would have met when it was released is the one most likely to work.
