@@ -2,7 +2,7 @@
 
 Templates for creating SharePoint Framework 1.17.3 projects with [`@microsoft/spfx-cli`](https://www.npmjs.com/package/@microsoft/spfx-cli). For other versions, see the [main branch](https://github.com/DonKirkham/spfx-cli-templates).
 
-These are the templates of [version/1.17.3](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.17.3), changed so that a plain `npm install`, `pnpm install` or `yarn install` works. See [What was changed](#what-was-changed).
+These are the templates of [version/1.17.3](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.17.3), changed so that a plain `npm install` or `pnpm install` works. See [What was changed](#what-was-changed).
 
 ## Templates
 
@@ -58,7 +58,7 @@ Check with `node -v` that fnm has switched to the project's Node version.
 
 ## Install the dependencies
 
-Use one of the three. No options are needed.
+Use npm or pnpm. No options are needed.
 
 ### npm
 
@@ -78,16 +78,6 @@ Nothing extra is needed:
 pnpm install
 ```
 
-### yarn
-
-Install yarn once under the project's Node: `npm install -g yarn`. These commands are for yarn 1 (classic). If one stops with a network timeout, add `--network-timeout=600000` to it.
-
-Nothing extra is needed:
-
-```bash
-yarn install
-```
-
 ## Build and run
 
 ```bash
@@ -102,7 +92,7 @@ Compared with [version/1.17.3](https://github.com/DonKirkham/spfx-cli-templates/
 
 **All templates**, for npm
 
-Lint crashed. A nested `@rushstack/eslint-config` asks for a newer TypeScript than the project has, so npm 7 and later installed the newest TypeScript for it, which the lint plugin cannot use. An `overrides` entry gives it the TypeScript of the project, as pnpm and yarn do.
+Lint crashed. A nested `@rushstack/eslint-config` asks for a newer TypeScript than the project has, so npm 7 and later installed the newest TypeScript for it, which the lint plugin cannot use. An `overrides` entry gives it the TypeScript of the project, as pnpm does.
 
 In `package.json`:
 ```json
@@ -125,30 +115,9 @@ In `package.json`:
   "overrides": {
     "sax": "1.8.1"
   },
-  "resolutions": {
-    "sax": "1.8.1"
-  },
   "pnpm": {
     "overrides": {
       "sax": "1.8.1"
-    }
-  }
-}
-```
-
-**`extension-fieldcustomizer-react`, `extension-formcustomizer-react`, `webpart-react`**, for pnpm and yarn
-
-The build failed in a second, newer copy of `@types/react`. The other React typings accept any version of it, so the newest was installed beside the listed one. The listed version is now the only one.
-
-In `package.json`:
-```json
-{
-  "resolutions": {
-    "@types/react": "17.0.45"
-  },
-  "pnpm": {
-    "overrides": {
-      "@types/react": "17.0.45"
     }
   }
 }
@@ -167,17 +136,8 @@ In `package.json`:
 }
 ```
 
-**All templates**, for yarn
-
-yarn refused to install. Newer releases of many dependencies ask for a newer Node, which yarn treats as an error; npm and pnpm only warn. A `.yarnrc` file tells yarn to do the same.
-
-In `.yarnrc`:
-```ini
---install.ignore-engines true
-```
-
 ## How this was tested
 
-Every template was tested with npm, pnpm and yarn in December 2026, on Linux: created, installed, built and served. Newer releases of a dependency can change the result, so commit the lock file you get.
+Every template was tested with npm and pnpm in December 2026, on Linux: created, installed, built and served. Newer releases of a dependency can change the result, so commit the lock file you get.
 
 How these templates were made, and where they differ from the generator's output, is in [MAINTAINERS.md](https://github.com/DonKirkham/spfx-cli-templates/blob/main/MAINTAINERS.md).

@@ -33,9 +33,6 @@
     },
     "sax": "1.8.1"
   },
-  "resolutions": {
-    "sax": "1.8.1"
-  },
   "pnpm": {
     "overrides": {
       "sax": "1.8.1"
