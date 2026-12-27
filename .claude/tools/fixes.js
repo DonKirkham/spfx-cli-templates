@@ -73,7 +73,7 @@ const FIXES = [
 
   {
     id: 'search-typings',
-    versions: '1.11.0, 1.13.0 to 1.15.2',
+    versions: '1.11.0, 1.12.1 to 1.15.2',
     templates: ['extension-search-query-modifier'],
     managers: ['npm', 'pnpm'],
     why: 'The build could not find `BaseSearchQueryModifier`, `IQuery` and `SearchQueryScenario`. The typings file that `@microsoft/sp-search-extensibility` names in its `package.json` leaves them out, but the package has a second typings file with them. `tsconfig.json` now points TypeScript at that file. The code that runs is the same.',
@@ -118,7 +118,7 @@ const FIXES = [
   },
   {
     id: 'sax-1-node-14',
-    versions: '1.13.0 to 1.14.0',
+    versions: '1.12.1 to 1.14.0',
     templates: (t) => !oldPnpm(t.pkg),
     managers: ['pnpm'],
     why: '`gulp` crashed before any task ran. `xml2js` accepts any `sax`, and Node 14 cannot read the code of `sax` 2. Every package is given `sax` 1.8.1, the version that npm chooses.',
@@ -136,11 +136,11 @@ const FIXES = [
   // ---- Packages that are used but not listed ----
   {
     id: 'declare-fabric-core',
-    versions: '1.11.0, 1.13.0 to 1.17.4',
+    versions: '1.11.0, 1.12.1 to 1.17.4',
     templates: (t) => !oldPnpm(t.pkg) && sassImportsFabricCore(t.dir),
     managers: ['pnpm'],
     why: 'The sass step could not find `office-ui-fabric-core`. The style sheet imports it through `@microsoft/sp-office-ui-fabric-core`, and pnpm only puts listed packages at the top level. It is now listed, in the version that package uses.',
-    package: (t) => ({ dependencies: { 'office-ui-fabric-core': { '1.11.0': '9.6.1-fluent2', '1.17.4': '11.0.1', '1.17.3': '11.0.1', '1.17.2': '11.0.1', '1.17.1': '11.0.1', '1.17.0': '11.0.1', '1.16.1': '11.0.1', '1.16.0': '11.0.1', '1.15.2': '11.0.1', '1.15.0': '11.0.1', '1.14.0': '9.6.1-fluent2', '1.13.1': '9.6.1-fluent2', '1.13.0': '9.6.1-fluent2' }[t.version] } })
+    package: (t) => ({ dependencies: { 'office-ui-fabric-core': { '1.11.0': '9.6.1-fluent2', '1.17.4': '11.0.1', '1.17.3': '11.0.1', '1.17.2': '11.0.1', '1.17.1': '11.0.1', '1.17.0': '11.0.1', '1.16.1': '11.0.1', '1.16.0': '11.0.1', '1.15.2': '11.0.1', '1.15.0': '11.0.1', '1.14.0': '9.6.1-fluent2', '1.13.1': '9.6.1-fluent2', '1.13.0': '9.6.1-fluent2', '1.12.1': '9.6.1-fluent2' }[t.version] } })
   },
   {
     id: 'declare-component-base',
@@ -162,7 +162,7 @@ const FIXES = [
   // ---- Settings files ----
   {
     id: 'pnpm-flat',
-    versions: '1.3.0, 1.11.0',
+    versions: '1.3.0, 1.11.0, 1.12.1',
     templates: (t) => oldPnpm(t.pkg),
     managers: ['pnpm'],
     why: 'The build could not find packages such as `typescript`. The build tools of this SPFx version expect every package at the top level of `node_modules`, where npm puts them. An `.npmrc` file tells pnpm to do the same. npm ignores the setting.',
