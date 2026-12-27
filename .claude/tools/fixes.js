@@ -85,7 +85,7 @@ const FIXES = [
   // ---- Packages that have to be held back ----
   {
     id: 'lint-typescript',
-    versions: '1.17.3 to 1.17.4',
+    versions: '1.17.2 to 1.17.4',
     managers: ['npm'],
     why: 'Lint crashed. A nested `@rushstack/eslint-config` asks for a newer TypeScript than the project has, so npm 7 and later installed the newest TypeScript for it, which the lint plugin cannot use. An `overrides` entry gives it the TypeScript of the project, as pnpm does.',
     // The version is written out: on 1.16.0 npm 8.19.4 stops with "Unable to resolve reference
@@ -94,7 +94,7 @@ const FIXES = [
   },
   {
     id: 'sax-1',
-    versions: '1.17.3 to 1.17.4',
+    versions: '1.17.2 to 1.17.4',
     managers: ['npm', 'pnpm'],
     why: '`gulp` crashed before any task ran. `xml2js` accepts any `sax`, and `sax` 2 needs Node 22. Every package is given `sax` 1.8.1, which the other packages that use `sax` already had.',
     package: { overrides: { sax: '1.8.1' }, pnpm: { overrides: { sax: '1.8.1' } } }
@@ -111,11 +111,11 @@ const FIXES = [
   // ---- Packages that are used but not listed ----
   {
     id: 'declare-fabric-core',
-    versions: '1.11.0, 1.17.3 to 1.17.4',
+    versions: '1.11.0, 1.17.2 to 1.17.4',
     templates: (t) => !oldPnpm(t.pkg) && sassImportsFabricCore(t.dir),
     managers: ['pnpm'],
     why: 'The sass step could not find `office-ui-fabric-core`. The style sheet imports it through `@microsoft/sp-office-ui-fabric-core`, and pnpm only puts listed packages at the top level. It is now listed, in the version that package uses.',
-    package: (t) => ({ dependencies: { 'office-ui-fabric-core': { '1.11.0': '9.6.1-fluent2', '1.17.4': '11.0.1', '1.17.3': '11.0.1' }[t.version] } })
+    package: (t) => ({ dependencies: { 'office-ui-fabric-core': { '1.11.0': '9.6.1-fluent2', '1.17.4': '11.0.1', '1.17.3': '11.0.1', '1.17.2': '11.0.1' }[t.version] } })
   },
 
   // ---- Settings files ----
