@@ -1,5 +1,5 @@
 // Writes the README.md of a version branch: how to create a project from its templates and how to
-// install the dependencies with npm, pnpm and yarn. The install facts below come from the
+// install the dependencies with npm or pnpm. The install facts below come from the
 // build tests (build-test.js); change them here, not in the branches.
 // Usage: node .claude/tools/branch-readme.js [--latest] [--fix | --has-fix] <spfxVersion> <templatesDir> > README.md
 // --latest   writes the README of version/latest, which holds a copy of that version.
@@ -14,9 +14,8 @@ const REPO = 'https://github.com/DonKirkham/spfx-cli-templates';
 const FLAGS = ['--latest', '--fix', '--has-fix'];
 const latest = process.argv.includes('--latest');
 const fix = process.argv.includes('--fix');
-const hasFix = process.argv.includes('--has-fix');
 const [version, templatesDir] = process.argv.slice(2).filter((a) => !FLAGS.includes(a));
-if (!/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(version || '') || !templatesDir || (fix && hasFix)) {
+if (!/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(version || '') || !templatesDir || (fix && process.argv.includes('--has-fix'))) {
   console.error('Usage: node .claude/tools/branch-readme.js [--latest] [--fix | --has-fix] <spfxVersion> <templatesDir>');
   process.exit(2);
 }
@@ -29,6 +28,8 @@ const between = (from, to) => V >= num(from) && V <= num(to);
 const from = (v) => V >= num(v);
 const names = fs.readdirSync(templatesDir).filter((n) => fs.existsSync(`${templatesDir}/${n}/template.json`)).sort();
 const microsoft = from('1.24.1');
+// A -fix branch that fixes.js no longer lists anything for is not worth pointing to.
+const hasFix = process.argv.includes('--has-fix') && names.some((n) => fixesFor(version, n, `${templatesDir}/${n}`).length);
 
 // When the build tests ran. A version from Microsoft that is not listed has not been tested: its
 // README says so instead of claiming that a plain install works. Add it here after testing it, and
@@ -104,32 +105,6 @@ function pnpm(g) {
   return flatten;
 }
 
-function yarn(g) {
-  const ignore = { text: 'A dependency asks for a newer Node, which yarn treats as an error. Tell it not to:', commands: ['yarn install --ignore-engines'] };
-  const imported = {
-    text: 'yarn picks package versions that break the build. npm does not, so let npm write the lock file and yarn take it over:',
-    commands: [
-      `npm install --package-lock-only${g.node >= 18 ? ' --lockfile-version=2' : ''}${g.spo && before ? ` --before=${before}` : ''} ${CACHE}`,
-      'yarn import --ignore-engines', 'rm package-lock.json', 'yarn install --ignore-engines --force'],
-    after: 'The cache folder must be empty or not exist yet.'
-      + (g.spo && (between('1.17.0', '1.17.3') || ['1.16.0', '1.15.2', '1.15.0'].includes(version))
-        ? ` On this version this was tested with ${code(['webpart-minimal', ...names.filter(isReact)])} only.` : '')
-  };
-  const react = g.names.filter(isReact);
-  if (fix || from('1.22.0')) return [{ text: PLAIN, commands: ['yarn install'] }];
-  if (from('1.21.0')) return [{ text: PLAIN, commands: ['yarn install'], after: 'Lint reports a parsing error for the source files and checks nothing. The project builds and serves.' }, { only: react, ...imported }];
-  if (from('1.18.0')) return [ignore, { only: react, ...imported }];
-  if (g.spo) {
-    if (from('1.12.0') || version === '1.9.1') return [imported];
-    if (from('1.10.0')) return [ignore, { only: ['extension-application-customizer', ...react], ...imported }];
-    if (version === '1.8.2' || version === '1.7.0' || !from('1.4.0')) return [ignore, { only: react, ...imported }];
-    return [ignore];
-  }
-  if (between('1.11.0', '1.12.1') || between('1.4.0', '1.6.0')) return [ignore, { only: g.names.filter((n) => n === 'webpart-react-onprem'), ...imported }];
-  if (version === '1.7.0' || !from('1.4.0')) return [ignore, { only: react, ...imported }];
-  return [ignore];
-}
-
 // Edits a user has to make in the created project. `component` is Hello World, as in the steps.
 const edits = [];
 const src = 'src/webparts/helloWorld';
@@ -172,8 +147,7 @@ if (fix) for (const n of names) for (const f of fixesFor(version, n, `${template
 }
 const order = (c) => FIXES.findIndex((f) => f.id === c.id);
 changes.sort((a, b) => order(a) - order(b));
-if (!fix && between('1.11.0', '1.15.2')) broken.push('`extension-search-query-modifier` does not build with npm, pnpm or yarn. Its package `@microsoft/sp-search-extensibility` exports the types it needs only in its beta typings.');
-if (!fix && from('1.24.0') && tested) broken.push('`copilot-component-react` cannot be installed with yarn, which runs out of memory. Use npm or pnpm for it.');
+if (!fix && between('1.11.0', '1.15.2')) broken.push('`extension-search-query-modifier` does not build with npm or pnpm. Its package `@microsoft/sp-search-extensibility` exports the types it needs only in its beta typings.');
 
 const heft = from('1.22.0');
 const node6 = groups.some((g) => g.node === 6);
@@ -195,7 +169,6 @@ function installSection(tool, partsOf) {
     const majors = [...new Set(groups.map((g) => g.node))].map((n) => `\`npm install -g pnpm@${pnpmMajor(n)}\`${groups.length > 1 ? ` on Node ${n}` : ''}`);
     p(`Install pnpm once, in a version that runs on the project's Node: ${majors.join(', ')}.`);
   }
-  if (tool === 'yarn') p('Install yarn once under the project\'s Node: `npm install -g yarn`. These commands are for yarn 1 (classic). If one stops with a network timeout, add `--network-timeout=600000` to it.');
   if (shapes.size === 1) return print(byGroup[0]);
   // Targets with the same instructions share one heading.
   const merged = [];
@@ -212,8 +185,8 @@ p((latest ? `# Latest SPFx templates (${version})` : `# SPFx ${version} template
 if (latest && !fix) p(`This branch holds the newest stable SPFx version, now **${version}**. The CLI uses it when you give no \`--spfx-version\`. It moves when a new version comes out. For a branch that stays on ${version}, use ${tree(version)}.`);
 if (latest && fix) p(`This branch holds the fixed templates of the newest stable SPFx version, now **${version}**. It moves when a new version comes out. For a branch that stays on ${version}, use ${tree(`${version}-fix`)}.`);
 p(`Templates for creating SharePoint Framework ${version} projects with [\`@microsoft/spfx-cli\`](https://www.npmjs.com/package/@microsoft/spfx-cli). For other versions, see the [main branch](${REPO}).`);
-if (fix) p(`These are the templates of ${tree(latest ? 'latest' : version)}, changed so that a plain \`npm install\`, \`pnpm install\` or \`yarn install\` works. See [What was changed](#what-was-changed).`);
-if (hasFix) p(`**Fixed templates:** ${tree(`${branch}-fix`)} has these templates with the changes that make a plain \`npm install\`, \`pnpm install\` and \`yarn install\` work. Use it with \`--spfx-version ${branch}-fix\`. The templates here are unchanged, and need the install commands below.`);
+if (fix) p(`These are the templates of ${tree(latest ? 'latest' : version)}, changed so that a plain \`npm install\` or \`pnpm install\` works. See [What was changed](#what-was-changed).`);
+if (hasFix) p(`**Fixed templates:** ${tree(`${branch}-fix`)} has these templates with the changes that make a plain \`npm install\` and \`pnpm install\` work. Use it with \`--spfx-version ${branch}-fix\`. The templates here are unchanged, and need the install commands below.`);
 p('## Templates');
 if (groups.length === 1) p(...names.map((n) => `- \`${n}\``));
 else {
@@ -265,8 +238,8 @@ else {
   if (rest.length) p('The other templates need no change.');
 }
 p('## Install the dependencies');
-p((fix ? 'Use one of the three. No options are needed.' : 'Use one of the three.') + (broken.length ? ' See also [Known problems](#known-problems).' : ''));
-installSection('npm', npm); installSection('pnpm', pnpm); installSection('yarn', yarn);
+p((fix ? 'Use npm or pnpm. No options are needed.' : 'Use npm or pnpm.') + (broken.length ? ' See also [Known problems](#known-problems).' : ''));
+installSection('npm', npm); installSection('pnpm', pnpm);
 p('## Build and run');
 const trust = heft ? 'npx heft trust-dev-cert' : 'npx gulp trust-dev-cert', serve = heft ? 'npm start' : 'npx gulp serve';
 p(block('npm run build', `${trust}   # once per machine`, serve));
@@ -278,10 +251,10 @@ if (fix) {
   if (!changes.length) p('Nothing. These templates are the same as the original ones.');
   else p(`Compared with ${tree(latest ? 'latest' : version)}. A file that is not named here is the same in both. The changes are kept in [\`fixes.js\`](${REPO}/blob/main/.claude/tools/fixes.js).`);
   for (const c of changes) {
-    p(`**${c.names.length === names.length ? 'All templates' : code(c.names)}**${c.managers.length && c.managers.length < 3 ? `, for ${c.managers.join(' and ')}` : ''}`);
+    p(`**${c.names.length === names.length ? 'All templates' : code(c.names)}**${c.managers.length && c.managers.length < 2 ? `, for ${c.managers.join(' and ')}` : ''}`);
     p(c.why);
     if (c.package) p('In `package.json`:', fence('json', JSON.stringify(c.package, null, 2).split('\n')));
-    for (const [file, lines] of Object.entries(c.lines || {})) p(`In \`${file}\`:`, fence('ini', lines));
+    for (const [file, lines] of Object.entries(c.lines || {})) p(`In \`${file}\`:`, fence(file.endsWith('.yaml') ? 'yaml' : 'ini', lines));
     for (const e of c.edits || []) p(`In \`${e.file}\`:`, fence('diff', [...e.from.split('\n').map((l) => `-${l}`), ...e.to.split('\n').map((l) => `+${l}`)]));
   }
   const untouched = names.filter((n) => !changes.some((c) => c.names.includes(n)));
@@ -289,7 +262,7 @@ if (fix) {
 }
 p('## How this was tested');
 if (!tested) p('These templates have not been tested here yet.');
-if (tested) p(`Every template was tested with npm, pnpm and yarn in ${tested}, on Linux: created, installed, built and served.`
+if (tested) p(`Every template was tested with npm and pnpm in ${tested}, on Linux: created, installed, built and served.`
   + (edits.length ? ' The templates that need an edit were tested with the edit made.' : '')
   + ' Newer releases of a dependency can change the result, so commit the lock file you get.');
 if (microsoft && fix) p('Apart from the changes above, the templates are copies of the ones Microsoft publishes in [SharePoint/spfx](https://github.com/SharePoint/spfx).');

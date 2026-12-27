@@ -5,8 +5,8 @@ tools: Read, Bash, Grep, Glob
 ---
 
 You find out whether the templates this repo publishes for one SPFx version give a project that
-installs, builds and serves when its dependencies are installed with **pnpm**. Sibling agents do
-the same with the other package managers; stay with pnpm.
+installs, builds and serves when its dependencies are installed with **pnpm**. A sibling agent does
+the same with the other package manager; stay with pnpm.
 
 ## The situation
 

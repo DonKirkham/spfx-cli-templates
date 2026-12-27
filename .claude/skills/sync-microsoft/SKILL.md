@@ -1,6 +1,6 @@
 ---
 name: sync-microsoft
-description: Checks which SPFx versions Microsoft's template repo (SharePoint/spfx) holds and brings this repo in step. Adds missing versions as version/X.Y.Z branches, confirms that versions already here are unchanged, moves version/latest to the newest stable version, tests new versions with npm, pnpm and yarn, and updates the READMEs. Use when asked to sync with Microsoft, check for new SPFx versions, or update version/latest. Pass "check" to only report.
+description: Checks which SPFx versions Microsoft's template repo (SharePoint/spfx) holds and brings this repo in step. Adds missing versions as version/X.Y.Z branches, confirms that versions already here are unchanged, moves version/latest to the newest stable version, tests new versions with npm and pnpm, and updates the READMEs. Use when asked to sync with Microsoft, check for new SPFx versions, or update version/latest. Pass "check" to only report.
 ---
 
 # Sync with Microsoft's templates
@@ -55,8 +55,7 @@ A new version's README says that it has not been tested yet. Step 4 changes that
 
 ## 4. Test each new or accepted version
 
-Run the `build-test-npm`, `build-test-pnpm` and `build-test-yarn` agents for the version, at the same
-time. Then, on a branch off `main`, edit `.claude/tools/branch-readme.js`:
+Run the `build-test-npm` and `build-test-pnpm` agents for the version, at the same time. Then, on a branch off `main`, edit `.claude/tools/branch-readme.js`:
 
 - Add the version to `TESTED`, with the month and year.
 - If a template needs an install option, an edit or has a known problem, add that where the script

@@ -18,6 +18,7 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { fixesFor } = require('./fixes');
 
 const args = process.argv.slice(2);
 const values = (name) => args.filter((a) => a.startsWith(`--${name}=`)).map((a) => a.slice(name.length + 3));
@@ -78,6 +79,13 @@ function readme(version, templatesTree, latest, flag) {
     execFileSync('tar', ['x', '-C', dir], { input: execFileSync('git', ['archive', templatesTree], { maxBuffer: 1 << 28 }) });
   }
   return execFileSync(process.execPath, [README_TOOL, ...(latest ? ['--latest'] : []), ...(flag ? [flag] : []), version, dir], { encoding: 'utf8' });
+}
+
+// Whether fixes.js changes anything in the templates of this version. Call it after readme(), which
+// has put them in the temporary folder.
+function hasFixes(version, templatesTree) {
+  const dir = path.join(tmp, templatesTree);
+  return fs.readdirSync(dir).some((n) => fs.existsSync(path.join(dir, n, 'template.json')) && fixesFor(version, n, path.join(dir, n)).length);
 }
 
 function main() {
@@ -164,7 +172,9 @@ function main() {
     }
     // version/latest-fix: the -fix branch of that version, when it has one.
     const currentFix = ours('latest-fix');
-    if (fixed) {
+    if (fixed && !hasFixes(latest, templates)) {
+      say('left', 'version/latest-fix', `fixes.js has no fixes for ${latest}; version/${latest}-fix and version/latest-fix are not touched`);
+    } else if (fixed) {
       const fixTree = treeWith(fixed, { 'README.md': { blob: blob(readme(latest, templates, true, '--fix')) } });
       if (currentFix && rev(`${currentFix}^{tree}`) === fixTree) say('same', 'version/latest-fix', `holds ${latest}-fix`);
       else {
