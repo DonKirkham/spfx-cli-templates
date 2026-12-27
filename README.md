@@ -11,7 +11,7 @@ Templates for creating SharePoint Framework 1.4.0 projects with [`@microsoft/spf
 
 ## Set up once
 
-The CLI and the projects it creates usually need different Node versions. The CLI needs Node 22.14 or later; these projects are tested on Node 6. These steps use [fnm](https://github.com/Schniz/fnm) to switch; other version managers work too.
+The CLI and the projects it creates need different Node versions here. The CLI needs Node 22.14, 24.12 or 26, or a later release of one of those three; these projects are tested on Node 6. These steps use [fnm](https://github.com/Schniz/fnm) to switch; other version managers work too.
 
 1. Install fnm and [set up your shell](https://github.com/Schniz/fnm#shell-setup) with `--use-on-cd`, so that fnm selects the Node version a project asks for.
 
@@ -55,7 +55,7 @@ Nothing needs to be changed in the created project.
 
 ## Install the dependencies
 
-Use one of the three.
+Use npm or pnpm.
 
 ### npm
 
@@ -75,41 +75,6 @@ Put all packages at the top level, as npm does:
 pnpm install --shamefully-flatten
 ```
 
-### yarn
-
-Install yarn once under the project's Node: `npm install -g yarn`. These commands are for yarn 1 (classic). If one stops with a network timeout, add `--network-timeout=600000` to it.
-
-#### SharePoint Online
-
-A dependency asks for a newer Node, which yarn treats as an error. Tell it not to:
-
-```bash
-yarn install --ignore-engines
-```
-
-#### SharePoint 2016
-
-**For `webpart-react-onprem`**
-
-yarn picks package versions that break the build. npm does not, so let npm write the lock file and yarn take it over:
-
-```bash
-npm install --package-lock-only --cache=../npm-cache-empty
-yarn import --ignore-engines
-rm package-lock.json
-yarn install --ignore-engines --force
-```
-
-The cache folder must be empty or not exist yet.
-
-**For the other templates**
-
-A dependency asks for a newer Node, which yarn treats as an error. Tell it not to:
-
-```bash
-yarn install --ignore-engines
-```
-
 ## Build and run
 
 ```bash
@@ -122,6 +87,6 @@ On Node 6, `npx` does not work. Use `node node_modules/gulp/bin/gulp.js` in plac
 
 ## How this was tested
 
-Every template was tested with npm, pnpm and yarn in December 2026, on Linux: created, installed, built and served. Newer releases of a dependency can change the result, so commit the lock file you get.
+Every template was tested with npm and pnpm in December 2026, on Linux: created, installed, built and served. Newer releases of a dependency can change the result, so commit the lock file you get.
 
 How these templates were made, and where they differ from the generator's output, is in [MAINTAINERS.md](https://github.com/DonKirkham/spfx-cli-templates/blob/main/MAINTAINERS.md).
