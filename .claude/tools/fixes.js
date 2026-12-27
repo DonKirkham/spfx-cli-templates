@@ -93,14 +93,16 @@ const FIXES = [
   },
   {
     id: 'lint-typescript',
-    versions: '1.17.4',
+    versions: '1.17.3 to 1.17.4',
     managers: ['npm'],
     why: 'Lint crashed. A nested `@rushstack/eslint-config` asks for a newer TypeScript than the project has, so npm 7 and later installed the newest TypeScript for it, which the lint plugin cannot use. An `overrides` entry gives it the TypeScript of the project, as pnpm and yarn do.',
-    package: { overrides: { '@rushstack/eslint-config': { typescript: '$typescript' } } }
+    // The version is written out: on 1.16.0 npm 8.19.4 stops with "Unable to resolve reference
+    // $typescript", although the project lists it. 1.17.4 was published with the reference, and works.
+    package: (t) => ({ overrides: { '@rushstack/eslint-config': { typescript: t.version === '1.17.4' ? '$typescript' : deps(t.pkg).typescript } } })
   },
   {
     id: 'sax-1',
-    versions: '1.17.4',
+    versions: '1.17.3 to 1.17.4',
     managers: ['npm', 'pnpm', 'yarn'],
     why: '`gulp` crashed before any task ran. `xml2js` accepts any `sax`, and `sax` 2 needs Node 22. Every package is given `sax` 1.8.1, which the other packages that use `sax` already had.',
     package: { overrides: { sax: '1.8.1' }, resolutions: { sax: '1.8.1' }, pnpm: { overrides: { sax: '1.8.1' } } }
@@ -115,7 +117,7 @@ const FIXES = [
   },
   {
     id: 'one-react-types',
-    versions: '1.3.0, 1.11.0, 1.17.4',
+    versions: '1.3.0, 1.11.0, 1.17.3 to 1.17.4',
     templates: (t) => Boolean(deps(t.pkg)['@types/react']),
     managers: ['pnpm', 'yarn'],
     why: 'The build failed in a second, newer copy of `@types/react`. The other React typings accept any version of it, so the newest was installed beside the listed one. The listed version is now the only one.',
@@ -128,17 +130,17 @@ const FIXES = [
   // ---- Packages that are used but not listed ----
   {
     id: 'declare-fabric-core',
-    versions: '1.11.0, 1.17.4',
+    versions: '1.11.0, 1.17.3 to 1.17.4',
     templates: (t) => !oldPnpm(t.pkg) && sassImportsFabricCore(t.dir),
     managers: ['pnpm'],
     why: 'The sass step could not find `office-ui-fabric-core`. The style sheet imports it through `@microsoft/sp-office-ui-fabric-core`, and pnpm only puts listed packages at the top level. It is now listed, in the version that package uses.',
-    package: (t) => ({ dependencies: { 'office-ui-fabric-core': { '1.11.0': '9.6.1-fluent2', '1.17.4': '11.0.1' }[t.version] } })
+    package: (t) => ({ dependencies: { 'office-ui-fabric-core': { '1.11.0': '9.6.1-fluent2', '1.17.4': '11.0.1', '1.17.3': '11.0.1' }[t.version] } })
   },
 
   // ---- Settings files ----
   {
     id: 'yarn-ignore-engines',
-    versions: '1.3.0, 1.11.0, 1.17.4',
+    versions: '1.3.0, 1.11.0, 1.17.3 to 1.17.4',
     managers: ['yarn'],
     why: 'yarn refused to install. Newer releases of many dependencies ask for a newer Node, which yarn treats as an error; npm and pnpm only warn. A `.yarnrc` file tells yarn to do the same.',
     lines: { '.yarnrc': ['--install.ignore-engines true'] }
