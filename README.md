@@ -22,23 +22,17 @@ Templates for creating SharePoint Framework 1.23.1 projects with [`@microsoft/sp
 
 ## Set up once
 
-The CLI and the projects it creates usually need different Node versions. The CLI needs Node 22.14 or later; these projects are tested on Node 22. These steps use [fnm](https://github.com/Schniz/fnm) to switch; other version managers work too.
+The CLI and these projects run on the same Node version. The CLI needs Node 22.14, 24.12 or 26, or a later release of one of those three; these projects are tested on Node 22. These steps use [fnm](https://github.com/Schniz/fnm); other version managers work too.
 
 1. Install fnm and [set up your shell](https://github.com/Schniz/fnm#shell-setup) with `--use-on-cd`, so that fnm selects the Node version a project asks for.
 
-2. Install Node for the CLI, and the CLI itself:
-
-```bash
-fnm install 24
-fnm default 24
-fnm use 24
-npm install -g @microsoft/spfx-cli
-```
-
-3. Install Node for the projects:
+2. Install Node, and the CLI:
 
 ```bash
 fnm install 22
+fnm default 22
+fnm use 22
+npm install -g @microsoft/spfx-cli
 ```
 
 ## Create a project
@@ -50,9 +44,7 @@ spfx create --template-url https://github.com/DonKirkham/spfx-cli-templates --sp
 cd hello-world
 ```
 
-Put the name of the template you want after `--template`. Leave out `--package-manager`: with it, the CLI installs under its own Node version, not the project's.
-
-Check with `node -v` that fnm has switched to the project's Node version.
+Put the name of the template you want after `--template`.
 
 ## Edit the project first
 
