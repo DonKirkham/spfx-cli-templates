@@ -73,7 +73,7 @@ const FIXES = [
 
   {
     id: 'search-typings',
-    versions: '1.11.0, 1.15.2',
+    versions: '1.11.0, 1.15.0 to 1.15.2',
     templates: ['extension-search-query-modifier'],
     managers: ['npm', 'pnpm'],
     why: 'The build could not find `BaseSearchQueryModifier`, `IQuery` and `SearchQueryScenario`. The typings file that `@microsoft/sp-search-extensibility` names in its `package.json` leaves them out, but the package has a second typings file with them. `tsconfig.json` now points TypeScript at that file. The code that runs is the same.',
@@ -96,15 +96,22 @@ const FIXES = [
     package: (t) => ({ overrides: { '@rushstack/eslint-config': { typescript: t.version === '1.17.4' ? '$typescript' : deps(t.pkg).typescript } } })
   },
   {
+    id: 'lint-typescript-listed',
+    versions: '1.15.0',
+    managers: ['npm', 'pnpm'],
+    why: 'Lint crashed. `@rushstack/eslint-config` accepts any newer TypeScript, and the project listed none, so the newest was installed, which the lint plugin cannot use. The project now lists the TypeScript of its compiler package, as the 1.15.2 templates do.',
+    package: { devDependencies: { typescript: '4.5.5' } }
+  },
+  {
     id: 'lint-eslint',
-    versions: '1.16.0 to 1.16.1',
+    versions: '1.15.0, 1.16.0 to 1.16.1',
     managers: ['npm', 'pnpm'],
     why: 'Lint crashed. The compiler package runs ESLint 8.7.0, but the project listed no `eslint`, so the newest 8.x was installed beside it, and its rules do not work in 8.7.0. The project now lists `eslint` 8.7.0, as the templates of 1.15.2 and 1.17 do.',
     package: { devDependencies: { eslint: '8.7.0' } }
   },
   {
     id: 'sax-1',
-    versions: '1.15.2 to 1.17.4',
+    versions: '1.15.0 to 1.17.4',
     managers: ['npm', 'pnpm'],
     why: '`gulp` crashed before any task ran. `xml2js` accepts any `sax`, and `sax` 2 needs Node 22. Every package is given `sax` 1.8.1, which the other packages that use `sax` already had.',
     package: { overrides: { sax: '1.8.1' }, pnpm: { overrides: { sax: '1.8.1' } } }
@@ -121,15 +128,15 @@ const FIXES = [
   // ---- Packages that are used but not listed ----
   {
     id: 'declare-fabric-core',
-    versions: '1.11.0, 1.15.2 to 1.17.4',
+    versions: '1.11.0, 1.15.0 to 1.17.4',
     templates: (t) => !oldPnpm(t.pkg) && sassImportsFabricCore(t.dir),
     managers: ['pnpm'],
     why: 'The sass step could not find `office-ui-fabric-core`. The style sheet imports it through `@microsoft/sp-office-ui-fabric-core`, and pnpm only puts listed packages at the top level. It is now listed, in the version that package uses.',
-    package: (t) => ({ dependencies: { 'office-ui-fabric-core': { '1.11.0': '9.6.1-fluent2', '1.17.4': '11.0.1', '1.17.3': '11.0.1', '1.17.2': '11.0.1', '1.17.1': '11.0.1', '1.17.0': '11.0.1', '1.16.1': '11.0.1', '1.16.0': '11.0.1', '1.15.2': '11.0.1' }[t.version] } })
+    package: (t) => ({ dependencies: { 'office-ui-fabric-core': { '1.11.0': '9.6.1-fluent2', '1.17.4': '11.0.1', '1.17.3': '11.0.1', '1.17.2': '11.0.1', '1.17.1': '11.0.1', '1.17.0': '11.0.1', '1.16.1': '11.0.1', '1.16.0': '11.0.1', '1.15.2': '11.0.1', '1.15.0': '11.0.1' }[t.version] } })
   },
   {
     id: 'declare-component-base',
-    versions: '1.15.2 to 1.17.1',
+    versions: '1.15.0 to 1.17.1',
     templates: ['webpart-noframework', 'webpart-react'],
     managers: ['pnpm'],
     why: 'The build could not find `@microsoft/sp-component-base`. The web part imports a type from it, and pnpm only puts listed packages at the top level. It is now listed, as the 1.17.2 generator does.',
