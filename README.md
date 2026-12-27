@@ -59,7 +59,7 @@ Nothing needs to be changed in the created project.
 
 ## Install the dependencies
 
-Use one of the three. See also [Known problems](#known-problems).
+Use npm or pnpm.
 
 ### npm
 
@@ -79,16 +79,6 @@ Nothing extra is needed:
 pnpm install
 ```
 
-### yarn
-
-Install yarn once under the project's Node: `npm install -g yarn`. These commands are for yarn 1 (classic). If one stops with a network timeout, add `--network-timeout=600000` to it.
-
-Nothing extra is needed:
-
-```bash
-yarn install
-```
-
 ## Build and run
 
 ```bash
@@ -97,12 +87,8 @@ npx heft trust-dev-cert   # once per machine
 npm start
 ```
 
-## Known problems
-
-- `copilot-component-react` cannot be installed with yarn, which runs out of memory. Use npm or pnpm for it.
-
 ## How this was tested
 
-Every template was tested with npm, pnpm and yarn in December 2026, on Linux: created, installed, built and served. Newer releases of a dependency can change the result, so commit the lock file you get.
+Every template was tested with npm and pnpm in December 2026, on Linux: created, installed, built and served. Newer releases of a dependency can change the result, so commit the lock file you get.
 
 The templates are unchanged copies of the ones Microsoft publishes in [SharePoint/spfx](https://github.com/SharePoint/spfx).
