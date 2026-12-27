@@ -5,6 +5,12 @@
     "forceConsistentCasingInFileNames": true,
     "module": "esnext",
     "moduleResolution": "node",
+    "baseUrl": ".",
+    "paths": {
+      "@microsoft/sp-search-extensibility": [
+        "node_modules/@microsoft/sp-search-extensibility/lib/index.d.ts"
+      ]
+    },
     "jsx": "react",
     "declaration": true,
     "sourceMap": true,

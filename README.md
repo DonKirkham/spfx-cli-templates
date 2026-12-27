@@ -56,7 +56,7 @@ Check with `node -v` that fnm has switched to the project's Node version.
 
 ## Install the dependencies
 
-Use one of the three. No options are needed. See also [Known problems](#known-problems).
+Use one of the three. No options are needed.
 
 ### npm
 
@@ -96,13 +96,27 @@ npx gulp serve
 
 On Node 6, `npx` does not work. Use `node node_modules/gulp/bin/gulp.js` in place of `npx gulp`.
 
-## Known problems
-
-- `extension-search-query-modifier` does not build with npm, pnpm or yarn. The typings of `@microsoft/sp-search-extensibility` in this SPFx version leave out the types that the extension needs, and the package has no other typings file.
-
 ## What was changed
 
 Compared with [version/1.11.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.11.0). A file that is not named here is the same in both. The changes are kept in [`fixes.js`](https://github.com/DonKirkham/spfx-cli-templates/blob/main/.claude/tools/fixes.js).
+
+**`extension-search-query-modifier`**
+
+The build could not find `BaseSearchQueryModifier`, `IQuery` and `SearchQueryScenario`. The typings file that `@microsoft/sp-search-extensibility` names in its `package.json` leaves them out, but the package has a second typings file with them. `tsconfig.json` now points TypeScript at that file. The code that runs is the same.
+
+In `tsconfig.json`:
+```diff
+-    "moduleResolution": "node",
+-
++    "moduleResolution": "node",
++    "baseUrl": ".",
++    "paths": {
++      "@microsoft/sp-search-extensibility": [
++        "node_modules/@microsoft/sp-search-extensibility/lib/index.d.ts"
++      ]
++    },
++
+```
 
 **`extension-application-customizer`, `extension-fieldcustomizer-react`, `webpart-react`**
 
