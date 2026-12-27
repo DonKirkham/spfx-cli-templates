@@ -9,12 +9,12 @@
 //              commas between them. A prerelease counts as its release.
 //   templates  which templates: an array of names, a RegExp on the name, or (t) => boolean.
 //              Left out: every template of those versions.
-//   managers   the package managers the fix is for: any of 'npm', 'pnpm', 'yarn'. For the README.
+//   managers   the package managers the fix is for: 'npm', 'pnpm' or both. For the README.
 //   why        one or two sentences for the user: what went wrong, and what the change does.
 //   package    an object merged into package.json, or (t) => such an object, or nothing to skip.
 //              Objects merge key by key; a new key goes last; null removes a key.
-//   lines      { file: [line, ...] }: lines that the file must have, for .npmrc and .yarnrc. The
-//              file is created when the template has none.
+//   lines      { file: [line, ...] }: lines that the file must have, for .npmrc and
+//              pnpm-workspace.yaml. The file is created when the template has none.
 //   edits      [{ file, from, to }], or (t) => such a list: `from` must occur exactly once in the file. Write both with \n;
 //              the file's own line endings are kept. Paths are template paths, placeholders and all.
 // A function gets t = { version, name, dir, pkg }: the template's folder in the original templates,
@@ -25,8 +25,8 @@
 // The README shows `text` under "Known problems".
 //
 // Rules learnt in the pilot:
-// - `resolutions` takes plain package names only. pnpm reads that field as well, and stops on
-//   yarn's nested patterns such as "**/xml2js/sax".
+// - pnpm 11, which runs on Node 22 and later, no longer reads the "pnpm" field of package.json. The
+//   versions that allow those Nodes need their overrides in pnpm-workspace.yaml.
 // - npm 6 (Node 14 and older) has no `overrides`: pin the package in `dependencies` there.
 'use strict';
 const fs = require('fs');
@@ -51,7 +51,7 @@ const FIXES = [
     id: 'sp2016-react-types',
     versions: '1.3.0 to 1.3.1',
     templates: ['webpart-react-onprem'],
-    managers: ['npm', 'pnpm', 'yarn'],
+    managers: ['npm', 'pnpm'],
     why: 'The TypeScript version for SharePoint 2016 cannot read the `@types/react` that the generator listed. The version that the 1.3.2 generator lists is used.',
     package: { dependencies: { '@types/react': '0.14.46' } }
   },
@@ -59,7 +59,7 @@ const FIXES = [
     id: 'knockout-props-import',
     versions: '1.3.0',
     templates: ['webpart-knockout', 'webpart-knockout-onprem'],
-    managers: ['npm', 'pnpm', 'yarn'],
+    managers: ['npm', 'pnpm'],
     why: 'The view model imported a file that the generator does not create. It now imports from the web part, as in 1.3.1.',
     edits: [{
       file: 'src/webparts/{componentName.camel}/{componentName.pascal}ViewModel.ts',
@@ -72,7 +72,7 @@ const FIXES = [
     id: 'search-typings',
     versions: '1.11.0',
     templates: ['extension-search-query-modifier'],
-    managers: ['npm', 'pnpm', 'yarn'],
+    managers: ['npm', 'pnpm'],
     why: 'The build could not find `BaseSearchQueryModifier`, `IQuery` and `SearchQueryScenario`. The typings file that `@microsoft/sp-search-extensibility` names in its `package.json` leaves them out, but the package has a second typings file with them. `tsconfig.json` now points TypeScript at that file. The code that runs is the same.',
     edits: (t) => [{
       file: 'tsconfig.json',
@@ -84,18 +84,10 @@ const FIXES = [
 
   // ---- Packages that have to be held back ----
   {
-    id: 'react-icons-one-copy',
-    versions: '1.24.0 to 1.25.0',
-    templates: (t) => Boolean(deps(t.pkg)['@fluentui/react-icons']),
-    managers: ['yarn'],
-    why: 'yarn ran out of memory during install. The project lists one version of `@fluentui/react-icons`, the Fluent UI packages ask for a newer one, and yarn then installed about 30 copies of this very large package. A `resolutions` entry makes yarn install the listed version only. npm does not read `resolutions`.',
-    package: (t) => ({ resolutions: { '@fluentui/react-icons': deps(t.pkg)['@fluentui/react-icons'] } })
-  },
-  {
     id: 'lint-typescript',
     versions: '1.17.3 to 1.17.4',
     managers: ['npm'],
-    why: 'Lint crashed. A nested `@rushstack/eslint-config` asks for a newer TypeScript than the project has, so npm 7 and later installed the newest TypeScript for it, which the lint plugin cannot use. An `overrides` entry gives it the TypeScript of the project, as pnpm and yarn do.',
+    why: 'Lint crashed. A nested `@rushstack/eslint-config` asks for a newer TypeScript than the project has, so npm 7 and later installed the newest TypeScript for it, which the lint plugin cannot use. An `overrides` entry gives it the TypeScript of the project, as pnpm does.',
     // The version is written out: on 1.16.0 npm 8.19.4 stops with "Unable to resolve reference
     // $typescript", although the project lists it. 1.17.4 was published with the reference, and works.
     package: (t) => ({ overrides: { '@rushstack/eslint-config': { typescript: t.version === '1.17.4' ? '$typescript' : deps(t.pkg).typescript } } })
@@ -103,28 +95,17 @@ const FIXES = [
   {
     id: 'sax-1',
     versions: '1.17.3 to 1.17.4',
-    managers: ['npm', 'pnpm', 'yarn'],
+    managers: ['npm', 'pnpm'],
     why: '`gulp` crashed before any task ran. `xml2js` accepts any `sax`, and `sax` 2 needs Node 22. Every package is given `sax` 1.8.1, which the other packages that use `sax` already had.',
-    package: { overrides: { sax: '1.8.1' }, resolutions: { sax: '1.8.1' }, pnpm: { overrides: { sax: '1.8.1' } } }
+    package: { overrides: { sax: '1.8.1' }, pnpm: { overrides: { sax: '1.8.1' } } }
   },
   {
     id: 'prop-types-for-old-typescript',
     versions: '1.11.0',
     templates: ['webpart-react', 'extension-fieldcustomizer-react', 'extension-application-customizer'],
-    managers: ['npm', 'pnpm', 'yarn'],
+    managers: ['npm', 'pnpm'],
     why: 'The build failed in `@types/prop-types`. `@types/react` accepts any version of it, and from 15.7.11 on it uses syntax that the TypeScript of this SPFx version cannot read. It is held at 15.7.3. It is listed in `dependencies` because npm 6 has no `overrides`, and there it must not be in `devDependencies`.',
-    package: { dependencies: { '@types/prop-types': '15.7.3' }, resolutions: { '@types/prop-types': '15.7.3' }, pnpm: { overrides: { '@types/prop-types': '15.7.3' } } }
-  },
-  {
-    id: 'one-react-types',
-    versions: '1.3.0, 1.11.0, 1.17.3 to 1.17.4',
-    templates: (t) => Boolean(deps(t.pkg)['@types/react']),
-    managers: ['pnpm', 'yarn'],
-    why: 'The build failed in a second, newer copy of `@types/react`. The other React typings accept any version of it, so the newest was installed beside the listed one. The listed version is now the only one.',
-    package: (t) => {
-      const v = deps(t.pkg)['@types/react'];
-      return { resolutions: { '@types/react': v }, ...(oldPnpm(t.pkg) ? {} : { pnpm: { overrides: { '@types/react': v } } }) };
-    }
+    package: { dependencies: { '@types/prop-types': '15.7.3' }, pnpm: { overrides: { '@types/prop-types': '15.7.3' } } }
   },
 
   // ---- Packages that are used but not listed ----
@@ -138,13 +119,6 @@ const FIXES = [
   },
 
   // ---- Settings files ----
-  {
-    id: 'yarn-ignore-engines',
-    versions: '1.3.0, 1.11.0, 1.17.3 to 1.17.4',
-    managers: ['yarn'],
-    why: 'yarn refused to install. Newer releases of many dependencies ask for a newer Node, which yarn treats as an error; npm and pnpm only warn. A `.yarnrc` file tells yarn to do the same.',
-    lines: { '.yarnrc': ['--install.ignore-engines true'] }
-  },
   {
     id: 'pnpm-flat',
     versions: '1.3.0, 1.11.0',

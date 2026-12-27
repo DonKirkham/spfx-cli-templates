@@ -2,7 +2,7 @@
 // dependencies with one package manager, builds it and starts the local server.
 // Run this under a current Node; each project's commands run under the Node that fnm selects from
 // the project's own engines.node, as they would for a user.
-// Usage: node .claude/tools/build-test.js <npm|pnpm|yarn> <workDir> <templatesDir> <path-to-spfx-bin> [templateName...]
+// Usage: node .claude/tools/build-test.js <npm|pnpm> <workDir> <templatesDir> <path-to-spfx-bin> [templateName...]
 'use strict';
 const { spawn, spawnSync } = require('child_process');
 const fs = require('fs');
@@ -12,19 +12,19 @@ const path = require('path');
 const { INPUT_SETS } = require('./inputs');
 
 // Options, for finding out what makes a failing package manager work:
-//   --pm-version=<version>  use this version of pnpm or yarn, not the newest that suits the Node
+//   --pm-version=<version>  use this version of pnpm, not the newest that suits the Node
 //   --install-arg=<arg>     add an argument to the install command; repeat it for several
 //   --label=<name>          keep this run apart from the plain one, in build/<pm>-<name>/
 //   --keep-node-modules     leave each project's node_modules in place; by default it is deleted
 //                           after the template's test, because a version's worth fills the disk
-const USAGE = 'Usage: node .claude/tools/build-test.js [--pm-version=<v>] [--install-arg=<arg>]... [--label=<name>] [--keep-node-modules] <npm|pnpm|yarn> <workDir> <templatesDir> <path-to-spfx-bin> [templateName...]';
+const USAGE = 'Usage: node .claude/tools/build-test.js [--pm-version=<v>] [--install-arg=<arg>]... [--label=<name>] [--keep-node-modules] <npm|pnpm> <workDir> <templatesDir> <path-to-spfx-bin> [templateName...]';
 const optionValues = (name) => process.argv.slice(2).filter((a) => a.startsWith(`--${name}=`)).map((a) => a.slice(name.length + 3));
 const [pm, workDir, templatesDir, spfxBin, ...only] = process.argv.slice(2).filter((a) => a !== '--keep-node-modules' && !/^--(pm-version|install-arg|label)=/.test(a));
 const pmVersionWanted = optionValues('pm-version')[0];
 const installArgs = optionValues('install-arg');
 const label = optionValues('label')[0];
 const keepNodeModules = process.argv.includes('--keep-node-modules');
-if (!['npm', 'pnpm', 'yarn'].includes(pm) || !spfxBin || (pmVersionWanted && pm === 'npm') || (label && !/^[\w.-]+$/.test(label))) {
+if (!['npm', 'pnpm'].includes(pm) || !spfxBin || (pmVersionWanted && pm === 'npm') || (label && !/^[\w.-]+$/.test(label))) {
   console.error(USAGE);
   process.exit(2);
 }
@@ -42,8 +42,7 @@ const SERVE_LOCK = path.join(os.tmpdir(), 'spfx-build-test-serve.lock');
 const inputs = INPUT_SETS.a;
 const NETWORK_ERROR = /\b(ETIMEDOUT|ECONNRESET|ECONNREFUSED|EAI_AGAIN|ENOTFOUND|ERR_SOCKET_TIMEOUT|ESOCKETTIMEDOUT)\b/;
 
-// The newest pnpm that runs on a given Node major. yarn is always classic (1.x), which is what
-// the generator's "yarn" choice meant and which runs on every Node SPFx has supported.
+// The pnpm to test with on a given Node major: the newest that runs on it, but 10 where 11 also runs.
 function pnpmVersionFor(nodeMajor) {
   if (nodeMajor >= 20) return '10';
   if (nodeMajor >= 18) return '9';
@@ -58,9 +57,9 @@ function pnpmVersionFor(nodeMajor) {
 const fnm = (args) => ['fnm', ['exec', '--', ...args]];
 
 // Package manager settings that reach the tool through the environment (npm_config_*, which pnpm
-// and yarn read too) would be tested instead of the package manager's defaults, and a user of the
+// reads too) would be tested instead of the package manager's defaults, and a user of the
 // template does not have them. They are left out, and named once so that the run says so.
-const droppedConfig = Object.keys(process.env).filter((k) => /^(npm|pnpm|yarn)_config_/i.test(k));
+const droppedConfig = Object.keys(process.env).filter((k) => /^(npm|pnpm)_config_/i.test(k));
 const childEnv = { ...process.env, CI: 'true' };
 for (const k of droppedConfig) delete childEnv[k];
 
@@ -78,14 +77,14 @@ function run(dir, args, logFile, timeout) {
   return { ok: r.status === 0, timedOut, seconds: Math.round((Date.now() - started) / 1000), text };
 }
 
-// pnpm and yarn are installed into the work folder, once per Node major, so that nothing global is
-// touched and the version suits the Node the project runs under.
+// pnpm is installed into the work folder, once per Node major, so that nothing global is
+// touched and its version suits the Node the project runs under.
 function packageManagerBin(dir, nodeMajor) {
   if (pm === 'npm') return { bin: ['npm'], version: spawnSync(...fnm(['npm', '-v']), { cwd: dir, encoding: 'utf8', env: childEnv }).stdout.trim() };
-  const spec = `${pm}@${pmVersionWanted || (pm === 'pnpm' ? pnpmVersionFor(nodeMajor) : '1')}`;
+  const spec = `pnpm@${pmVersionWanted || pnpmVersionFor(nodeMajor)}`;
   const home = path.join(workDir, 'package-managers', `node${nodeMajor}-${spec.replace('@', '-')}`);
-  const entry = path.join(home, 'node_modules', pm, 'bin', pm === 'pnpm' ? 'pnpm.cjs' : 'yarn.js');
-  const legacyEntry = path.join(home, 'node_modules', pm, 'bin', 'pnpm.js');
+  const entry = path.join(home, 'node_modules', 'pnpm', 'bin', 'pnpm.cjs');
+  const legacyEntry = path.join(home, 'node_modules', 'pnpm', 'bin', 'pnpm.js');
   const found = () => [entry, legacyEntry].find((p) => fs.existsSync(p));
   if (!found()) {
     fs.mkdirSync(home, { recursive: true });
@@ -134,7 +133,7 @@ async function withServeLock(fn) {
 async function serve(dir, pmBin, pmVersion, scripts, logFile) {
   let args;
   // npm needs `--` in front of arguments meant for the script, and so does pnpm before 7. Later
-  // pnpm and yarn hand everything after the script name to it, a `--` included.
+  // pnpm hands everything after the script name to it, a `--` included.
   const sep = pm === 'npm' || (pm === 'pnpm' && Number(pmVersion.split('.')[0]) < 7) ? ['--'] : [];
   if (scripts.start) args = [...pmBin, 'run', 'start', ...sep, '--nobrowser'];
   else if (scripts.serve) args = [...pmBin, 'run', 'serve', ...sep, '--nobrowser'];
@@ -173,8 +172,7 @@ async function serve(dir, pmBin, pmVersion, scripts, logFile) {
     fs.closeSync(out);
     const seconds = Math.round((Date.now() - started) / 1000);
     const log = fs.readFileSync(logFile, 'utf8');
-    // yarn reports the server being stopped by the tool as a failed command. That is not an error.
-    const errors = errorLines(log).filter((l) => !/Command failed with signal "SIG(TERM|KILL)"/.test(l));
+    const errors = errorLines(log);
     if (!served) return { ok: false, seconds, reason: exited && Date.now() - started < SERVE_TIMEOUT ? `server exited (${exited.code === null ? exited.signal : exited.code}) before serving` : 'nothing served before the timeout' };
     if (errors.length) return { ok: false, seconds, reason: `served ${served}, but the log has errors: ${errors[0]}` };
     if (unfinished) return { ok: false, seconds, reason: `served ${served}, but ${exitedByItself ? 'gulp exited' : 'the time ran out'} before the serve build finished` };
@@ -239,7 +237,7 @@ async function main() {
         fs.renameSync(path.join(logs, 'install.log'), path.join(logs, 'install-first-attempt.log'));
         // From scratch: npm accepts a half-filled node_modules, reports success, and leaves packages
         // without their files, which then looks like a template that does not build.
-        for (const f of ['node_modules', 'package-lock.json', 'pnpm-lock.yaml', 'yarn.lock']) fs.rmSync(path.join(dir, f), { recursive: true, force: true });
+        for (const f of ['node_modules', 'package-lock.json', 'pnpm-lock.yaml']) fs.rmSync(path.join(dir, f), { recursive: true, force: true });
         install = run(dir, [...bin, 'install', ...installArgs], path.join(logs, 'install.log'), INSTALL_TIMEOUT);
         result.installRetried = true;
       }

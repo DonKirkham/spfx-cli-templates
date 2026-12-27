@@ -112,7 +112,7 @@ install, build and serve.
 | 4 | 1.8.0 | the six on-premises web parts | correct an import, remove `supportedHosts` | apply |
 | 5 | 1.8.2 to 1.11.0 | 13 SharePoint Online templates | add `@types/prop-types` 15.7.3 | skip |
 
-With fixes 1 to 4, all of their templates install, build and serve with npm, pnpm and yarn, using the
+With fixes 1 to 4, all of their templates install, build and serve with npm and pnpm, using the
 install commands in the README of their branch.
 
 1. **A mistake here.** The 1.0.x generators add these packages with a separate `npm install`, which
@@ -148,8 +148,7 @@ until the tools know about it. `templatize.js` would also undo the fixes if it w
 1. Extend the tools as above and merge that to `main`.
 2. Make the change on each branch: 1.0.0, 1.0.1, 1.0.2, 1.3.0, 1.3.1 and 1.8.0. Keep the line endings
    of each file.
-3. Run `verify.js` for each version, and `build-test.js` on the changed templates with npm, pnpm and
-   yarn.
+3. Run `verify.js` for each version, and `build-test.js` on the changed templates with npm and pnpm.
 4. Remove the edit from `branch-readme.js`, and write the branch READMEs again.
 5. Move the fix from this section to [Changes to the default templates](#changes-to-the-default-templates).
 
@@ -157,8 +156,6 @@ until the tools know about it. `templatize.js` would also undo the fixes if it w
 
 - **`extension-search-query-modifier`, 1.11.0 to 1.15.2:** `@microsoft/sp-search-extensibility`
   exports the types it needs only in its beta typings.
-- **`copilot-component-react` with yarn, 1.24.0 and later:** yarn runs out of memory while linking.
-  npm and pnpm work.
 
 ## How templates are made: before 1.24.1
 
@@ -235,17 +232,17 @@ mkdir -p "$WORK/src" && git archive origin/version/1.23.2 templates | tar x -C "
 node .claude/tools/build-test.js npm "$WORK" "$WORK/src/templates" /path/to/node_modules/@microsoft/spfx-cli/bin/spfx
 ```
 
-The first argument is `npm`, `pnpm` or `yarn` (classic). pnpm and yarn are installed into the work
+The first argument is `npm` or `pnpm`. pnpm is installed into the work
 folder, in a version that suits the project's Node. `--pm-version` and `--install-arg` try another
 version or an install option when a package manager fails: the templates are not changed to suit
-one. The `build-test-npm`, `build-test-pnpm` and `build-test-yarn` agents in `.claude/agents/` run
+one. The `build-test-npm` and `build-test-pnpm` agents in `.claude/agents/` run
 the tool for a version and report the cause of each failure.
 
 ## Documentation
 
 - **`README.md` on `main`:** how to use this repo with the CLI.
-- **`README.md` on a version branch:** the steps for that version, with the install commands for npm,
-  pnpm and yarn. It is written by `.claude/tools/branch-readme.js`, which also holds the install
+- **`README.md` on a version branch:** the steps for that version, with the install commands for npm
+  and pnpm. It is written by `.claude/tools/branch-readme.js`, which also holds the install
   commands of every version. Change the script, not the file:
 
   ```bash

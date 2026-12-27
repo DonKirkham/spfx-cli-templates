@@ -78,7 +78,22 @@ Remove-Item Env:SPFX_TEMPLATE_REPO_URL    # PowerShell
 ## Install, build and run
 
 The Node version and the install command depend on the SPFx version. **Open your version below: its
-page has the full steps for npm, pnpm and yarn**.
+page has the full steps for npm and pnpm**.
+
+### Why yarn is not included
+
+These templates are tested and documented for npm and pnpm only. Yarn 1 was tested with every version
+up to 1.25.0-beta.0 in December 2026, and dropped, because there was no version where a plain `yarn install` worked
+and a plain `npm install` did not:
+
+- **1.0.0 to 1.20.0:** the install stops, because newer releases of some dependencies ask for a newer
+  Node than the project uses. npm and pnpm only warn about that.
+- **1.21.0 and 1.21.1:** the React templates do not build, because yarn installs two versions of
+  `@types/react`.
+- **1.22.0 to 1.23.2:** yarn works, and so do npm and pnpm.
+- **1.24.0 and later:** yarn runs out of memory when it installs `copilot-component-react`.
+
+If you want faster installs than npm gives, use pnpm. Yarn 2 and later were not tested.
 
 ## SPFx versions
 
