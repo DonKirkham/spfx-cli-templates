@@ -32,6 +32,16 @@
     "@types/react": "16.9.51",
     "@types/react-dom": "16.9.8",
     "eslint-plugin-react-hooks": "4.3.0",
-    "@microsoft/sp-module-interfaces": "<%= spfxVersion %>"
+    "@microsoft/sp-module-interfaces": "<%= spfxVersion %>",
+    "typescript": "4.5.5",
+    "eslint": "8.7.0"
+  },
+  "overrides": {
+    "sax": "1.8.1"
+  },
+  "pnpm": {
+    "overrides": {
+      "sax": "1.8.1"
+    }
   }
 }

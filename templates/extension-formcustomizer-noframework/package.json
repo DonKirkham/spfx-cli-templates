@@ -28,6 +28,16 @@
     "@types/webpack-env": "~1.15.2",
     "ajv": "^6.12.5",
     "gulp": "4.0.2",
-    "@microsoft/sp-module-interfaces": "<%= spfxVersion %>"
+    "@microsoft/sp-module-interfaces": "<%= spfxVersion %>",
+    "typescript": "4.5.5",
+    "eslint": "8.7.0"
+  },
+  "overrides": {
+    "sax": "1.8.1"
+  },
+  "pnpm": {
+    "overrides": {
+      "sax": "1.8.1"
+    }
   }
 }
