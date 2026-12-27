@@ -15,7 +15,7 @@
 //              Objects merge key by key; a new key goes last; null removes a key.
 //   lines      { file: [line, ...] }: lines that the file must have, for .npmrc and .yarnrc. The
 //              file is created when the template has none.
-//   edits      [{ file, from, to }]: `from` must occur exactly once in the file. Write both with \n;
+//   edits      [{ file, from, to }], or (t) => such a list: `from` must occur exactly once in the file. Write both with \n;
 //              the file's own line endings are kept. Paths are template paths, placeholders and all.
 // A function gets t = { version, name, dir, pkg }: the template's folder in the original templates,
 // and its package.json as the fixes listed before this one have left it. So the order matters:
@@ -65,6 +65,20 @@ const FIXES = [
       file: 'src/webparts/{componentName.camel}/{componentName.pascal}ViewModel.ts',
       from: "import { I<%= componentName.pascal %>WebPartProps } from './I<%= componentName.pascal %>WebPartProps';",
       to: "import { I<%= componentName.pascal %>WebPartProps } from './<%= componentName.pascal %>WebPart';"
+    }]
+  },
+
+  {
+    id: 'search-typings',
+    versions: '1.11.0',
+    templates: ['extension-search-query-modifier'],
+    managers: ['npm', 'pnpm', 'yarn'],
+    why: 'The build could not find `BaseSearchQueryModifier`, `IQuery` and `SearchQueryScenario`. The typings file that `@microsoft/sp-search-extensibility` names in its `package.json` leaves them out, but the package has a second typings file with them. `tsconfig.json` now points TypeScript at that file. The code that runs is the same.',
+    edits: (t) => [{
+      file: 'tsconfig.json',
+      from: '    "moduleResolution": "node",\n',
+      to: '    "moduleResolution": "node",\n    "baseUrl": ".",\n    "paths": {\n      "@microsoft/sp-search-extensibility": [\n'
+        + `        "node_modules/@microsoft/sp-search-extensibility/${{ '1.11.0': 'lib/index.d.ts' }[t.version]}"\n      ]\n    },\n`
     }]
   },
 
@@ -139,14 +153,7 @@ const FIXES = [
   }
 ];
 
-const UNFIXED = [
-  {
-    versions: '1.11.0',
-    templates: ['extension-search-query-modifier'],
-    managers: ['npm', 'pnpm', 'yarn'],
-    text: '`extension-search-query-modifier` does not build with npm, pnpm or yarn. The typings of `@microsoft/sp-search-extensibility` in this SPFx version leave out the types that the extension needs, and the package has no other typings file.'
-  }
-];
+const UNFIXED = [];
 
 const num = (v) => v.split('-')[0].split('.').reduce((n, part) => n * 1000 + Number(part), 0);
 const inVersions = (versions, version) => versions.split(',').some((spec) => {
@@ -178,12 +185,14 @@ function fixesFor(version, name, dir) {
     const t = { version, name, dir, pkg };
     if (!inVersions(f.versions, version) || !selects(f.templates, t)) continue;
     const change = typeof f.package === 'function' ? f.package(t) : f.package;
-    if (!change && !f.lines && !f.edits) continue;
+    const edits = typeof f.edits === 'function' ? f.edits(t) : f.edits;
+    if (edits && JSON.stringify(edits).includes('undefined')) throw new Error(`fixes.js: ${f.id} has no value for part of its edit to ${version} ${name}`);
+    if (!change && !f.lines && !edits) continue;
     if (change) {
       if (hasGap(change)) throw new Error(`fixes.js: ${f.id} has no value for part of its change to ${version} ${name}: ${JSON.stringify(change)}`);
       merge(pkg, JSON.parse(JSON.stringify(change)));
     }
-    out.push({ id: f.id, managers: f.managers || [], why: f.why, package: change, lines: f.lines, edits: f.edits });
+    out.push({ id: f.id, managers: f.managers || [], why: f.why, package: change, lines: f.lines, edits });
   }
   return out;
 }
