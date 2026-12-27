@@ -2,7 +2,7 @@
 
 Templates for creating SharePoint Framework 1.11.0 projects with [`@microsoft/spfx-cli`](https://www.npmjs.com/package/@microsoft/spfx-cli). For other versions, see the [main branch](https://github.com/DonKirkham/spfx-cli-templates).
 
-These are the templates of [version/1.11.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.11.0), changed so that a plain `npm install`, `pnpm install` or `yarn install` works. See [What was changed](#what-was-changed).
+These are the templates of [version/1.11.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.11.0), changed so that a plain `npm install` or `pnpm install` works. See [What was changed](#what-was-changed).
 
 ## Templates
 
@@ -14,7 +14,7 @@ These are the templates of [version/1.11.0](https://github.com/DonKirkham/spfx-c
 
 ## Set up once
 
-The CLI and the projects it creates usually need different Node versions. The CLI needs Node 22.14 or later; these projects are tested on Node 10, 8 and 6. These steps use [fnm](https://github.com/Schniz/fnm) to switch; other version managers work too.
+The CLI and the projects it creates need different Node versions here. The CLI needs Node 22.14, 24.12 or 26, or a later release of one of those three; these projects are tested on Node 10, 8 and 6. These steps use [fnm](https://github.com/Schniz/fnm) to switch; other version managers work too.
 
 1. Install fnm and [set up your shell](https://github.com/Schniz/fnm#shell-setup) with `--use-on-cd`, so that fnm selects the Node version a project asks for.
 
@@ -56,7 +56,7 @@ Check with `node -v` that fnm has switched to the project's Node version.
 
 ## Install the dependencies
 
-Use one of the three. No options are needed.
+Use npm or pnpm. No options are needed.
 
 ### npm
 
@@ -74,16 +74,6 @@ Nothing extra is needed:
 
 ```bash
 pnpm install
-```
-
-### yarn
-
-Install yarn once under the project's Node: `npm install -g yarn`. These commands are for yarn 1 (classic). If one stops with a network timeout, add `--network-timeout=600000` to it.
-
-Nothing extra is needed:
-
-```bash
-yarn install
 ```
 
 ## Build and run
@@ -128,57 +118,10 @@ In `package.json`:
   "dependencies": {
     "@types/prop-types": "15.7.3"
   },
-  "resolutions": {
-    "@types/prop-types": "15.7.3"
-  },
   "pnpm": {
     "overrides": {
       "@types/prop-types": "15.7.3"
     }
-  }
-}
-```
-
-**`extension-fieldcustomizer-react`, `webpart-react`**, for pnpm and yarn
-
-The build failed in a second, newer copy of `@types/react`. The other React typings accept any version of it, so the newest was installed beside the listed one. The listed version is now the only one.
-
-In `package.json`:
-```json
-{
-  "resolutions": {
-    "@types/react": "16.8.8"
-  },
-  "pnpm": {
-    "overrides": {
-      "@types/react": "16.8.8"
-    }
-  }
-}
-```
-
-**`extension-fieldcustomizer-react-onprem19`, `webpart-react-onprem19`**, for pnpm and yarn
-
-The build failed in a second, newer copy of `@types/react`. The other React typings accept any version of it, so the newest was installed beside the listed one. The listed version is now the only one.
-
-In `package.json`:
-```json
-{
-  "resolutions": {
-    "@types/react": "15.6.6"
-  }
-}
-```
-
-**`webpart-react-onprem`**, for pnpm and yarn
-
-The build failed in a second, newer copy of `@types/react`. The other React typings accept any version of it, so the newest was installed beside the listed one. The listed version is now the only one.
-
-In `package.json`:
-```json
-{
-  "resolutions": {
-    "@types/react": "0.14.46"
   }
 }
 ```
@@ -196,15 +139,6 @@ In `package.json`:
 }
 ```
 
-**All templates**, for yarn
-
-yarn refused to install. Newer releases of many dependencies ask for a newer Node, which yarn treats as an error; npm and pnpm only warn. A `.yarnrc` file tells yarn to do the same.
-
-In `.yarnrc`:
-```ini
---install.ignore-engines true
-```
-
 **`extension-application-customizer-onprem19`, `extension-fieldcustomizer-noframework-onprem19`, `extension-fieldcustomizer-react-onprem19`, `extension-listviewcommandset-onprem19`, `webpart-noframework-onprem`, `webpart-noframework-onprem19`, `webpart-react-onprem`, `webpart-react-onprem19`**, for pnpm
 
 The build could not find packages such as `typescript`. The build tools of this SPFx version expect every package at the top level of `node_modules`, where npm puts them. An `.npmrc` file tells pnpm to do the same. npm ignores the setting.
@@ -214,8 +148,10 @@ In `.npmrc`:
 shamefully-flatten=true
 ```
 
+Not changed: `extension-fieldcustomizer-noframework`, `extension-listviewcommandset`, `library`.
+
 ## How this was tested
 
-Every template was tested with npm, pnpm and yarn in December 2026, on Linux: created, installed, built and served. Newer releases of a dependency can change the result, so commit the lock file you get.
+Every template was tested with npm and pnpm in December 2026, on Linux: created, installed, built and served. Newer releases of a dependency can change the result, so commit the lock file you get.
 
 How these templates were made, and where they differ from the generator's output, is in [MAINTAINERS.md](https://github.com/DonKirkham/spfx-cli-templates/blob/main/MAINTAINERS.md).
