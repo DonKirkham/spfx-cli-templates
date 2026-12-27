@@ -14,7 +14,8 @@
 //   package    an object merged into package.json, or (t) => such an object, or nothing to skip.
 //              Objects merge key by key; a new key goes last; null removes a key.
 //   lines      { file: [line, ...] }: lines that the file must have, for .npmrc and
-//              pnpm-workspace.yaml. The file is created when the template has none.
+//              pnpm-workspace.yaml, or (t) => such an object, or nothing to skip. The file is
+//              created when the template has none.
 //   edits      [{ file, from, to }], or (t) => such a list: `from` must occur exactly once in the file. Write both with \n;
 //              the file's own line endings are kept. Paths are template paths, placeholders and all.
 // A function gets t = { version, name, dir, pkg }: the template's folder in the original templates,
@@ -87,6 +88,14 @@ const FIXES = [
 
   // ---- Packages that have to be held back ----
   {
+    id: 'one-react',
+    versions: '1.24.0',
+    templates: ['webpart-react'],
+    managers: ['pnpm'],
+    why: 'The build failed because pnpm installed two copies of `@microsoft/sp-core-library`: one for the React 18 of the project and one for the React 17 that `@microsoft/sp-webpart-base` lists. TypeScript treats their types as different. Every package now gets the React version of the project.',
+    lines: { 'pnpm-workspace.yaml': ['overrides:', '  react: 18.3.1', '  react-dom: 18.3.1'] }
+  },
+  {
     id: 'lint-typescript',
     versions: '1.16.0 to 1.17.4',
     managers: ['npm'],
@@ -136,11 +145,11 @@ const FIXES = [
   // ---- Packages that are used but not listed ----
   {
     id: 'declare-fabric-core',
-    versions: '1.11.0, 1.12.1 to 1.17.4',
+    versions: '1.11.0, 1.12.1 to 1.17.4, 1.21.1',
     templates: (t) => !oldPnpm(t.pkg) && sassImportsFabricCore(t.dir),
     managers: ['pnpm'],
     why: 'The sass step could not find `office-ui-fabric-core`. The style sheet imports it through `@microsoft/sp-office-ui-fabric-core`, and pnpm only puts listed packages at the top level. It is now listed, in the version that package uses.',
-    package: (t) => ({ dependencies: { 'office-ui-fabric-core': { '1.11.0': '9.6.1-fluent2', '1.17.4': '11.0.1', '1.17.3': '11.0.1', '1.17.2': '11.0.1', '1.17.1': '11.0.1', '1.17.0': '11.0.1', '1.16.1': '11.0.1', '1.16.0': '11.0.1', '1.15.2': '11.0.1', '1.15.0': '11.0.1', '1.14.0': '9.6.1-fluent2', '1.13.1': '9.6.1-fluent2', '1.13.0': '9.6.1-fluent2', '1.12.1': '9.6.1-fluent2' }[t.version] } })
+    package: (t) => ({ dependencies: { 'office-ui-fabric-core': { '1.11.0': '9.6.1-fluent2', '1.17.4': '11.0.1', '1.17.3': '11.0.1', '1.17.2': '11.0.1', '1.17.1': '11.0.1', '1.17.0': '11.0.1', '1.16.1': '11.0.1', '1.16.0': '11.0.1', '1.15.2': '11.0.1', '1.15.0': '11.0.1', '1.14.0': '9.6.1-fluent2', '1.13.1': '9.6.1-fluent2', '1.13.0': '9.6.1-fluent2', '1.12.1': '9.6.1-fluent2', '1.18.0': '11.0.1', '1.18.1': '11.0.1', '1.18.2': '11.0.1', '1.19.0': '11.0.1', '1.20.0': '11.0.1', '1.21.0': '11.0.1', '1.21.1': '11.0.1' }[t.version] } })
   },
   {
     id: 'declare-component-base',
@@ -158,8 +167,25 @@ const FIXES = [
     why: 'The sass step could not find `@fluentui/react`. The style sheet imports it, and pnpm only puts listed packages at the top level. It is now listed, as the 1.17.2 generator does.',
     package: { dependencies: { '@fluentui/react': '^7.199.1' } }
   },
+  {
+    id: 'declare-lint-parser',
+    versions: '1.21.1',
+    managers: ['pnpm'],
+    why: 'Lint could not check any file. `.eslintrc.js` names `@typescript-eslint/parser`, which the project did not list. pnpm does not put it at the top level, so `gulp serve` reported an error. It is now listed, in the version that `@microsoft/eslint-config-spfx` uses.',
+    package: (t) => ({ devDependencies: { '@typescript-eslint/parser': { '1.18.0': '5.59.11', '1.18.1': '5.59.11', '1.18.2': '5.59.11', '1.19.0': '5.59.11', '1.20.0': '8.1.0', '1.21.0': '8.26.1', '1.21.1': '8.26.1' }[t.version] } })
+  },
 
   // ---- Settings files ----
+  {
+    id: 'refuse-install-scripts',
+    versions: '1.21.1, 1.24.0',
+    managers: ['pnpm'],
+    why: '`pnpm install` ended with an error. pnpm 11 stops when a dependency has an install script that nobody has allowed or refused. The scripts of the packages below only print a message, so `pnpm-workspace.yaml` tells pnpm not to run them. Other packages are still checked.',
+    lines: (t) => {
+      const refused = [...(num(t.version) < num('1.22.0') ? ['es5-ext'] : []), ...(t.name.startsWith('ace-') ? ['swiper'] : [])];
+      return refused.length ? { 'pnpm-workspace.yaml': ['allowBuilds:', ...refused.map((n) => `  ${n}: false`)] } : undefined;
+    }
+  },
   {
     id: 'pnpm-flat',
     versions: '1.3.0, 1.11.0, 1.12.1',
@@ -204,12 +230,13 @@ function fixesFor(version, name, dir) {
     const change = typeof f.package === 'function' ? f.package(t) : f.package;
     const edits = typeof f.edits === 'function' ? f.edits(t) : f.edits;
     if (edits && JSON.stringify(edits).includes('undefined')) throw new Error(`fixes.js: ${f.id} has no value for part of its edit to ${version} ${name}`);
-    if (!change && !f.lines && !edits) continue;
+    const lines = typeof f.lines === 'function' ? f.lines(t) : f.lines;
+    if (!change && !lines && !edits) continue;
     if (change) {
       if (hasGap(change)) throw new Error(`fixes.js: ${f.id} has no value for part of its change to ${version} ${name}: ${JSON.stringify(change)}`);
       merge(pkg, JSON.parse(JSON.stringify(change)));
     }
-    out.push({ id: f.id, managers: f.managers || [], why: f.why, package: change, lines: f.lines, edits });
+    out.push({ id: f.id, managers: f.managers || [], why: f.why, package: change, lines, edits });
   }
   return out;
 }
