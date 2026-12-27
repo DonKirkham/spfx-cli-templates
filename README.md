@@ -1,6 +1,8 @@
-# SPFx 1.17.2 templates
+# SPFx 1.17.2 templates, fixed
 
 Templates for creating SharePoint Framework 1.17.2 projects with [`@microsoft/spfx-cli`](https://www.npmjs.com/package/@microsoft/spfx-cli). For other versions, see the [main branch](https://github.com/DonKirkham/spfx-cli-templates).
+
+These are the templates of [version/1.17.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.17.2), changed so that a plain `npm install` or `pnpm install` works. See [What was changed](#what-was-changed).
 
 ## Templates
 
@@ -46,7 +48,7 @@ fnm install 16
 Run this in a folder that is not inside another project:
 
 ```bash
-spfx create --template-url https://github.com/DonKirkham/spfx-cli-templates --spfx-version 1.17.2 --template webpart-react --component-name "Hello World"
+spfx create --template-url https://github.com/DonKirkham/spfx-cli-templates --spfx-version 1.17.2-fix --template webpart-react --component-name "Hello World"
 cd hello-world
 ```
 
@@ -54,30 +56,26 @@ Put the name of the template you want after `--template`. Leave out `--package-m
 
 Check with `node -v` that fnm has switched to the project's Node version.
 
-## Edit the project first
-
-Nothing needs to be changed in the created project.
-
 ## Install the dependencies
 
-Use npm or pnpm.
+Use npm or pnpm. No options are needed.
 
 ### npm
 
-Add a date, so that npm ignores packages published later. Newer ones break the build.
+Nothing extra is needed:
 
 ```bash
-npm install --before=2026-07-01
+npm install
 ```
 
 ### pnpm
 
 Install pnpm once, in a version that runs on the project's Node: `npm install -g pnpm@8`.
 
-Choose package versions by date, and make packages that the project uses without listing them available at the top level:
+Nothing extra is needed:
 
 ```bash
-pnpm install "--config.resolution-mode=time-based" "--config.public-hoist-pattern=@typescript-eslint/parser" "--config.public-hoist-pattern=office-ui-fabric-core"
+pnpm install
 ```
 
 ## Build and run
@@ -86,6 +84,56 @@ pnpm install "--config.resolution-mode=time-based" "--config.public-hoist-patter
 npm run build
 npx gulp trust-dev-cert   # once per machine
 npx gulp serve
+```
+
+## What was changed
+
+Compared with [version/1.17.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.17.2). A file that is not named here is the same in both. The changes are kept in [`fixes.js`](https://github.com/DonKirkham/spfx-cli-templates/blob/main/.claude/tools/fixes.js).
+
+**All templates**, for npm
+
+Lint crashed. A nested `@rushstack/eslint-config` asks for a newer TypeScript than the project has, so npm 7 and later installed the newest TypeScript for it, which the lint plugin cannot use. An `overrides` entry gives it the TypeScript of the project, as pnpm does.
+
+In `package.json`:
+```json
+{
+  "overrides": {
+    "@rushstack/eslint-config": {
+      "typescript": "4.5.5"
+    }
+  }
+}
+```
+
+**All templates**
+
+`gulp` crashed before any task ran. `xml2js` accepts any `sax`, and `sax` 2 needs Node 22. Every package is given `sax` 1.8.1, which the other packages that use `sax` already had.
+
+In `package.json`:
+```json
+{
+  "overrides": {
+    "sax": "1.8.1"
+  },
+  "pnpm": {
+    "overrides": {
+      "sax": "1.8.1"
+    }
+  }
+}
+```
+
+**`webpart-noframework`**, for pnpm
+
+The sass step could not find `office-ui-fabric-core`. The style sheet imports it through `@microsoft/sp-office-ui-fabric-core`, and pnpm only puts listed packages at the top level. It is now listed, in the version that package uses.
+
+In `package.json`:
+```json
+{
+  "dependencies": {
+    "office-ui-fabric-core": "11.0.1"
+  }
+}
 ```
 
 ## How this was tested

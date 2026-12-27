@@ -40,5 +40,16 @@
     "eslint-plugin-react-hooks": "4.3.0",
     "@microsoft/sp-module-interfaces": "<%= spfxVersion %>",
     "@fluentui/react": "^7.199.1"
+  },
+  "overrides": {
+    "@rushstack/eslint-config": {
+      "typescript": "4.5.5"
+    },
+    "sax": "1.8.1"
+  },
+  "pnpm": {
+    "overrides": {
+      "sax": "1.8.1"
+    }
   }
 }
