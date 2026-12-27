@@ -220,12 +220,25 @@ else {
   p('| Target | Node | Templates |\n|---|---|---|\n' + groups.map((g) => `| ${g.title} | ${g.node} | ${code(g.names)} |`).join('\n'));
 }
 p('## Set up once');
-p(`The CLI and the projects it creates usually need different Node versions. The CLI needs Node 22.14 or later; these projects ${tested ? 'are tested on' : 'need'} Node ${[...new Set(groups.map((g) => g.node))].join(', ').replace(/, (\d+)$/, ' and $1')}. These steps use [fnm](https://github.com/Schniz/fnm) to switch; other version managers work too.`);
-p('1. Install fnm and [set up your shell](https://github.com/Schniz/fnm#shell-setup) with `--use-on-cd`, so that fnm selects the Node version a project asks for.');
-p('2. Install Node for the CLI, and the CLI itself:');
-p(block('fnm install 24', 'fnm default 24', 'fnm use 24', 'npm install -g @microsoft/spfx-cli'));
-p('3. Install Node for the projects:');
-p(block(...[...new Set(groups.map((g) => g.node))].map((n) => `fnm install ${n}`)));
+// The Node majors the CLI runs on (its engines.node: >=22.14.0 <23, >=24.12.0 <25, >=26 <27).
+// When the projects run on one of them, one Node serves both and nothing has to be switched.
+const CLI_NODES = [22, 24, 26];
+const projectNodes = [...new Set(groups.map((g) => g.node))];
+const oneNode = projectNodes.length === 1 && CLI_NODES.includes(projectNodes[0]) ? projectNodes[0] : undefined;
+const FNM = 'These steps use [fnm](https://github.com/Schniz/fnm)';
+if (oneNode) {
+  p(`The CLI and these projects run on the same Node version. The CLI needs Node 22.14, 24.12 or 26, or a later release of one of those three; these projects ${tested ? 'are tested on' : 'need'} Node ${oneNode}. ${FNM}; other version managers work too.`);
+  p('1. Install fnm and [set up your shell](https://github.com/Schniz/fnm#shell-setup) with `--use-on-cd`, so that fnm selects the Node version a project asks for.');
+  p('2. Install Node, and the CLI:');
+  p(block(`fnm install ${oneNode}`, `fnm default ${oneNode}`, `fnm use ${oneNode}`, 'npm install -g @microsoft/spfx-cli'));
+} else {
+  p(`The CLI and the projects it creates need different Node versions here. The CLI needs Node 22.14, 24.12 or 26, or a later release of one of those three; these projects ${tested ? 'are tested on' : 'need'} Node ${projectNodes.join(', ').replace(/, (\d+)$/, ' and $1')}. ${FNM} to switch; other version managers work too.`);
+  p('1. Install fnm and [set up your shell](https://github.com/Schniz/fnm#shell-setup) with `--use-on-cd`, so that fnm selects the Node version a project asks for.');
+  p('2. Install Node for the CLI, and the CLI itself:');
+  p(block('fnm install 24', 'fnm default 24', 'fnm use 24', 'npm install -g @microsoft/spfx-cli'));
+  p('3. Install Node for the projects:');
+  p(block(...projectNodes.map((n) => `fnm install ${n}`)));
+}
 if (node6) {
   p('4. Node 6 comes with an npm that cannot unpack some of the packages. Replace it:');
   p(block('fnm exec --using=6 -- npm install -g npm@6.14.12'));
@@ -233,8 +246,11 @@ if (node6) {
 p('## Create a project');
 p('Run this in a folder that is not inside another project:');
 p(block(`spfx create --template-url ${REPO}${latest && !fix ? '' : ` --spfx-version ${branch}`} --template ${example} --component-name "Hello World"`, 'cd hello-world'));
-p(`Put the name of the template you want after \`--template\`. Leave out \`--package-manager\`: with it, the CLI installs under its own Node version, not the project's.`);
-p('Check with `node -v` that fnm has switched to the project\'s Node version.');
+if (oneNode) p('Put the name of the template you want after `--template`.');
+else {
+  p(`Put the name of the template you want after \`--template\`. Leave out \`--package-manager\`: with it, the CLI installs under its own Node version, not the project's.`);
+  p('Check with `node -v` that fnm has switched to the project\'s Node version.');
+}
 if (version === '1.4.1' && !fix) p('**For the SharePoint 2016 templates, run `fnm use 6` first.** Their `engines.node` also allows Node 8, and fnm picks that when it is installed. On Node 8 they build, but the local server does not answer.');
 if (!fix) p('## Edit the project first');
 if (fix) { /* nothing to edit: the fixes are in the templates */ } else if (!edits.length) p(tested ? 'Nothing needs to be changed in the created project.' : 'No change is known to be needed. These templates have not been tested here yet.');
