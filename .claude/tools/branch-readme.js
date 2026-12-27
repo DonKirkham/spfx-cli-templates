@@ -73,7 +73,7 @@ function npm(g) {
   }];
 }
 
-const pnpmMajor = (node) => (node >= 20 ? 10 : node >= 18 ? 9 : node >= 16 ? 8 : node >= 14 ? 7 : node >= 12 ? 6 : node >= 10 ? 5 : node >= 8 ? 3 : 2);
+const pnpmMajor = require('./lib').pnpmMajorFor;
 function pnpm(g) {
   const hoist = (...p) => p.map((x) => `"--config.public-hoist-pattern=${x}"`).join(' ');
   const PARSER = '@typescript-eslint/parser', FABRIC = 'office-ui-fabric-core', BASE = '@microsoft/sp-component-base', FLUENT = '@fluentui/react';
