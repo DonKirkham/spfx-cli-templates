@@ -16,7 +16,9 @@
     "@microsoft/sp-property-pane": "<%= spfxVersion %>",
     "@microsoft/sp-webpart-base": "<%= spfxVersion %>",
     "@microsoft/sp-lodash-subset": "<%= spfxVersion %>",
-    "@microsoft/sp-office-ui-fabric-core": "<%= spfxVersion %>"
+    "@microsoft/sp-office-ui-fabric-core": "<%= spfxVersion %>",
+    "office-ui-fabric-core": "9.6.1-fluent2",
+    "@microsoft/sp-component-base": "<%= spfxVersion %>"
   },
   "devDependencies": {
     "@microsoft/sp-build-web": "<%= spfxVersion %>",
@@ -26,5 +28,10 @@
     "gulp": "~4.0.2",
     "ajv": "~5.2.2",
     "@types/webpack-env": "1.13.1"
+  },
+  "pnpm": {
+    "overrides": {
+      "sax": "1.8.1"
+    }
   }
 }
