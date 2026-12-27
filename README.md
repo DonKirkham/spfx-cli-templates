@@ -52,7 +52,7 @@ Nothing needs to be changed in the created project.
 
 ## Install the dependencies
 
-Use one of the three.
+Use npm or pnpm.
 
 ### npm
 
@@ -72,33 +72,6 @@ Make packages that the project uses without listing them available at the top le
 pnpm install "--config.public-hoist-pattern=@typescript-eslint/parser" "--config.public-hoist-pattern=office-ui-fabric-core"
 ```
 
-### yarn
-
-Install yarn once under the project's Node: `npm install -g yarn`. These commands are for yarn 1 (classic). If one stops with a network timeout, add `--network-timeout=600000` to it.
-
-**For `extension-fieldcustomizer-react`, `extension-formcustomizer-react`, `webpart-react`**
-
-yarn picks package versions that break the build. npm does not, so let npm write the lock file and yarn take it over:
-
-```bash
-npm install --package-lock-only --lockfile-version=2 --cache=../npm-cache-empty
-yarn import --ignore-engines
-rm package-lock.json
-yarn install --ignore-engines --force
-```
-
-The cache folder must be empty or not exist yet.
-
-**For the other templates**
-
-Nothing extra is needed:
-
-```bash
-yarn install
-```
-
-Lint reports a parsing error for the source files and checks nothing. The project builds and serves.
-
 ## Build and run
 
 ```bash
@@ -109,6 +82,6 @@ npx gulp serve
 
 ## How this was tested
 
-Every template was tested with npm, pnpm and yarn in December 2026, on Linux: created, installed, built and served. Newer releases of a dependency can change the result, so commit the lock file you get.
+Every template was tested with npm and pnpm in December 2026, on Linux: created, installed, built and served. Newer releases of a dependency can change the result, so commit the lock file you get.
 
 How these templates were made, and where they differ from the generator's output, is in [MAINTAINERS.md](https://github.com/DonKirkham/spfx-cli-templates/blob/main/MAINTAINERS.md).
