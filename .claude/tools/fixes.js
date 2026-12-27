@@ -45,6 +45,9 @@ function files(dir, out = []) {
 }
 const sassImportsFabricCore = (dir) => files(dir).some((f) => f.endsWith('.scss') && /SPFabricCore|office-ui-fabric-core/.test(fs.readFileSync(f, 'utf8')));
 
+// The typings file of @microsoft/sp-search-extensibility that has everything, from 1.13.0 to 1.15.2.
+const SEARCH_BETA = 'dist/index-internal-beta.d.ts';
+
 const FIXES = [
   // ---- Faults in the templates themselves ----
   {
@@ -70,7 +73,7 @@ const FIXES = [
 
   {
     id: 'search-typings',
-    versions: '1.11.0',
+    versions: '1.11.0, 1.15.2',
     templates: ['extension-search-query-modifier'],
     managers: ['npm', 'pnpm'],
     why: 'The build could not find `BaseSearchQueryModifier`, `IQuery` and `SearchQueryScenario`. The typings file that `@microsoft/sp-search-extensibility` names in its `package.json` leaves them out, but the package has a second typings file with them. `tsconfig.json` now points TypeScript at that file. The code that runs is the same.',
@@ -78,7 +81,7 @@ const FIXES = [
       file: 'tsconfig.json',
       from: '    "moduleResolution": "node",\n',
       to: '    "moduleResolution": "node",\n    "baseUrl": ".",\n    "paths": {\n      "@microsoft/sp-search-extensibility": [\n'
-        + `        "node_modules/@microsoft/sp-search-extensibility/${{ '1.11.0': 'lib/index.d.ts' }[t.version]}"\n      ]\n    },\n`
+        + `        "node_modules/@microsoft/sp-search-extensibility/${{ '1.11.0': 'lib/index.d.ts', '1.12.1': 'lib/index.d.ts', '1.13.0': SEARCH_BETA, '1.13.1': SEARCH_BETA, '1.14.0': SEARCH_BETA, '1.15.0': SEARCH_BETA, '1.15.2': SEARCH_BETA }[t.version]}"\n      ]\n    },\n`
     }]
   },
 
@@ -101,7 +104,7 @@ const FIXES = [
   },
   {
     id: 'sax-1',
-    versions: '1.16.0 to 1.17.4',
+    versions: '1.15.2 to 1.17.4',
     managers: ['npm', 'pnpm'],
     why: '`gulp` crashed before any task ran. `xml2js` accepts any `sax`, and `sax` 2 needs Node 22. Every package is given `sax` 1.8.1, which the other packages that use `sax` already had.',
     package: { overrides: { sax: '1.8.1' }, pnpm: { overrides: { sax: '1.8.1' } } }
@@ -118,15 +121,15 @@ const FIXES = [
   // ---- Packages that are used but not listed ----
   {
     id: 'declare-fabric-core',
-    versions: '1.11.0, 1.16.0 to 1.17.4',
+    versions: '1.11.0, 1.15.2 to 1.17.4',
     templates: (t) => !oldPnpm(t.pkg) && sassImportsFabricCore(t.dir),
     managers: ['pnpm'],
     why: 'The sass step could not find `office-ui-fabric-core`. The style sheet imports it through `@microsoft/sp-office-ui-fabric-core`, and pnpm only puts listed packages at the top level. It is now listed, in the version that package uses.',
-    package: (t) => ({ dependencies: { 'office-ui-fabric-core': { '1.11.0': '9.6.1-fluent2', '1.17.4': '11.0.1', '1.17.3': '11.0.1', '1.17.2': '11.0.1', '1.17.1': '11.0.1', '1.17.0': '11.0.1', '1.16.1': '11.0.1', '1.16.0': '11.0.1' }[t.version] } })
+    package: (t) => ({ dependencies: { 'office-ui-fabric-core': { '1.11.0': '9.6.1-fluent2', '1.17.4': '11.0.1', '1.17.3': '11.0.1', '1.17.2': '11.0.1', '1.17.1': '11.0.1', '1.17.0': '11.0.1', '1.16.1': '11.0.1', '1.16.0': '11.0.1', '1.15.2': '11.0.1' }[t.version] } })
   },
   {
     id: 'declare-component-base',
-    versions: '1.16.0 to 1.17.1',
+    versions: '1.15.2 to 1.17.1',
     templates: ['webpart-noframework', 'webpart-react'],
     managers: ['pnpm'],
     why: 'The build could not find `@microsoft/sp-component-base`. The web part imports a type from it, and pnpm only puts listed packages at the top level. It is now listed, as the 1.17.2 generator does.',
