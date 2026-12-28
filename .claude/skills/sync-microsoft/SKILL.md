@@ -6,8 +6,8 @@ description: Checks which SPFx versions Microsoft's template repo (SharePoint/sp
 # Sync with Microsoft's templates
 
 Microsoft publishes templates for SPFx 1.24.1 and later on moving branches of
-[SharePoint/spfx](https://github.com/SharePoint/spfx). This repo keeps one branch per version,
-plus the tags `version/latest` and `version/next`, each on the tip of one of those branches. A branch holds Microsoft's templates, the original templates, with the fixes from
+[SharePoint/spfx](https://github.com/SharePoint/spfx). This repo keeps one branch per stable version,
+the branch `version/next` with a tag on it for each prerelease, and the tag `version/latest` on the tip of the newest stable version. A branch holds Microsoft's templates, the original templates, with the fixes from
 `.claude/tools/fixes.js` applied. `.claude/tools/sync-microsoft.js` does the comparing and the publishing. You run
 it, judge what it cannot, and see that new versions are tested.
 
@@ -27,7 +27,7 @@ This changes nothing. It prints a line for each version:
 |---|---|
 | `same` | The original templates here match Microsoft's, byte for byte. The fixes or the README may still be out of date. |
 | `NEW` | Microsoft has a version that is not here, or a tag does not exist yet. |
-| `MOVE` | The tag `version/latest` is not on the tip of the newest stable version's branch, the tag `version/next` is not on that of the newest version of all, a `version/X.Y` tag is not on the newest stable version of its minor, or a `version/X.Y.Z-original` tag is not on the original templates of its version. |
+| `MOVE` | The tag `version/latest` is not on the tip of the newest stable version's branch, the branch `version/next` does not hold the newest version of all, a `version/X.Y` tag is not on the newest stable version of its minor, or a `version/X.Y.Z-original` tag is not on the original templates of its version. |
 | `CHANGED` | Microsoft changed the templates of a version after they were copied. The files are listed. |
 | `DECIDE` | The tool cannot tell what is right, and says why. |
 
@@ -49,10 +49,11 @@ node .claude/tools/sync-microsoft.js --push
 ```
 
 This creates the new branches, applies the fixes that `fixes.js` already has for them, refreshes READMEs
-and moves the tags (`version/latest`, `version/next`, `version/X.Y`, `version/sp2016` and the like, and `version/X.Y.Z-original`), in one push that either succeeds as a whole or does
+and moves the tags (`version/latest`, `version/X.Y`, `version/sp2016` and the like, and `version/X.Y.Z-original`), in one push that either succeeds as a whole or does
 nothing. It only adds commits to branches; never force-push them, and never edit their templates by hand.
-The tool itself moves the tags by force; do not move them by hand. Prereleases get a branch, but never become
-`version/latest`.
+The tool itself moves the tags by force; do not move them by hand. A prerelease gets no branch: it goes on the tip of
+`version/next` and gets a tag, `version/X.Y.Z-tag.N`, there. It never becomes `version/latest`. Only the
+newest version of all can still change on `version/next`; an older prerelease stays as tagged.
 
 A new version's README says that it has not been tested yet. Step 4 changes that.
 
@@ -85,6 +86,9 @@ Otherwise read "Fixes" in `MAINTAINERS.md`, and:
    `build-test.js` picks: an older one is not a fix.
 4. When all pass, merge `fixes.js` in the pull request of step 6, then run
    `node .claude/tools/publish-version.js X.Y.Z --push`.
+
+`publish-version.js` works on a branch, so not on a prerelease. For one, `sync-microsoft.js --push` applies
+the fixes, and the tag `version/X.Y.Z-tag.N-original` is on its original templates.
 
 When `version/latest` moves on from 1.24.2, ask the user whether 1.24.2 should now get fixes.
 
