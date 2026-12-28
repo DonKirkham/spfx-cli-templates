@@ -34,8 +34,6 @@ spfx create --template-url https://github.com/DonKirkham/spfx-cli-templates --sp
   spfx list-templates --template-url https://github.com/DonKirkham/spfx-cli-templates --spfx-version 1.21.1
   ```
 
-- For any version except 1.24.2, add `-fix` to the version, as in `--spfx-version 1.21.1-fix`, to get
-  templates that work with a plain install. See [Fixed templates](#fixed-templates).
 - Leave out `--package-manager`. With it, the CLI installs the dependencies under its own Node
   version, which may not be the one the project needs.
 
@@ -84,23 +82,17 @@ page has the full steps for npm and pnpm**.
 
 ### Fixed templates
 
-The templates on the `version/X.Y.Z` branches are what Microsoft's generator or template repo gives. Many
-no longer work with a plain install, because their dependencies have moved on, so those branches list
-the install options or edits that each one needs.
+The templates start from what Microsoft's generator or template repo gives. Many of those no longer
+work with a plain install, because their dependencies have moved on. So the templates here carry the
+smallest changes that make them work: a plain `npm install` or `pnpm install`, the build and the local
+server, with nothing to edit.
 
-A `version/X.Y.Z-fix` branch has the same templates with the smallest changes that make them work: a
-plain `npm install` or `pnpm install`, the build and the local server, with nothing to edit. Add `-fix` to the version:
-
-```bash
-spfx create --template-url https://github.com/DonKirkham/spfx-cli-templates --spfx-version 1.17.4-fix --template webpart-react --component-name "Hello World"
-```
-
-- The README of each `-fix` branch lists what was changed, and why. The original branches keep their
-  templates unchanged.
+- The README of each version branch lists what was changed, and why, and links to the templates
+  without the changes.
 - They are tested on the newest Node that the version allows, so use that one; the branch README names it.
 - They are tested with npm, and with the newest pnpm that runs on that Node: pnpm 11 on Node 22 and
   later, pnpm 10 on Node 18.
-- Every version has one except 1.24.2, which is also the latest. Its templates work with
+- The one version without changes is 1.24.2, which is also the latest. Its templates work with
   a plain `npm install`. With pnpm 11, the `ace-` templates need
   `pnpm install "--config.strict-dep-builds=false"`; the others need nothing.
 
@@ -109,35 +101,35 @@ What was tested, and every result, is in [.claude/test-results.md](.claude/test-
 ## SPFx versions
 
 <!-- versions:start (written by .claude/tools/sync-microsoft.js --table) -->
-| SPFx | Instructions and templates | Fixed for a plain install |
-|---|---|---|
-| Latest | [1.24.2, the newest stable version](https://github.com/DonKirkham/spfx-cli-templates/tree/version/latest) | none |
-| 1.25 | [1.25.0-beta.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.25.0-beta.0) | [1.25.0-beta.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.25.0-beta.0-fix) |
-| 1.24 | [1.24.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.24.2), [1.24.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.24.1), [1.24.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.24.0) | [1.24.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.24.1-fix), [1.24.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.24.0-fix) |
-| 1.23 | [1.23.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.23.2), [1.23.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.23.1), [1.23.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.23.0) | [1.23.2-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.23.2-fix), [1.23.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.23.1-fix), [1.23.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.23.0-fix) |
-| 1.22 | [1.22.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.22.2), [1.22.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.22.1), [1.22.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.22.0) | [1.22.2-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.22.2-fix), [1.22.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.22.1-fix), [1.22.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.22.0-fix) |
-| 1.21 | [1.21.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.21.1), [1.21.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.21.0) | [1.21.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.21.1-fix), [1.21.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.21.0-fix) |
-| 1.20 | [1.20.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.20.0) | [1.20.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.20.0-fix) |
-| 1.19 | [1.19.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.19.0) | [1.19.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.19.0-fix) |
-| 1.18 | [1.18.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.18.2), [1.18.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.18.1), [1.18.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.18.0) | [1.18.2-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.18.2-fix), [1.18.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.18.1-fix), [1.18.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.18.0-fix) |
-| 1.17 | [1.17.4](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.17.4), [1.17.3](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.17.3), [1.17.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.17.2), [1.17.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.17.1), [1.17.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.17.0) | [1.17.4-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.17.4-fix), [1.17.3-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.17.3-fix), [1.17.2-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.17.2-fix), [1.17.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.17.1-fix), [1.17.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.17.0-fix) |
-| 1.16 | [1.16.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.16.1), [1.16.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.16.0) | [1.16.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.16.1-fix), [1.16.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.16.0-fix) |
-| 1.15 | [1.15.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.15.2), [1.15.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.15.0) | [1.15.2-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.15.2-fix), [1.15.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.15.0-fix) |
-| 1.14 | [1.14.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.14.0) | [1.14.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.14.0-fix) |
-| 1.13 | [1.13.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.13.1), [1.13.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.13.0) | [1.13.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.13.1-fix), [1.13.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.13.0-fix) |
-| 1.12 | [1.12.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.12.1), [1.12.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.12.0) | [1.12.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.12.1-fix), [1.12.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.12.0-fix) |
-| 1.11 | [1.11.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.11.0) | [1.11.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.11.0-fix) |
-| 1.10 | [1.10.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.10.0) | [1.10.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.10.0-fix) |
-| 1.9 | [1.9.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.9.1) | [1.9.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.9.1-fix) |
-| 1.8 | [1.8.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.8.2), [1.8.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.8.1), [1.8.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.8.0) | [1.8.2-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.8.2-fix), [1.8.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.8.1-fix), [1.8.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.8.0-fix) |
-| 1.7 | [1.7.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.7.1), [1.7.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.7.0) | [1.7.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.7.1-fix), [1.7.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.7.0-fix) |
-| 1.6 | [1.6.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.6.0) | [1.6.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.6.0-fix) |
-| 1.5 | [1.5.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.5.1), [1.5.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.5.0) | [1.5.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.5.1-fix), [1.5.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.5.0-fix) |
-| 1.4 | [1.4.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.4.1), [1.4.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.4.0) | [1.4.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.4.1-fix), [1.4.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.4.0-fix) |
-| 1.3 | [1.3.4](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.3.4), [1.3.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.3.2), [1.3.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.3.1), [1.3.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.3.0) | [1.3.4-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.3.4-fix), [1.3.2-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.3.2-fix), [1.3.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.3.1-fix), [1.3.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.3.0-fix) |
-| 1.2 | [1.2.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.2.0) | [1.2.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.2.0-fix) |
-| 1.1 | [1.1.3](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.1.3), [1.1.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.1.1), [1.1.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.1.0) | [1.1.3-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.1.3-fix), [1.1.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.1.1-fix), [1.1.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.1.0-fix) |
-| 1.0 | [1.0.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.0.2), [1.0.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.0.1), [1.0.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.0.0) | [1.0.2-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.0.2-fix), [1.0.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.0.1-fix), [1.0.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.0.0-fix) |
+| SPFx | Instructions and templates |
+|---|---|
+| Latest | [1.24.2, the newest stable version](https://github.com/DonKirkham/spfx-cli-templates/tree/version/latest) |
+| 1.25 | [1.25.0-beta.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.25.0-beta.0) |
+| 1.24 | [1.24.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.24.2), [1.24.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.24.1), [1.24.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.24.0) |
+| 1.23 | [1.23.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.23.2), [1.23.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.23.1), [1.23.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.23.0) |
+| 1.22 | [1.22.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.22.2), [1.22.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.22.1), [1.22.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.22.0) |
+| 1.21 | [1.21.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.21.1), [1.21.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.21.0) |
+| 1.20 | [1.20.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.20.0) |
+| 1.19 | [1.19.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.19.0) |
+| 1.18 | [1.18.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.18.2), [1.18.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.18.1), [1.18.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.18.0) |
+| 1.17 | [1.17.4](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.17.4), [1.17.3](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.17.3), [1.17.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.17.2), [1.17.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.17.1), [1.17.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.17.0) |
+| 1.16 | [1.16.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.16.1), [1.16.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.16.0) |
+| 1.15 | [1.15.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.15.2), [1.15.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.15.0) |
+| 1.14 | [1.14.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.14.0) |
+| 1.13 | [1.13.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.13.1), [1.13.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.13.0) |
+| 1.12 | [1.12.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.12.1), [1.12.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.12.0) |
+| 1.11 | [1.11.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.11.0) |
+| 1.10 | [1.10.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.10.0) |
+| 1.9 | [1.9.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.9.1) |
+| 1.8 | [1.8.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.8.2), [1.8.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.8.1), [1.8.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.8.0) |
+| 1.7 | [1.7.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.7.1), [1.7.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.7.0) |
+| 1.6 | [1.6.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.6.0) |
+| 1.5 | [1.5.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.5.1), [1.5.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.5.0) |
+| 1.4 | [1.4.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.4.1), [1.4.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.4.0) |
+| 1.3 | [1.3.4](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.3.4), [1.3.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.3.2), [1.3.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.3.1), [1.3.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.3.0) |
+| 1.2 | [1.2.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.2.0) |
+| 1.1 | [1.1.3](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.1.3), [1.1.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.1.1), [1.1.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.1.0) |
+| 1.0 | [1.0.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.0.2), [1.0.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.0.1), [1.0.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.0.0) |
 <!-- versions:end -->
 
 ## Maintaining this repo
@@ -147,10 +139,10 @@ tested, and where they differ from Microsoft's originals.
 
 ## License
 
-- **The tools, the documentation and the changes on the `-fix` branches** are under the MIT license: see
+- **The tools, the documentation and the fixes to the templates** are under the MIT license: see
   [LICENSE](LICENSE).
 - **The templates are Microsoft's work**, not this repo's:
-  - **1.24.1 and later** are copies of the templates in [SharePoint/spfx](https://github.com/SharePoint/spfx),
+  - **1.24.1 and later** start as copies of the templates in [SharePoint/spfx](https://github.com/SharePoint/spfx),
     which are under the MIT license. Each of those branches has Microsoft's license in `templates/LICENSE`.
   - **1.24.0 and older** were made from the output of Microsoft's Yeoman generator,
     `@microsoft/generator-sharepoint`, which Microsoft distributes under the

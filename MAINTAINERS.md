@@ -5,7 +5,7 @@ For people who change this repo. To use the templates, see the [README](README.m
 - [Where the templates come from](#where-the-templates-come-from)
 - [Branches](#branches)
 - [Changes to the default templates](#changes-to-the-default-templates)
-- [The `-fix` branches](#the--fix-branches)
+- [Fixes](#fixes)
 - [Faults in the original templates](#faults-in-the-original-templates)
 - [How templates are made: before 1.24.1](#how-templates-are-made-before-1241)
 - [How templates are made: 1.24.1 and later](#how-templates-are-made-1241-and-later)
@@ -16,18 +16,22 @@ For people who change this repo. To use the templates, see the [README](README.m
 
 - **Before 1.24.1:** derived here from the output of the Yeoman generator
   (`@microsoft/generator-sharepoint`), so that `spfx create` reproduces what the generator created.
-- **1.24.1 and later:** copied unchanged from Microsoft's templates in
+- **1.24.1 and later:** copied from Microsoft's templates in
   [SharePoint/spfx](https://github.com/SharePoint/spfx).
+
+These are the **original templates**. On top of them, a version branch carries the [fixes](#fixes) that
+make a plain install, build and local server work.
 
 ## Branches
 
 | Ref | Kind | Holds |
 |---|---|---|
 | `main` | branch | The documentation, and the tools in `.claude/tools/`. No templates. |
-| `version/X.Y.Z` | branch | Templates for exactly SPFx X.Y.Z, in `templates/`. |
+| `version/X.Y.Z` | branch | Templates for exactly SPFx X.Y.Z, in `templates/`: the original templates with the fixes applied. |
 | `version/X.Y.Z-tag.N` | branch | Templates for a prerelease, such as `version/1.25.0-beta.0`. |
-| `version/X.Y.Z-fix` | branch | The same templates, changed so that a plain install works. See [The `-fix` branches](#the--fix-branches). |
 | `version/latest` | branch | A copy of the newest stable version. The CLI uses it when it is given no `--spfx-version`. |
+
+There are no other branches. Work on `main` goes through a pull request, whose branch is deleted when it is merged.
 
 A version branch holds only the `templates/` folder, its own `README.md`, `.gitattributes`, and a
 license notice. The tools and the other documents are on `main`.
@@ -37,11 +41,10 @@ The license notice goes with the templates, because each branch is downloaded on
 - **1.24.1 and later:** `templates/LICENSE`, Microsoft's MIT license, copied with the templates by
   `sync-microsoft.js`.
 - **1.24.0 and older:** `NOTICE.md` in the root. It says that the templates were made from the output of
-  Microsoft's generator of that version, and links to its license terms. A `-fix` branch has the same file
-  as its original branch.
+  Microsoft's generator of that version, and links to its license terms.
 
 `LICENSE` on `main` is the MIT license for this repo's own work: the tools, the documentation and the
-changes on the `-fix` branches.
+fixes.
 
 `.gitattributes` has one rule, `* -text`. It stops git from changing line endings, so that a clone on
 any system has the exact bytes of the templates, CRLF files included. The CLI does not need it, because
@@ -67,7 +70,7 @@ folder is a convention, not a requirement.
 
 ## Changes to the default templates
 
-This section is about the original branches. The `-fix` branches change more.
+This section is about the original templates, before the [fixes](#fixes).
 
 **1.24.1 and later:** none. They are exact copies, plus Microsoft's `LICENSE` file in `templates/`, which
 is in the root of the original repo. The CLI does not copy it into a project.
@@ -118,16 +121,33 @@ minimums there (6.9.1, 8.9.4, 10.13.0) were chosen here.
 
 **1.24.0** depends on the `1.24.0-rc.0` packages. That is what its generator wrote, not a change.
 
-## The `-fix` branches
+## Fixes
 
-`version/X.Y.Z-fix` holds the templates of `version/X.Y.Z` with the smallest changes that make a plain
-`npm install` and `pnpm install`, the build and the local server work. The original branch is never
-changed for this. Every version has a `-fix` branch except 1.24.2, the version that `version/latest`
-copies, so there is no `version/latest-fix` either. That is a decision of the owner: ask before
-publishing either of them.
+`version/X.Y.Z` holds the original templates of that version with the smallest changes that make a plain
+`npm install` and `pnpm install`, the build and the local server work. The changes are the fixes in
+`.claude/tools/fixes.js`. The README of each branch lists them under "What was changed".
 
-A `-fix` branch is built from the commit of the original branch and `.claude/tools/fixes.js`. Never edit
-one by hand.
+Until 28 December 2026 the fixed templates were on separate `version/X.Y.Z-fix` branches. The owner then
+decided that the fixes belong on the version branches, and the `-fix` branches were merged into them and
+deleted.
+
+**The one exception is 1.24.2**, the version that `version/latest` copies. It has no fixes, by an earlier
+decision of the owner, so its README and that of `version/latest` give an install option for pnpm
+instead. Ask before adding fixes for it.
+
+### Where the original templates are
+
+They stay in the history of each branch. A commit that applies fixes names the commit that holds the
+original templates in an `Original-Templates:` line of its message, and the newest such line counts. A
+branch without one has no fixes, so its templates are the original ones.
+
+```bash
+O=$(node .claude/tools/publish-version.js --original 1.21.1)
+git archive $O templates | tar x -C "$WORK/orig"       # the original templates
+```
+
+A version branch is built from that commit and `fixes.js`. Never edit one by hand: `publish-version.js`
+would put it back.
 
 ### `fixes.js`
 
@@ -142,15 +162,16 @@ To add or widen a fix:
    correct the template's own fault; pin the package that breaks the build; list a package that the
    template uses but does not declare; add a settings file (`.npmrc`, `pnpm-workspace.yaml`).
 2. Add an entry, or extend `versions` of an existing one. Extend it only to versions you test, and do not
-   change what it does for a version that is already published: `publish-fix.js` without `--push` must
-   still say that those are in step.
+   change what it does for a version that is already published, unless that is the point:
+   `publish-version.js` without `--push` shows which branches it would change.
 3. Test, merge `fixes.js` to `main`, and publish.
 
 ### Test
 
 ```bash
 V=1.21.1; WORK=/path/to/scratch/$V      # outside this repo
-mkdir -p "$WORK/orig" && git archive origin/version/$V templates | tar x -C "$WORK/orig"
+O=$(node .claude/tools/publish-version.js --original $V)
+mkdir -p "$WORK/orig" && git archive $O templates | tar x -C "$WORK/orig"
 node .claude/tools/apply-fixes.js $V "$WORK/orig/templates" "$WORK/fixed/templates"
 node .claude/tools/build-test.js npm  "$WORK/npm"  "$WORK/fixed/templates" /path/to/node_modules/@microsoft/spfx-cli/bin/spfx
 node .claude/tools/build-test.js pnpm "$WORK/pnpm" "$WORK/fixed/templates" /path/to/node_modules/@microsoft/spfx-cli/bin/spfx
@@ -159,7 +180,7 @@ node .claude/tools/build-test.js pnpm "$WORK/pnpm" "$WORK/fixed/templates" /path
 - A version passes when every template installs, builds and serves with npm and with pnpm, with no
   `--install-arg` and no `--pm-version`.
 - Record the results in [.claude/test-results.md](.claude/test-results.md): the row of the version under
-  "Fixed templates", and anything else that was learnt under "Other tests".
+  "Round 3", and anything else that was learnt under "Other tests".
 - Start each run with empty caches. The maintainer's `lane.sh`, kept outside this repo in
   `../fix-plan/`, runs `build-test.js` with a home folder of its own: empty npm cache and pnpm store, no
   user `.npmrc`, and a copy of the development certificate, without which `gulp serve` fails.
@@ -170,12 +191,11 @@ node .claude/tools/build-test.js pnpm "$WORK/pnpm" "$WORK/fixed/templates" /path
 
 | Tool | Publishes |
 |---|---|
-| `publish-fix.js X.Y.Z --push` | `version/X.Y.Z-fix`: templates and README. |
-| `publish-readme.js X.Y.Z... --push` | The README of original branches before 1.24.1, with the pointer to the `-fix` branch. |
-| `sync-microsoft.js --push` | The same for 1.24.1 and later, and `version/latest`. |
+| `publish-version.js X.Y.Z... --push` | `version/X.Y.Z`: the original templates with the fixes, and the README. |
+| `sync-microsoft.js --push` | New versions from Microsoft, with their fixes and README, and `version/latest`. |
 | `sync-microsoft.js --table` | The version table in the `main` README. Commit it through a pull request. |
 
-Without `--push`, the first three only report. They add commits and never force-push.
+Without `--push`, the first two only report. They add commits and never force-push.
 
 ### Which pnpm
 
@@ -219,13 +239,12 @@ So yarn was taken out of the tests of all templates, and the fixes that existed 
   Node 16, `webpart-minimal` does not build with pnpm 8, because of `sax` 2. It works on Node 18.
 - **Tests run on Linux only.**
 - **npm on 1.22.0 to 1.23.2, 1.24.1 and 1.25.0-beta.0:** the `ace-` templates, the only ones
-  that the fixes change, were tested again on the `-fix` branch. For the others the npm result is that
+  that the fixes change, were tested again with the fixes. For the others the npm result is that
   of the unchanged originals.
 
 ## Faults in the original templates
 
-These are left as they are on the original branches, whose READMEs show the edit or option to use. The
-`-fix` branches correct them.
+These are faults in what the generator creates. The fixes correct them.
 
 | Versions | Templates | Fault | Entry in `fixes.js` |
 |---|---|---|---|
@@ -271,8 +290,8 @@ ends up running.
 
 ## How templates are made: 1.24.1 and later
 
-Microsoft publishes these templates on moving branches of SharePoint/spfx. Each branch here is a
-copy of that repo's `templates/` folder, taken when the upstream branch held the version the branch
+Microsoft publishes these templates on moving branches of SharePoint/spfx. The original templates of
+each branch here are a copy of that repo's `templates/` folder, taken when the upstream branch held the version the branch
 is named for:
 
 | Upstream branch | Holds | Copied here as |
@@ -290,7 +309,8 @@ branch. An existing branch keeps the version it is named for: when an upstream b
 new version, that becomes a new branch here.
 
 `.claude/tools/sync-microsoft.js` does all of this. Without options it only reports: which versions are
-new, and whether those already here still match Microsoft's byte for byte. With `--push` it publishes.
+new, and whether the original templates of those already here still match Microsoft's byte for byte. It
+applies the fixes that `fixes.js` has for a version on top. With `--push` it publishes.
 If Microsoft has changed a version since it was copied, the tool lists the files and leaves the branch
 alone until it is told to accept the change. The `sync-microsoft` skill runs the tool, has new versions
 tested, and updates the documentation: type `/sync-microsoft`, or `/sync-microsoft check` to only report.
@@ -321,8 +341,7 @@ node .claude/tools/build-test.js npm "$WORK" "$WORK/src/templates" /path/to/node
 
 The first argument is `npm` or `pnpm`. pnpm is installed into the work
 folder, in a version that suits the project's Node. `--pm-version` and `--install-arg` try another
-version or an install option when a package manager fails: the templates on the original branches are
-not changed to suit one; the `-fix` branches are. The `build-test-npm` and `build-test-pnpm` agents in `.claude/agents/` run
+version or an install option when a package manager fails, to find the cause before a fix is written. The `build-test-npm` and `build-test-pnpm` agents in `.claude/agents/` run
 the tool for a version and report the cause of each failure.
 
 ## Documentation
@@ -333,12 +352,19 @@ the tool for a version and report the cause of each failure.
   commands of every version. Change the script, not the file:
 
   ```bash
-  git archive origin/version/1.21.1 templates | tar x -C "$WORK"
-  node .claude/tools/branch-readme.js 1.21.1 "$WORK/templates" > "$WORK/README.md"
+  O=$(node .claude/tools/publish-version.js --original 1.21.1)    # the commit with the original templates
+  git archive $O templates | tar x -C "$WORK"
+  node .claude/tools/branch-readme.js --original=$O 1.21.1 "$WORK/templates" > "$WORK/README.md"
+  ```
+
+  `publish-version.js` does this when it publishes, so there is rarely a reason to do it by hand.
+
+  ```bash
+  node .claude/tools/publish-version.js 1.21.1 --push
   ```
 
 - **`MAINTAINERS.md`:** this file.
 - **The version table in the `main` README** is written by `node .claude/tools/sync-microsoft.js --table`.
 
 After adding a version branch from the generator, add its install commands to `branch-readme.js`, write
-its README, make its `-fix` branch if a plain install fails, and rewrite the table. For a version from Microsoft, the `sync-microsoft` skill covers this.
+its README, add fixes if a plain install fails, and rewrite the table. For a version from Microsoft, the `sync-microsoft` skill covers this.

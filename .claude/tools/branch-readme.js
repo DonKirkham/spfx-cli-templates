@@ -1,26 +1,27 @@
 // Writes the README.md of a version branch: how to create a project from its templates and how to
 // install the dependencies with npm or pnpm. The install facts below come from the
 // build tests (build-test.js); change them here, not in the branches.
-// Usage: node .claude/tools/branch-readme.js [--latest] [--fix | --has-fix] <spfxVersion> <templatesDir> > README.md
-// --latest   writes the README of version/latest, which holds a copy of that version.
-// --fix      writes the README of version/<spfxVersion>-fix: plain install commands, and what was
-//            changed, from fixes.js. <templatesDir> is still the original, unfixed templates.
-// --has-fix  on the original branch: adds a line that points to its -fix branch.
+// Usage: node .claude/tools/branch-readme.js [--latest] [--original=<commit>] <spfxVersion> <templatesDir> > README.md
+// <templatesDir>  the original, unfixed templates of the version. When fixes.js has fixes for them
+//                 and the version was tested, the README has plain install commands and lists what
+//                 was changed. Otherwise it has the install options that the original templates need.
+// --latest        writes the README of version/latest, which holds a copy of that version.
+// --original      the commit that holds the original templates, for a link to them.
 'use strict';
 const fs = require('fs');
 const { FIXES, fixesFor, unfixedFor } = require('./fixes');
 
 const REPO = 'https://github.com/DonKirkham/spfx-cli-templates';
-const FLAGS = ['--latest', '--fix', '--has-fix'];
+const isFlag = (a) => a === '--latest' || /^--original=[0-9a-f]{7,40}$/.test(a);
 const latest = process.argv.includes('--latest');
-const fix = process.argv.includes('--fix');
-const [version, templatesDir] = process.argv.slice(2).filter((a) => !FLAGS.includes(a));
-if (!/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(version || '') || !templatesDir || (fix && process.argv.includes('--has-fix'))) {
-  console.error('Usage: node .claude/tools/branch-readme.js [--latest] [--fix | --has-fix] <spfxVersion> <templatesDir>');
+const original = (process.argv.find((a) => a.startsWith('--original=')) || '').slice('--original='.length);
+const [version, templatesDir, ...extra] = process.argv.slice(2).filter((a) => !isFlag(a));
+if (!/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(version || '') || !templatesDir || extra.length) {
+  console.error('Usage: node .claude/tools/branch-readme.js [--latest] [--original=<commit>] <spfxVersion> <templatesDir>');
   process.exit(2);
 }
 // The name of the branch, as given to --spfx-version.
-const branch = `${latest ? 'latest' : version}${fix ? '-fix' : ''}`;
+const branch = latest ? 'latest' : version;
 
 const num = (v) => v.split('-')[0].split('.').reduce((n, part) => n * 1000 + Number(part), 0);
 const V = num(version);
@@ -28,8 +29,6 @@ const between = (from, to) => V >= num(from) && V <= num(to);
 const from = (v) => V >= num(v);
 const names = fs.readdirSync(templatesDir).filter((n) => fs.existsSync(`${templatesDir}/${n}/template.json`)).sort();
 const microsoft = from('1.24.1');
-// A -fix branch that fixes.js no longer lists anything for is not worth pointing to.
-const hasFix = process.argv.includes('--has-fix') && names.some((n) => fixesFor(version, n, `${templatesDir}/${n}`).length);
 
 // When the build tests ran. A version from Microsoft that is not listed has not been tested: its
 // README says so instead of claiming that a plain install works. Add it here after testing it, and
@@ -37,8 +36,10 @@ const hasFix = process.argv.includes('--has-fix') && names.some((n) => fixesFor(
 const TESTED = {
   // '1.24.3': 'January 2027',
 };
-// A -fix branch is published only after its templates were tested.
-const tested = fix ? 'December 2026' : TESTED[version] || (!from('1.24.3') || version === '1.25.0-beta.0' ? 'December 2026' : undefined);
+const tested = TESTED[version] || (!from('1.24.3') || version === '1.25.0-beta.0' ? 'December 2026' : undefined);
+// Fixed: fixes.js changes these templates, and they were tested with the changes. Then a plain
+// install works. Without a test the README keeps the install options of the original templates.
+const fix = Boolean(tested) && names.some((n) => fixesFor(version, n, `${templatesDir}/${n}`).length);
 const code = (list) => list.map((n) => `\`${n}\``).join(', ');
 const block = (...lines) => ['```bash', ...lines, '```'].join('\n');
 const isReact = (n) => /-react(-|$)/.test(n);
@@ -146,7 +147,7 @@ if (!fix && version === '1.8.0') edits.push({
   diff2: ['-  "supportedHosts": ["SharePointWebPart"],']
 });
 
-// On a -fix branch, what still fails comes from fixes.js, and so does the list of changes.
+// On fixed templates, what still fails comes from fixes.js, and so does the list of changes.
 const broken = fix ? unfixedFor(version, names).map((u) => u.text) : [];
 const changes = [];   // { id, why, managers, names, package, lines, edits }: templates with the same change share one
 if (fix) for (const n of names) for (const f of fixesFor(version, n, `${templatesDir}/${n}`)) {
@@ -190,12 +191,11 @@ function installSection(tool, partsOf) {
 
 const example = names.includes('webpart-react') ? 'webpart-react' : names[0];
 const tree = (b, text) => `[${text || `version/${b}`}](${REPO}/tree/version/${b})`;
-p((latest ? `# Latest SPFx templates (${version})` : `# SPFx ${version} templates`) + (fix ? ', fixed' : ''));
-if (latest && !fix) p(`This branch holds the newest stable SPFx version, now **${version}**. The CLI uses it when you give no \`--spfx-version\`. It moves when a new version comes out. For a branch that stays on ${version}, use ${tree(version)}.`);
-if (latest && fix) p(`This branch holds the fixed templates of the newest stable SPFx version, now **${version}**. It moves when a new version comes out. For a branch that stays on ${version}, use ${tree(`${version}-fix`)}.`);
+p(latest ? `# Latest SPFx templates (${version})` : `# SPFx ${version} templates`);
+if (latest) p(`This branch holds the newest stable SPFx version, now **${version}**. The CLI uses it when you give no \`--spfx-version\`. It moves when a new version comes out. For a branch that stays on ${version}, use ${tree(version)}.`);
 p(`Templates for creating SharePoint Framework ${version} projects with [\`@microsoft/spfx-cli\`](https://www.npmjs.com/package/@microsoft/spfx-cli). For other versions, see the [main branch](${REPO}).`);
-if (fix) p(`These are the templates of ${tree(latest ? 'latest' : version)}, changed so that a plain \`npm install\` or \`pnpm install\` works. See [What was changed](#what-was-changed).`);
-if (hasFix) p(`**Fixed templates:** ${tree(`${branch}-fix`)} has these templates with the changes that make a plain \`npm install\` and \`pnpm install\` work. Use it with \`--spfx-version ${branch}-fix\`. The templates here are unchanged, and need the install commands below.`);
+const source = microsoft ? "Microsoft's templates" : "what Microsoft's generator creates";
+if (fix) p(`These templates are changed from ${source} so that a plain \`npm install\` or \`pnpm install\` works. See [What was changed](#what-was-changed).`);
 p('## Templates');
 if (groups.length === 1) p(...names.map((n) => `- \`${n}\``));
 else {
@@ -227,7 +227,7 @@ if (node6) {
 }
 p('## Create a project');
 p('Run this in a folder that is not inside another project:');
-p(block(`spfx create --template-url ${REPO}${latest && !fix ? '' : ` --spfx-version ${branch}`} --template ${example} --component-name "Hello World"`, 'cd hello-world'));
+p(block(`spfx create --template-url ${REPO}${latest ? '' : ` --spfx-version ${branch}`} --template ${example} --component-name "Hello World"`, 'cd hello-world'));
 if (oneNode) p('Put the name of the template you want after `--template`.');
 else {
   p(`Put the name of the template you want after \`--template\`. Leave out \`--package-manager\`: with it, the CLI installs under its own Node version, not the project's.`);
@@ -257,8 +257,9 @@ if (broken.length) { p('## Known problems'); p(...broken.map((b) => `- ${b}`)); 
 if (fix) {
   const fence = (lang, lines) => ['```' + lang, ...lines, '```'].join('\n');
   p('## What was changed');
-  if (!changes.length) p('Nothing. These templates are the same as the original ones.');
-  else p(`Compared with ${tree(latest ? 'latest' : version)}. A file that is not named here is the same in both. The changes are kept in [\`fixes.js\`](${REPO}/blob/main/.claude/tools/fixes.js).`);
+  if (!changes.length) p('Nothing.');
+  else p(`Compared with ${source}. A file that is not named here is unchanged. The changes are kept in [\`fixes.js\`](${REPO}/blob/main/.claude/tools/fixes.js).`
+    + (original ? ` The templates without these changes are in [commit ${original.slice(0, 7)}](${REPO}/tree/${original}/templates).` : ''));
   for (const c of changes) {
     p(`**${c.names.length === names.length ? 'All templates' : code(c.names)}**${c.managers.length && c.managers.length < 2 ? `, for ${c.managers.join(' and ')}` : ''}`);
     p(c.why);
