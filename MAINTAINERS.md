@@ -33,6 +33,7 @@ make a plain install, build and local server work.
 | `version/next` | tag | The commit at the tip of the newest version of all: a prerelease while one is newer than the newest stable version. For `--spfx-version next`. |
 
 | `version/X.Y` | tag | The commit at the tip of the newest stable version of a minor, such as `version/1.24` on 1.24.2. For `--spfx-version 1.24`. |
+| `version/sp2016`, `version/sp2019`, `version/spse` | tag | The commit at the tip of the version that an on-premises SharePoint supports: 1.1.0, 1.4.1 and 1.4.1. For `--spfx-version sp2019`. |
 | `version/X.Y.Z-original` | tag | The original templates of a version: the commit before the fixes, or the tip of the branch when the version has no fixes. For `--spfx-version X.Y.Z-original`. |
 
 There are no other branches, and no other tags. Work on `main` goes through a pull request, whose branch is deleted when it is merged.
@@ -196,7 +197,7 @@ node .claude/tools/build-test.js pnpm "$WORK/pnpm" "$WORK/fixed/templates" /path
 | Tool | Publishes |
 |---|---|
 | `publish-version.js X.Y.Z... --push` | `version/X.Y.Z`: the original templates with the fixes, and the README. |
-| `sync-microsoft.js --push` | New versions from Microsoft, with their fixes and README, and the tags `version/latest`, `version/next`, `version/X.Y` and `version/X.Y.Z-original`. |
+| `sync-microsoft.js --push` | New versions from Microsoft, with their fixes and README, and all the tags. |
 | `sync-microsoft.js --table` | The version table in the `main` README. Commit it through a pull request. |
 
 Without `--push`, the first two only report. They add commits and never force-push.
@@ -348,6 +349,24 @@ Microsoft's document `common/docs/branching-and-release-strategy.md` also descri
 version, fixed when it is released. Its repo has none. Here an exact version is a branch, because its
 fixes and its README still change.
 
+### `version/sp2016`, `version/sp2019` and `version/spse`
+
+A tag for each on-premises SharePoint, on the tip of the SPFx version that it supports. The versions are
+in `PRODUCTS` in `sync-microsoft.js`, and come from Microsoft's documentation:
+
+| Tag | SPFx | Source |
+|---|---|---|
+| `version/sp2016` | 1.1.0 | [SharePoint Server 2016 Feature Pack 2](https://learn.microsoft.com/en-us/sharepoint/dev/spfx/sharepoint-2016-support) supports web parts "built by using the SharePoint Framework v1.1.0". |
+| `version/sp2019` | 1.4.1 | [SharePoint Server 2019](https://learn.microsoft.com/en-us/sharepoint/dev/spfx/sharepoint-2019-and-subscription-edition-support) supports web parts and extensions "built using the SharePoint Framework v1.4.1". |
+| `version/spse` | 1.4.1 | The same page: Subscription Edition "has all the same dependencies and requirements for the SharePoint Framework (SPFx) as SharePoint Server 2019". |
+
+- **Subscription Edition is 1.4.1 by the owner's decision** (December 2026). Microsoft's
+  [compatibility table](https://learn.microsoft.com/en-us/sharepoint/dev/spfx/compatibility) gives it
+  "v1.0 - v1.5", which disagrees with the page above.
+- **The tags are on the version itself, not on a later version with `-onprem` templates.** Every template
+  of 1.1.0 runs on SharePoint 2016 and every one of 1.4.1 on SharePoint 2019. A later version also has
+  templates for SharePoint Online, which do not run on the server.
+
 ### `version/X.Y.Z-original`
 
 Every version has a tag on its original templates: what the generator created, or what Microsoft
@@ -364,8 +383,8 @@ published. `--spfx-version X.Y.Z-original` gives those, and `--spfx-version X.Y.
 
 ### The tags
 
-`version/latest`, `version/next`, `version/X.Y` and `version/X.Y.Z-original` are tags, not branches.
-`latest`, `next` and `X.Y` are each a second name for the commit at the tip of a version's branch, so there is no copy to keep in
+`version/latest`, `version/next`, `version/X.Y`, those for on-premises SharePoint and
+`version/X.Y.Z-original` are tags, not branches. All but `-original` are each a second name for the commit at the tip of a version's branch, so there is no copy to keep in
 step: the templates and the README are those of the version, and the README's commands have
 `--spfx-version X.Y.Z`.
 
@@ -374,7 +393,7 @@ step: the templates and the README are those of the version, and the README's co
 - Moving a tag is a forced push, the only kind the tools make. Branches still only get commits added.
 - A clone does not pick up a moved tag with a plain `git fetch`. The CLI is not affected: it downloads
   the ref each time. The sync tool asks the remote itself where the tags are.
-- Never make a branch named `version/latest`, `version/next` or `version/X.Y`: the name would then be ambiguous. Until
+- Never make a branch named after any of these tags: the name would then be ambiguous. Until
   December 2026 `version/latest` was a branch with its own commit and README; the sync tool deletes a
   branch of either name when it finds one.
 
