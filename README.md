@@ -80,7 +80,7 @@ npm start
 
 ## What was changed
 
-Compared with what Microsoft's generator creates. A file that is not named here is unchanged. The changes are kept in [`fixes.js`](https://github.com/DonKirkham/spfx-cli-templates/blob/main/.claude/tools/fixes.js). The templates without these changes are in [commit 19fc94c](https://github.com/DonKirkham/spfx-cli-templates/tree/19fc94ca8020823a17877f2400338823275f970d/templates).
+Compared with what Microsoft's generator creates. A file that is not named here is unchanged. The changes are kept in [`fixes.js`](https://github.com/DonKirkham/spfx-cli-templates/blob/main/.claude/tools/fixes.js). The templates without these changes are at the tag [version/1.22.2-original](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.22.2-original): use `--spfx-version 1.22.2-original`.
 
 **`ace-data-visualization`, `ace-generic-card`, `ace-search-card`**, for pnpm
 
