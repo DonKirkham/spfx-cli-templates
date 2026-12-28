@@ -2,6 +2,8 @@
 
 Templates for creating SharePoint Framework 1.18.1 projects with [`@microsoft/spfx-cli`](https://www.npmjs.com/package/@microsoft/spfx-cli). For other versions, see the [main branch](https://github.com/DonKirkham/spfx-cli-templates).
 
+**Fixed templates:** [version/1.18.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.18.1-fix) has these templates with the changes that make a plain `npm install` and `pnpm install` work. Use it with `--spfx-version 1.18.1-fix`. The templates here are unchanged, and need the install commands below.
+
 ## Templates
 
 - `ace-generic-card`
@@ -71,7 +73,7 @@ npm install
 
 ### pnpm
 
-Install pnpm once, in a version that runs on the project's Node: `npm install -g pnpm@9`.
+Install pnpm once, in a version that runs on the project's Node: `npm install -g pnpm@10`.
 
 Make packages that the project uses without listing them available at the top level:
 
