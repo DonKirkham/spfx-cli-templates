@@ -36,7 +36,7 @@ fnm install 6
 4. Node 6 comes with an npm that cannot unpack some of the packages. Replace it:
 
 ```bash
-fnm exec --using=6 -- npm install -g npm@6.14.12
+fnm exec --using=6 -- npm install -g npm@6.14.18
 ```
 
 ## Create a project
