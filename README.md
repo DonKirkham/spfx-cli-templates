@@ -2,7 +2,7 @@
 
 Templates for creating SharePoint Framework 1.8.0 projects with [`@microsoft/spfx-cli`](https://www.npmjs.com/package/@microsoft/spfx-cli). For other versions, see the [main branch](https://github.com/DonKirkham/spfx-cli-templates).
 
-**Fixed templates:** [version/1.8.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.8.0-fix) has these templates with the changes that make a plain `npm install` and `pnpm install` work. Use it with `--spfx-version 1.8.0-fix`. The templates here are unchanged, and need the install commands below.
+These templates are changed from what Microsoft's generator creates so that a plain `npm install` or `pnpm install` works. See [What was changed](#what-was-changed).
 
 ## Templates
 
@@ -53,35 +53,9 @@ Put the name of the template you want after `--template`. Leave out `--package-m
 
 Check with `node -v` that fnm has switched to the project's Node version.
 
-## Edit the project first
-
-These templates do not build as created. Make the change below before you install. The names are those of a component called Hello World.
-
-**`webpart-knockout-onprem`, `webpart-knockout-onprem19`, `webpart-noframework-onprem`, `webpart-noframework-onprem19`, `webpart-react-onprem`, `webpart-react-onprem19`**
-
-The code imports a package that the project does not list, and the manifest has a property that on-premises SharePoint does not accept. In `src/webparts/helloWorld/HelloWorldWebPart.ts`:
-
-```diff
--import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';
- import {
-+  BaseClientSideWebPart,
-   IPropertyPaneConfiguration,
-   PropertyPaneTextField
--} from '@microsoft/sp-property-pane';
-+} from '@microsoft/sp-webpart-base';
-```
-
-In `src/webparts/helloWorld/HelloWorldWebPart.manifest.json`, remove this line:
-
-```diff
--  "supportedHosts": ["SharePointWebPart"],
-```
-
-The other templates need no change.
-
 ## Install the dependencies
 
-Use npm or pnpm.
+Use npm or pnpm. No options are needed.
 
 ### npm
 
@@ -95,10 +69,10 @@ npm install
 
 Install pnpm once, in a version that runs on the project's Node: `npm install -g pnpm@3` on Node 8, `npm install -g pnpm@2` on Node 6.
 
-Put all packages at the top level, as npm does:
+Nothing extra is needed:
 
 ```bash
-pnpm install --shamefully-flatten
+pnpm install
 ```
 
 ## Build and run
@@ -111,8 +85,46 @@ npx gulp serve
 
 On Node 6, `npx` does not work. Use `node node_modules/gulp/bin/gulp.js` in place of `npx gulp`.
 
+## What was changed
+
+Compared with what Microsoft's generator creates. A file that is not named here is unchanged. The changes are kept in [`fixes.js`](https://github.com/DonKirkham/spfx-cli-templates/blob/main/.claude/tools/fixes.js). The templates without these changes are in [commit e69d834](https://github.com/DonKirkham/spfx-cli-templates/tree/e69d83420c8a0e5f7450028c05214ebdacaa1cfa/templates).
+
+**`webpart-knockout-onprem`, `webpart-knockout-onprem19`, `webpart-noframework-onprem`, `webpart-noframework-onprem19`, `webpart-react-onprem`, `webpart-react-onprem19`**
+
+The code imported from `@microsoft/sp-property-pane`, which does not exist for on-premises SharePoint, and the manifest had a property that its schema does not allow. The imports now come from `@microsoft/sp-webpart-base` and the property is gone, as in 1.8.1.
+
+In `src/webparts/{componentName.camel}/{componentName.pascal}WebPart.ts`:
+```diff
+-import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';
+-import {
+-  IPropertyPaneConfiguration,
+-  PropertyPaneTextField
+-} from '@microsoft/sp-property-pane';
++import {
++  BaseClientSideWebPart,
++  IPropertyPaneConfiguration,
++  PropertyPaneTextField
++} from '@microsoft/sp-webpart-base';
+```
+
+In `src/webparts/{componentName.camel}/{componentName.pascal}WebPart.manifest.json`:
+```diff
+-  "requiresCustomScript": false,
+-  "supportedHosts": ["SharePointWebPart"],
++  "requiresCustomScript": false,
+```
+
+**All templates**, for pnpm
+
+The build could not find packages such as `typescript`. The build tools of this SPFx version expect every package at the top level of `node_modules`, where npm puts them. An `.npmrc` file tells pnpm to do the same. npm ignores the setting.
+
+In `.npmrc`:
+```ini
+shamefully-flatten=true
+```
+
 ## How this was tested
 
-Every template was tested with npm and pnpm in December 2026, on Linux: created, installed, built and served. The templates that need an edit were tested with the edit made. Newer releases of a dependency can change the result, so commit the lock file you get.
+Every template was tested with npm and pnpm in December 2026, on Linux: created, installed, built and served. Newer releases of a dependency can change the result, so commit the lock file you get.
 
 How these templates were made, and where they differ from the generator's output, is in [MAINTAINERS.md](https://github.com/DonKirkham/spfx-cli-templates/blob/main/MAINTAINERS.md).
