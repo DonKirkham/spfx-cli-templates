@@ -104,6 +104,7 @@ What was tested, and every result, is in [.claude/test-results.md](.claude/test-
 | SPFx | Instructions and templates |
 |---|---|
 | Latest | [1.24.2, the newest stable version](https://github.com/DonKirkham/spfx-cli-templates/tree/version/latest) |
+| Next | [1.25.0-beta.0, the newest version, prereleases included](https://github.com/DonKirkham/spfx-cli-templates/tree/version/next) |
 | 1.25 | [1.25.0-beta.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.25.0-beta.0) |
 | 1.24 | [1.24.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.24.2), [1.24.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.24.1), [1.24.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.24.0) |
 | 1.23 | [1.23.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.23.2), [1.23.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.23.1), [1.23.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.23.0) |
