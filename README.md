@@ -1,8 +1,8 @@
-# SPFx 1.1.3 templates
+# SPFx 1.1.3 original templates
+
+**These are the templates without the fixes**, as Microsoft's generator created them. Some need an install option or an edit, which are given below. For templates where a plain `npm install` or `pnpm install` works, use [version/1.1.3](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.1.3): `--spfx-version 1.1.3`.
 
 Templates for creating SharePoint Framework 1.1.3 projects with [`@microsoft/spfx-cli`](https://www.npmjs.com/package/@microsoft/spfx-cli). For other versions, see the [main branch](https://github.com/DonKirkham/spfx-cli-templates).
-
-**Fixed templates:** [version/1.1.3-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.1.3-fix) has these templates with the changes that make a plain `npm install` and `pnpm install` work. Use it with `--spfx-version 1.1.3-fix`. The templates here are unchanged, and need the install commands below.
 
 ## Templates
 
@@ -38,7 +38,7 @@ fnm install 6
 4. Node 6 comes with an npm that cannot unpack some of the packages. Replace it:
 
 ```bash
-fnm exec --using=6 -- npm install -g npm@6.14.12
+fnm exec --using=6 -- npm install -g npm@6.14.18
 ```
 
 ## Create a project
@@ -46,7 +46,7 @@ fnm exec --using=6 -- npm install -g npm@6.14.12
 Run this in a folder that is not inside another project:
 
 ```bash
-spfx create --template-url https://github.com/DonKirkham/spfx-cli-templates --spfx-version 1.1.3 --template webpart-react --component-name "Hello World"
+spfx create --template-url https://github.com/DonKirkham/spfx-cli-templates --spfx-version 1.1.3-original --template webpart-react --component-name "Hello World"
 cd hello-world
 ```
 
