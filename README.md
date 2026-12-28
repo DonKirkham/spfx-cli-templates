@@ -89,8 +89,9 @@ server, with nothing to edit.
   without the changes.
 - For the templates without the changes, add `-original` to the version: `--spfx-version 1.23.2-original`.
 - They are tested on the newest Node that the version allows, so use that one; the branch README names it.
-- They are tested with npm, and with the newest pnpm that runs on that Node: pnpm 11 on Node 22 and
-  later, pnpm 10 on Node 18.
+- They are tested with the npm that comes with that Node, and with the newest pnpm that runs on it:
+  pnpm 11 on Node 22 and later, pnpm 10 on Node 18. The one exception is Node 6, for SharePoint 2016:
+  its npm 3 cannot unpack some of the packages, so npm 6 was installed in its place.
 - The one version without changes is 1.24.2, which is also the latest. Its templates work with
   a plain `npm install`. With pnpm 11, the `ace-` templates need
   `pnpm install "--config.strict-dep-builds=false"`; the others need nothing.
