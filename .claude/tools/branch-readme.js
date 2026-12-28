@@ -86,6 +86,9 @@ function pnpm(g) {
   if (from('1.22.0')) {
     const parts = [{ text: PLAIN, commands: ['pnpm install'] }];
     if (version === '1.24.0') parts.push({ only: ['webpart-react'], text: 'Use the hoisted layout:', commands: ['pnpm install "--config.node-linker=hoisted"'] });
+    // pnpm 11 stops on an install script that nobody has allowed or refused. swiper, which the
+    // adaptive card extensions use, has one that only prints a message. Tested on 1.24.2.
+    parts.push({ only: names.filter((n) => n.startsWith('ace-')), text: 'pnpm stops because the `swiper` package has an install script that was not approved; the script only prints a message. Let the install go on without it:', commands: ['pnpm install "--config.strict-dep-builds=false"'] });
     return parts;
   }
   if (from('1.18.0')) return options(HOIST, hoist(PARSER, FABRIC));

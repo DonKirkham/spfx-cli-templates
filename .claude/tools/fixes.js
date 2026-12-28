@@ -234,7 +234,9 @@ const FIXES = [
   // ---- Settings files ----
   {
     id: 'refuse-install-scripts',
-    versions: '1.21.0 to 1.25.0',
+    // Not 1.24.2: Don wants no -fix branch for the version that version/latest copies (2026-12-28).
+    // Its README gives the install option for the ACE templates in its place.
+    versions: '1.21.0 to 1.24.1, 1.25.0',
     managers: ['pnpm'],
     why: '`pnpm install` ended with an error. pnpm 11 stops when a dependency has an install script that nobody has allowed or refused. The scripts of the packages below only print a message, so `pnpm-workspace.yaml` tells pnpm not to run them. Other packages are still checked.',
     lines: (t) => {
