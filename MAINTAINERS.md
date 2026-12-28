@@ -167,6 +167,17 @@ Always the newest pnpm that runs on the project's Node. `pnpmMajorFor` in `.clau
 the table, and `build-test.js` and the branch READMEs both use it. An older pnpm is never the fix. When
 a new pnpm major comes out, add it there and test again the versions whose Node it runs on.
 
+### Why yarn is not tested
+
+Yarn is not tested, fixed for or documented in this repo. This note is the only place that mentions it.
+
+- **npm has its own cache.** Since npm got a package cache, the speed that was the main reason to choose
+  yarn is no longer an advantage.
+- **Most templates needed fixes for yarn.** The first tests, in December 2026, ran every version with yarn
+  as well as npm and pnpm. With yarn, most templates did not install, build and serve until they were fixed.
+
+So yarn was taken out of the tests of all templates, and the fixes that existed only for it were removed.
+
 ### Rules learnt
 
 - **pnpm 11 reads overrides and build approvals only from `pnpm-workspace.yaml`.** It ignores the `pnpm`
