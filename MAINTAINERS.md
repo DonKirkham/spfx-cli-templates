@@ -29,8 +29,19 @@ For people who change this repo. To use the templates, see the [README](README.m
 | `version/X.Y.Z-fix` | branch | The same templates, changed so that a plain install works. See [The `-fix` branches](#the--fix-branches). |
 | `version/latest` | branch | A copy of the newest stable version. The CLI uses it when it is given no `--spfx-version`. |
 
-A version branch holds three things only: the `templates/` folder, its own `README.md`, and
-`.gitattributes`. The tools and the other documents are on `main`.
+A version branch holds only the `templates/` folder, its own `README.md`, `.gitattributes`, and a
+license notice. The tools and the other documents are on `main`.
+
+The license notice goes with the templates, because each branch is downloaded on its own:
+
+- **1.24.1 and later:** `templates/LICENSE`, Microsoft's MIT license, copied with the templates by
+  `sync-microsoft.js`.
+- **1.24.0 and older:** `NOTICE.md` in the root. It says that the templates were made from the output of
+  Microsoft's generator of that version, and links to its license terms. A `-fix` branch has the same file
+  as its original branch.
+
+`LICENSE` on `main` is the MIT license for this repo's own work: the tools, the documentation and the
+changes on the `-fix` branches.
 
 `.gitattributes` has one rule, `* -text`. It stops git from changing line endings, so that a clone on
 any system has the exact bytes of the templates, CRLF files included. The CLI does not need it, because
