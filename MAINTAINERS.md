@@ -386,9 +386,6 @@ in `PRODUCTS` in `sync-microsoft.js`, and come from Microsoft's documentation:
 | `version/sp2019` | 1.4.1 | [SharePoint Server 2019](https://learn.microsoft.com/en-us/sharepoint/dev/spfx/sharepoint-2019-and-subscription-edition-support) supports web parts and extensions "built using the SharePoint Framework v1.4.1". |
 | `version/spse` | 1.4.1 | The same page: Subscription Edition "has all the same dependencies and requirements for the SharePoint Framework (SPFx) as SharePoint Server 2019". |
 
-- **Subscription Edition is 1.4.1 by the owner's decision** (December 2026). Microsoft's
-  [compatibility table](https://learn.microsoft.com/en-us/sharepoint/dev/spfx/compatibility) gives it
-  "v1.0 - v1.5", which disagrees with the page above.
 - **The tags are on the version itself, not on a later version with `-onprem` templates.** Every template
   of 1.1.0 runs on SharePoint 2016 and every one of 1.4.1 on SharePoint 2019. A later version also has
   templates for SharePoint Online, which do not run on the server.
