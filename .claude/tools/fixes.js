@@ -151,7 +151,7 @@ const FIXES = [
   },
   {
     id: 'prop-types-for-old-typescript',
-    versions: '1.9.1 to 1.11.0',
+    versions: '1.8.2 to 1.11.0',
     // The templates that failed when tested without the fix.
     templates: (t) => ['webpart-react', 'extension-fieldcustomizer-react',
       ...(t.version === '1.8.2' ? [] : ['extension-application-customizer']),
@@ -207,7 +207,7 @@ const FIXES = [
   },
   {
     id: 'pnpm-flat',
-    versions: '1.3.0, 1.9.1 to 1.12.1',
+    versions: '1.3.0, 1.8.2 to 1.12.1',
     templates: (t) => oldPnpm(t.pkg),
     managers: ['pnpm'],
     why: 'The build could not find packages such as `typescript`. The build tools of this SPFx version expect every package at the top level of `node_modules`, where npm puts them. An `.npmrc` file tells pnpm to do the same. npm ignores the setting.',
