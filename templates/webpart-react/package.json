@@ -20,7 +20,8 @@
     "@microsoft/sp-property-pane": "<%= spfxVersion %>",
     "@microsoft/sp-webpart-base": "<%= spfxVersion %>",
     "@microsoft/sp-lodash-subset": "<%= spfxVersion %>",
-    "@microsoft/sp-office-ui-fabric-core": "<%= spfxVersion %>"
+    "@microsoft/sp-office-ui-fabric-core": "<%= spfxVersion %>",
+    "@microsoft/sp-component-base": "<%= spfxVersion %>"
   },
   "devDependencies": {
     "@microsoft/rush-stack-compiler-4.5": "0.2.2",
@@ -37,5 +38,13 @@
     "@types/react-dom": "16.9.8",
     "eslint-plugin-react-hooks": "4.3.0",
     "@microsoft/sp-module-interfaces": "<%= spfxVersion %>"
+  },
+  "overrides": {
+    "sax": "1.8.1"
+  },
+  "pnpm": {
+    "overrides": {
+      "sax": "1.8.1"
+    }
   }
 }
