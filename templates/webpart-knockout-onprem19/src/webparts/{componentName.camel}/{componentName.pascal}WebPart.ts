@@ -1,10 +1,10 @@
 import * as ko from 'knockout';
 import { Version } from '@microsoft/sp-core-library';
-import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';
 import {
+  BaseClientSideWebPart,
   IPropertyPaneConfiguration,
   PropertyPaneTextField
-} from '@microsoft/sp-property-pane';
+} from '@microsoft/sp-webpart-base';
 
 import * as strings from '<%= componentName.pascal %>WebPartStrings';
 import <%= componentName.pascal %>ViewModel, { I<%= componentName.pascal %>BindingContext } from './<%= componentName.pascal %>ViewModel';
