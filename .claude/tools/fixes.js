@@ -231,7 +231,7 @@ const FIXES = [
   },
   {
     id: 'pnpm-flat',
-    versions: '1.2.0 to 1.12.1',
+    versions: '1.1.1, 1.2.0 to 1.12.1',
     templates: (t) => oldPnpm(t.pkg),
     managers: ['pnpm'],
     why: 'The build could not find packages such as `typescript`. The build tools of this SPFx version expect every package at the top level of `node_modules`, where npm puts them. An `.npmrc` file tells pnpm to do the same. npm ignores the setting.',
