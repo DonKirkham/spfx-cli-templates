@@ -222,7 +222,7 @@ if (oneNode) {
 }
 if (node6) {
   p('4. Node 6 comes with an npm that cannot unpack some of the packages. Replace it:');
-  p(block('fnm exec --using=6 -- npm install -g npm@6.14.12'));
+  p(block('fnm exec --using=6 -- npm install -g npm@6.14.18'));
 }
 p('## Create a project');
 p('Run this in a folder that is not inside another project:');
