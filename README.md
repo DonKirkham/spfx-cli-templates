@@ -2,6 +2,8 @@
 
 Templates for creating SharePoint Framework 1.3.4 projects with [`@microsoft/spfx-cli`](https://www.npmjs.com/package/@microsoft/spfx-cli). For other versions, see the [main branch](https://github.com/DonKirkham/spfx-cli-templates).
 
+**Fixed templates:** [version/1.3.4-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.3.4-fix) has these templates with the changes that make a plain `npm install` and `pnpm install` work. Use it with `--spfx-version 1.3.4-fix`. The templates here are unchanged, and need the install commands below.
+
 ## Templates
 
 | Target | Node | Templates |
