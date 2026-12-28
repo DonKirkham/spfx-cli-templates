@@ -2,8 +2,6 @@
 
 Templates for creating SharePoint Framework 1.24.2 projects with [`@microsoft/spfx-cli`](https://www.npmjs.com/package/@microsoft/spfx-cli). For other versions, see the [main branch](https://github.com/DonKirkham/spfx-cli-templates).
 
-**Fixed templates:** [version/1.24.2-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.24.2-fix) has these templates with the changes that make a plain `npm install` and `pnpm install` work. Use it with `--spfx-version 1.24.2-fix`. The templates here are unchanged, and need the install commands below.
-
 ## Templates
 
 - `ace-data-visualization`
@@ -72,6 +70,16 @@ npm install
 ### pnpm
 
 Install pnpm once, in a version that runs on the project's Node: `npm install -g pnpm@11`.
+
+**For `ace-data-visualization`, `ace-generic-card`, `ace-generic-image-card`, `ace-generic-primarytext-card`, `ace-search-card`**
+
+pnpm stops because the `swiper` package has an install script that was not approved; the script only prints a message. Let the install go on without it:
+
+```bash
+pnpm install "--config.strict-dep-builds=false"
+```
+
+**For the other templates**
 
 Nothing extra is needed:
 
