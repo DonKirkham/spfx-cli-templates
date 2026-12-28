@@ -20,7 +20,8 @@
     "@microsoft/sp-lodash-subset": "<%= spfxVersion %>",
     "@microsoft/sp-office-ui-fabric-core": "<%= spfxVersion %>",
     "@types/webpack-env": "1.13.1",
-    "@types/es6-promise": "0.0.33"
+    "@types/es6-promise": "0.0.33",
+    "office-ui-fabric-core": "9.6.1-fluent2"
   },
   "devDependencies": {
     "@microsoft/sp-build-web": "<%= spfxVersion %>",

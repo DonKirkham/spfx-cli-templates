@@ -2,7 +2,7 @@
 
 Templates for creating SharePoint Framework 1.10.0 projects with [`@microsoft/spfx-cli`](https://www.npmjs.com/package/@microsoft/spfx-cli). For other versions, see the [main branch](https://github.com/DonKirkham/spfx-cli-templates).
 
-**Fixed templates:** [version/1.10.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.10.0-fix) has these templates with the changes that make a plain `npm install` and `pnpm install` work. Use it with `--spfx-version 1.10.0-fix`. The templates here are unchanged, and need the install commands below.
+These templates are changed from what Microsoft's generator creates so that a plain `npm install` or `pnpm install` works. See [What was changed](#what-was-changed).
 
 ## Templates
 
@@ -54,25 +54,11 @@ Put the name of the template you want after `--template`. Leave out `--package-m
 
 Check with `node -v` that fnm has switched to the project's Node version.
 
-## Edit the project first
-
-Nothing needs to be changed in the created project.
-
 ## Install the dependencies
 
-Use npm or pnpm.
+Use npm or pnpm. No options are needed.
 
 ### npm
-
-#### SharePoint Online
-
-Add a date, so that npm ignores packages published later. Newer ones break the build. The cache folder must be empty or not exist yet: npm 6 ignores the date for packages it has already cached.
-
-```bash
-npm install --before=2020-02-15 --cache=../npm-cache-empty
-```
-
-#### SharePoint 2019 and SharePoint 2016
 
 Nothing extra is needed:
 
@@ -84,21 +70,10 @@ npm install
 
 Install pnpm once, in a version that runs on the project's Node: `npm install -g pnpm@5` on Node 10, `npm install -g pnpm@3` on Node 8, `npm install -g pnpm@2` on Node 6.
 
-#### SharePoint Online
-
-pnpm 5 cannot choose package versions by date, and pnpm 7 does not run on Node 10. So pnpm 7 writes the lock file under Node 14 (`fnm install 14`), and pnpm 5 installs from it:
+Nothing extra is needed:
 
 ```bash
-fnm exec --using=14 -- npx pnpm@7 install --lockfile-only "--config.resolution-mode=time-based"
-pnpm install "--config.public-hoist-pattern=office-ui-fabric-core"
-```
-
-#### SharePoint 2019 and SharePoint 2016
-
-Put all packages at the top level, as npm does:
-
-```bash
-pnpm install --shamefully-flatten
+pnpm install
 ```
 
 ## Build and run
@@ -110,6 +85,52 @@ npx gulp serve
 ```
 
 On Node 6, `npx` does not work. Use `node node_modules/gulp/bin/gulp.js` in place of `npx gulp`.
+
+## What was changed
+
+Compared with what Microsoft's generator creates. A file that is not named here is unchanged. The changes are kept in [`fixes.js`](https://github.com/DonKirkham/spfx-cli-templates/blob/main/.claude/tools/fixes.js). The templates without these changes are in [commit bce9f07](https://github.com/DonKirkham/spfx-cli-templates/tree/bce9f079ce600ce799e697df6fb6b08001ec69ab/templates).
+
+**`extension-application-customizer`, `extension-fieldcustomizer-react`, `webpart-react`**
+
+The build failed in `@types/prop-types`. `@types/react` accepts any version of it, and from 15.7.11 on it uses syntax that the TypeScript of this SPFx version cannot read. It is held at 15.7.3. It is listed in `dependencies` because npm 6 has no `overrides`, and there it must not be in `devDependencies`.
+
+In `package.json`:
+```json
+{
+  "dependencies": {
+    "@types/prop-types": "15.7.3"
+  },
+  "pnpm": {
+    "overrides": {
+      "@types/prop-types": "15.7.3"
+    }
+  }
+}
+```
+
+**`webpart-knockout`, `webpart-noframework`**, for pnpm
+
+The sass step could not find `office-ui-fabric-core`. The style sheet imports it through `@microsoft/sp-office-ui-fabric-core`, and pnpm only puts listed packages at the top level. It is now listed, in the version that package uses.
+
+In `package.json`:
+```json
+{
+  "dependencies": {
+    "office-ui-fabric-core": "9.6.1-fluent2"
+  }
+}
+```
+
+**`extension-application-customizer-onprem19`, `extension-fieldcustomizer-noframework-onprem19`, `extension-fieldcustomizer-react-onprem19`, `extension-listviewcommandset-onprem19`, `webpart-knockout-onprem`, `webpart-knockout-onprem19`, `webpart-noframework-onprem`, `webpart-noframework-onprem19`, `webpart-react-onprem`, `webpart-react-onprem19`**, for pnpm
+
+The build could not find packages such as `typescript`. The build tools of this SPFx version expect every package at the top level of `node_modules`, where npm puts them. An `.npmrc` file tells pnpm to do the same. npm ignores the setting.
+
+In `.npmrc`:
+```ini
+shamefully-flatten=true
+```
+
+Not changed: `extension-fieldcustomizer-noframework`, `extension-listviewcommandset`, `extension-search-query-modifier`, `library`.
 
 ## How this was tested
 
