@@ -1,4 +1,4 @@
-// Makes the templates of a -fix branch: copies a version's templates and applies the fixes that
+// Makes the fixed templates of a version: copies its original templates and applies the fixes that
 // fixes.js lists for it. Every byte that no fix names stays as it is, line endings included.
 // Usage: node .claude/tools/apply-fixes.js <spfxVersion> <templatesDir> <newTemplatesDir>
 'use strict';

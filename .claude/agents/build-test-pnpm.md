@@ -103,7 +103,7 @@ Read the log for the failed step before you say anything about it. Report the ca
 symptom: the package and version that broke, and the first error with its file and line.
 
 - **Compare with what is already known.** The version branch's `README.md` has the install
-  command that worked and the known problems, and `.claude/tools/fixes.js` the changes that the `-fix` branches make. The `pins` entries in `.claude/tools/matrix.js` name packages that are
+  command that worked and the known problems, and `.claude/tools/fixes.js` the changes that the version branches carry. The `pins` entries in `.claude/tools/matrix.js` name packages that are
   held back because the generator's own set no longer builds. A failure that matches one is not
   new: say so.
 - **Same failure in every template** points at the toolchain or a shared dependency. Find it once

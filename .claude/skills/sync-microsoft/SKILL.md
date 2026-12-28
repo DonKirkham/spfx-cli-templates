@@ -1,13 +1,14 @@
 ---
 name: sync-microsoft
-description: Checks which SPFx versions Microsoft's template repo (SharePoint/spfx) holds and brings this repo in step. Adds missing versions as version/X.Y.Z branches, confirms that versions already here are unchanged, moves version/latest to the newest stable version, tests new versions with npm and pnpm, publishes a version/X.Y.Z-fix branch where a plain install fails, and updates the READMEs. Use when asked to sync with Microsoft, check for new SPFx versions, or update version/latest. Pass "check" to only report.
+description: Checks which SPFx versions Microsoft's template repo (SharePoint/spfx) holds and brings this repo in step. Adds missing versions as version/X.Y.Z branches, confirms that versions already here are unchanged, moves version/latest to the newest stable version, tests new versions with npm and pnpm, adds fixes where a plain install fails, and updates the READMEs. Use when asked to sync with Microsoft, check for new SPFx versions, or update version/latest. Pass "check" to only report.
 ---
 
 # Sync with Microsoft's templates
 
 Microsoft publishes templates for SPFx 1.24.1 and later on moving branches of
-[SharePoint/spfx](https://github.com/SharePoint/spfx). This repo keeps one fixed branch per version,
-plus `version/latest`. `.claude/tools/sync-microsoft.js` does the comparing and the publishing. You run
+[SharePoint/spfx](https://github.com/SharePoint/spfx). This repo keeps one branch per version,
+plus `version/latest`. A branch holds Microsoft's templates, the original templates, with the fixes from
+`.claude/tools/fixes.js` applied. `.claude/tools/sync-microsoft.js` does the comparing and the publishing. You run
 it, judge what it cannot, and see that new versions are tested.
 
 Read "How templates are made: 1.24.1 and later" in `MAINTAINERS.md` first. Run the tools from a clean
@@ -24,7 +25,7 @@ This changes nothing. It prints a line for each version:
 
 | Line | Meaning |
 |---|---|
-| `same` | The templates here match Microsoft's, byte for byte. The README may still be out of date. |
+| `same` | The original templates here match Microsoft's, byte for byte. The fixes or the README may still be out of date. |
 | `NEW` | Microsoft has a version that is not here, or `version/latest` does not exist yet. |
 | `MOVE` | `version/latest` is behind the newest stable version. |
 | `CHANGED` | Microsoft changed the templates of a version after they were copied. The files are listed. |
@@ -47,9 +48,9 @@ Neither stops the other versions from being published.
 node .claude/tools/sync-microsoft.js --push
 ```
 
-This creates the new branches, refreshes READMEs and moves `version/latest`, in one push that either
-succeeds as a whole or does nothing. It only adds commits; never force-push these branches, and never
-edit their templates. Prereleases get a branch, but never become `version/latest`.
+This creates the new branches, applies the fixes that `fixes.js` already has for them, refreshes READMEs
+and moves `version/latest`, in one push that either succeeds as a whole or does nothing. It only adds
+commits; never force-push these branches, and never edit their templates by hand. Prereleases get a branch, but never become `version/latest`.
 
 A new version's README says that it has not been tested yet. Step 4 changes that.
 
@@ -62,44 +63,41 @@ Run the `build-test-npm` and `build-test-pnpm` agents for the version, at the sa
   keeps those facts. Check each condition that reads `from('1.24.0')` or `from('1.22.0')`: it applies to
   the new version too, so confirm that it is still true.
 
-Report a failure as it is. The templates on `version/X.Y.Z` stay exact copies of Microsoft's.
+Report a failure as it is. Do not edit a template to make it pass: step 5 is for that.
 
 ## 5. Fix what a plain install breaks
 
-If every template passes with npm and pnpm, the version needs no `-fix` branch: go to step 6.
+If every template passes with npm and pnpm, the version needs no fixes: go to step 6.
 
-Otherwise read "The `-fix` branches" in `MAINTAINERS.md`, and:
+Otherwise read "Fixes" in `MAINTAINERS.md`, and:
 
-1. **If this is the version that `version/latest` copies, ask the user before you publish a `-fix`
-   branch for it.** Such a branch also makes `sync-microsoft.js --push` create `version/latest-fix`. The
-   owner had `version/1.24.2-fix` and `version/latest-fix` deleted twice, so do not take it as wanted.
-   Without a yes, leave the version out of `fixes.js` and put the install option that works in
-   `branch-readme.js`, as for 1.24.2.
+1. **If this is the version that `version/latest` copies, ask the user before you add fixes for it.**
+   The owner had the fixes for 1.24.2 removed twice, so do not take them as wanted. Without a yes, leave
+   the version out of `fixes.js` and put the install option that works in `branch-readme.js`, as for 1.24.2.
 2. Add the version to the entries of `.claude/tools/fixes.js` that fit, or add an entry. For 1.24.1 and
    later the likely one is `refuse-install-scripts`. pnpm 11 reads overrides and build approvals only from
    `pnpm-workspace.yaml`.
-3. Apply the fixes with `apply-fixes.js` and test all templates again with npm and pnpm, from empty caches.
-   Use the newest pnpm that runs on the version's Node, which `build-test.js` picks: an older one is
-   not a fix.
+3. Apply the fixes to the original templates with `apply-fixes.js` and test all templates again with npm
+   and pnpm, from empty caches. `node .claude/tools/publish-version.js --original X.Y.Z` names the commit
+   that holds the original templates. Use the newest pnpm that runs on the version's Node, which
+   `build-test.js` picks: an older one is not a fix.
 4. When all pass, merge `fixes.js` in the pull request of step 6, then run
-   `node .claude/tools/publish-fix.js X.Y.Z --push`.
+   `node .claude/tools/publish-version.js X.Y.Z --push`.
 
-When `version/latest` moves on from 1.24.2, ask the user whether 1.24.2 should now get a `-fix` branch.
+When `version/latest` moves on from 1.24.2, ask the user whether 1.24.2 should now get fixes.
 
 ## 6. Update `main`
 
 On the same branch:
 
-1. `node .claude/tools/sync-microsoft.js --table` rewrites the version table in `README.md`, `-fix` branches
-   included. It lists only published branches: when step 5 publishes one, run it again afterwards and
-   merge that too.
+1. `node .claude/tools/sync-microsoft.js --table` rewrites the version table in `README.md`.
 2. If a version was added, update the table of copies in `MAINTAINERS.md`. If `version/latest` moved or a
-   version has no `-fix` branch, correct "Fixed templates" in `README.md` and "The `-fix` branches" in
-   `MAINTAINERS.md`.
-3. Open a pull request and merge it.
-4. Publish the `-fix` branch, if step 5 made one.
-5. Run `node .claude/tools/sync-microsoft.js --push` once more from the updated `main`. This writes the
-   test results, and the pointers to `-fix` branches, into the READMEs of the branches.
+   version has no fixes, correct "Fixed templates" in `README.md` and "Fixes" in `MAINTAINERS.md`.
+3. Record the test results in `.claude/test-results.md`.
+4. Open a pull request and merge it.
+5. Publish the fixes, if step 5 made any, as its last point says.
+6. Run `node .claude/tools/sync-microsoft.js --push` once more from the updated `main`. This writes the
+   test results into the READMEs of the branches.
 
 ## 7. Prove it
 
@@ -111,8 +109,8 @@ On the same branch:
   ```
 
   The `SPFx Version` column shows the version that the check reported for `version/latest`.
-- For a new `-fix` branch: the same command with `--spfx-version X.Y.Z-fix` lists as many templates as the
-  original has, and `node .claude/tools/publish-fix.js X.Y.Z` says it is in step.
+- For a version that got fixes: the same command with `--spfx-version X.Y.Z` lists as many templates as
+  Microsoft has, and `node .claude/tools/publish-version.js X.Y.Z` says it is in step.
 
 Report: which versions were new, which were confirmed unchanged, what `version/latest` holds, the test
-results of each new version, which got a `-fix` branch and for what, and anything still waiting for a decision.
+results of each new version, which got fixes and for what, and anything still waiting for a decision.

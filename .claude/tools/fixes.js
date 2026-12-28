@@ -1,7 +1,7 @@
-// The fixes that turn the templates of version/X.Y.Z into those of version/X.Y.Z-fix, as data.
+// The fixes that turn the original templates of a version into the ones on version/X.Y.Z, as data.
 // Everything else reads this file: apply-fixes.js makes the changes, verify-fix.js proves that a
-// fixed template differs from the original by nothing else, branch-readme.js --fix lists them for
-// the user, and publish-fix.js publishes the branch.
+// fixed template differs from the original by nothing else, branch-readme.js lists them for
+// the user, and publish-version.js publishes the branch.
 //
 // A fix:
 //   id         short name, used in tool output and commit messages
@@ -22,7 +22,7 @@
 // and its package.json as the fixes listed before this one have left it. So the order matters:
 // fixes are applied in the order they are listed.
 //
-// UNFIXED lists what still fails on a -fix branch: { versions, templates, managers, text }.
+// UNFIXED lists what still fails with the fixes applied: { versions, templates, managers, text }.
 // The README shows `text` under "Known problems".
 //
 // Rules learnt in the pilot:
@@ -234,7 +234,7 @@ const FIXES = [
   // ---- Settings files ----
   {
     id: 'refuse-install-scripts',
-    // Not 1.24.2: Don wants no -fix branch for the version that version/latest copies (2026-12-28).
+    // Not 1.24.2: the owner wants no fixes on the version that version/latest copies (2026-12-28).
     // Its README gives the install option for the ACE templates in its place.
     versions: '1.21.0 to 1.24.1, 1.25.0',
     managers: ['pnpm'],

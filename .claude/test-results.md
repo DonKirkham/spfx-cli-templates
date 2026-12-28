@@ -5,11 +5,11 @@ What was tested in this repo, how, and with what result. It covers the SPFx vers
 
 **In short**
 
-- **True copies:** every template gives the same project as Microsoft's generator or template repo does,
-  apart from a few intended differences. See [Round 1](#round-1-the-templates-against-the-generator).
-- **Fixed templates:** 54 versions have a `version/X.Y.Z-fix` branch. All 709 templates on them install with
-  a plain `npm install` and a plain `pnpm install`, build, and serve. None is left failing.
-- **1.24.2 and `latest`** have no `-fix` branch. Their 20 templates pass with npm. With pnpm 11, the five `ace-`
+- **True copies:** before the fixes, every template gives the same project as Microsoft's generator or
+  template repo does, apart from a few intended differences. See [Round 1](#round-1-the-templates-against-the-generator).
+- **Fixed templates:** 54 versions carry fixes on their `version/X.Y.Z` branch. All 709 templates on them
+  install with a plain `npm install` and a plain `pnpm install`, build, and serve. None is left failing.
+- **1.24.2 and `latest`** have no fixes. Their 20 templates pass with npm. With pnpm 11, the five `ace-`
   templates need one install option, which their README gives.
 - **Original templates:** many do not work with a plain install today. Their results are in
   [Round 2](#round-2-original-templates), and each branch README gives the options or edits needed.
@@ -21,10 +21,10 @@ The tests were done in three rounds, and the rest of this page names them.
 | | Round 1 | Round 2 | Round 3 |
 |---|---|---|---|
 | **When** | from 23 December 2026, as each version was added | 24 to 26 December 2026 | 26 to 28 December 2026 |
-| **What was tested** | That a project made by `spfx create` from a template is the same as the project that Microsoft's Yeoman generator makes | The original templates, unchanged: install, build and serve | The fixed templates on the `-fix` branches: install, build and serve |
+| **What was tested** | That a project made by `spfx create` from a template is the same as the project that Microsoft's Yeoman generator makes | The original templates, unchanged: install, build and serve | The fixed templates: install, build and serve |
 | **Question** | Is the template a true copy of what the generator creates? | Which templates still work with a plain install today, and what does a failing one need? | Does every template work with a plain install after the fix? |
 | **Package managers** | none: files are compared, nothing is installed | npm and pnpm | npm and pnpm |
-| **Outcome** | The `version/X.Y.Z` branches | The install steps in the README of each original branch, and the list of faults to fix | The `version/X.Y.Z-fix` branches |
+| **Outcome** | The original templates | The list of faults to fix, and the install steps for templates without fixes | The fixes, and so the templates on the `version/X.Y.Z` branches |
 | **Results** | [Round 1](#round-1-the-templates-against-the-generator) | [Round 2](#round-2-original-templates) | [Round 3](#round-3-fixed-templates) |
 
 Two more differences between rounds 2 and 3:
@@ -38,6 +38,11 @@ Two more differences between rounds 2 and 3:
 Round 3 began with a pilot on four versions (1.24.2, 1.17.4, 1.11.0 and 1.3.0) and then covered the rest.
 During it, the pnpm rule changed to "always the newest". The smaller tests that
 decided that, or how a fix was made, are under [Other tests](#other-tests).
+
+Until 28 December 2026 the original templates were on `version/X.Y.Z` and the fixed ones on a separate
+`version/X.Y.Z-fix` branch. Then the fixes were merged into the version branches and the `-fix` branches
+were deleted. The original templates stay in the history of each branch: see "Fixes" in
+[MAINTAINERS.md](../MAINTAINERS.md).
 
 ## Round 1: the templates against the generator
 
@@ -60,7 +65,7 @@ from the first run. Then [`verify.js`](tools/verify.js) created a project from t
   [MAINTAINERS.md](../MAINTAINERS.md) lists them version by version.
 - **One gap this round did not catch:** on 1.0.0 to 1.0.2 the generator adds the Knockout and React packages
   in a separate install step, which was skipped when the generator was run. The template and the output it
-  was compared with had the same gap. Round 2 found it, and the `-fix` branches correct it.
+  was compared with had the same gap. Round 2 found it, and a fix corrects it.
 
 **1.24.1, 1.24.2 and 1.25.0-beta.0: 3 versions, 62 templates, compared with Microsoft's template repository.**
 From 1.24.1 Microsoft publishes the templates itself, so these are copies.
@@ -80,7 +85,7 @@ Rounds 2 and 3 use [`.claude/tools/build-test.js`](tools/build-test.js). For eac
 4. **Serve:** the project's local server is started, and the tool fetches a file from it.
 
 A template passes when all four steps pass. Where a template did not pass with a plain install, its version
-got a `-fix` branch, and the fixes were added to the templates there. The one exception is 1.24.2: see
+got fixes, which are part of the templates on its branch. The one exception is 1.24.2: see
 [1.24.2 and latest](#1242-and-latest).
 
 **Node.** Each project runs on the newest installed Node that its `engines.node` allows, which is the one
@@ -103,8 +108,7 @@ the environment were not passed on.
 ## Round 2: original templates
 
 The unchanged templates of every version, tested from 24 to 26 December 2026 with npm and pnpm.
-These results are the reason for the `-fix` branches, and the source of the install steps in the README
-of each original branch. Each line is the headline of that run's report.
+These results are the reason for the fixes. Each line is the headline of that run's report.
 
 Read the pnpm lines with one thing in mind: this round used pnpm 10 on Node 20 and later and pnpm 9 on Node 18. The rule is now the newest
   pnpm, so 11 and 10. With pnpm 11, the `ace-` templates of 1.22.0 and later, and the templates of 1.21.1 that
@@ -387,80 +391,81 @@ Read the pnpm lines with one thing in mind: this round used pnpm 10 on Node 20 a
 
 ## Round 3: fixed templates
 
-The templates of each `-fix` branch, tested from 26 to 28 December 2026. The numbers are templates that
+The templates with the fixes applied, as they are on each version branch, tested from 26 to 28 December 2026. The numbers are templates that
 passed all four steps, of all templates of the version. Every row is the final run on the templates as
 published, unless the npm column says otherwise. The README of each branch lists every change and its reason;
 the changes themselves are in [`.claude/tools/fixes.js`](tools/fixes.js).
 
 | SPFx | Branch | Tested on | npm | pnpm | How npm was run | What was fixed |
 |---|---|---|---|---|---|---|
-| 1.25.0-beta.0 | [1.25.0-beta.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.25.0-beta.0-fix) | Node 26 with pnpm 11 | 22/22 | 22/22 | 5 changed templates rerun: 5/5. The other 17 are identical to the originals: 22/22 in round 2 | `swiper` install script refused in `pnpm-workspace.yaml` (ACE templates) |
-| 1.24.1 | [1.24.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.24.1-fix) | Node 26 with pnpm 11 | 20/20 | 20/20 | 5 changed templates rerun: 5/5. The other 15 are identical to the originals: 20/20 in round 2 | `swiper` install script refused in `pnpm-workspace.yaml` (ACE templates) |
-| 1.24.0 | [1.24.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.24.0-fix) | Node 26 with pnpm 11 | 18/18 | 18/18 | full run, before the last `pnpm-workspace.yaml` files were added; 3 templates rerun with them: 3/3 | React overrides, and `swiper` script refused, in `pnpm-workspace.yaml` |
-| 1.23.2 | [1.23.2-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.23.2-fix) | Node 22 with pnpm 11 | 15/15 | 15/15 | 3 changed templates rerun: 3/3. The other 12 are identical to the originals: 15/15 in round 2 | `swiper` install script refused in `pnpm-workspace.yaml` (ACE templates) |
-| 1.23.1 | [1.23.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.23.1-fix) | Node 22 with pnpm 11 | 15/15 | 15/15 | 3 changed templates rerun: 3/3. The other 12 are identical to the originals: 15/15 in round 2 | `swiper` install script refused in `pnpm-workspace.yaml` (ACE templates) |
-| 1.23.0 | [1.23.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.23.0-fix) | Node 22 with pnpm 11 | 15/15 | 15/15 | 3 changed templates rerun: 3/3. The other 12 are identical to the originals: 15/15 in round 2 | `swiper` install script refused in `pnpm-workspace.yaml` (ACE templates) |
-| 1.22.2 | [1.22.2-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.22.2-fix) | Node 22 with pnpm 11 | 15/15 | 15/15 | 3 changed templates rerun: 3/3. The other 12 are identical to the originals: 15/15 in round 2 | `swiper` install script refused in `pnpm-workspace.yaml` (ACE templates) |
-| 1.22.1 | [1.22.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.22.1-fix) | Node 22 with pnpm 11 | 15/15 | 15/15 | 3 changed templates rerun: 3/3. The other 12 are identical to the originals: 15/15 in round 2 | `swiper` install script refused in `pnpm-workspace.yaml` (ACE templates) |
-| 1.22.0 | [1.22.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.22.0-fix) | Node 22 with pnpm 11 | 15/15 | 15/15 | 3 changed templates rerun: 3/3. The other 12 are identical to the originals: 15/15 in round 2 | `swiper` install script refused in `pnpm-workspace.yaml` (ACE templates) |
-| 1.21.1 | [1.21.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.21.1-fix) | Node 22 with pnpm 11 | 15/15 | 15/15 | full run, before the last `pnpm-workspace.yaml` files were added; 3 templates rerun with them: 3/3 | `@typescript-eslint/parser` and `office-ui-fabric-core` listed; `es5-ext` and `swiper` scripts refused in `pnpm-workspace.yaml` |
-| 1.21.0 | [1.21.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.21.0-fix) | Node 22 with pnpm 11 | 15/15 | 15/15 | full run | as 1.21.1 |
-| 1.20.0 | [1.20.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.20.0-fix) | Node 18 with pnpm 10 | 15/15 | 15/15 | full run | `@typescript-eslint/parser` and `office-ui-fabric-core` listed |
-| 1.19.0 | [1.19.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.19.0-fix) | Node 18 with pnpm 10 | 15/15 | 15/15 | full run | `@typescript-eslint/parser` and `office-ui-fabric-core` listed |
-| 1.18.2 | [1.18.2-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.18.2-fix) | Node 18 with pnpm 10 | 14/14 | 14/14 | full run | `@typescript-eslint/parser` and `office-ui-fabric-core` listed |
-| 1.18.1 | [1.18.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.18.1-fix) | Node 18 with pnpm 10 | 14/14 | 14/14 | full run | `@typescript-eslint/parser` and `office-ui-fabric-core` listed |
-| 1.18.0 | [1.18.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.18.0-fix) | Node 18 with pnpm 10 | 14/14 | 14/14 | full run | `@typescript-eslint/parser` and `office-ui-fabric-core` listed |
-| 1.17.4 | [1.17.4-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.17.4-fix) | Node 16 with pnpm 8 | 15/15 | 15/15 | full run | `overrides` for the lint TypeScript (npm); `sax` 1.8.1; `office-ui-fabric-core` listed in `webpart-noframework` |
-| 1.17.3 | [1.17.3-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.17.3-fix) | Node 16 with pnpm 8 | 15/15 | 15/15 | full run, on templates that differed from the published ones only in a file and a `package.json` field that npm does not read | `overrides` for the lint TypeScript (npm); `sax` 1.8.1; `office-ui-fabric-core` listed in `webpart-noframework` |
-| 1.17.2 | [1.17.2-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.17.2-fix) | Node 16 with pnpm 8 | 15/15 | 15/15 | full run, on templates that differed from the published ones only in a file and a `package.json` field that npm does not read | `overrides` for the lint TypeScript (npm); `sax` 1.8.1; `office-ui-fabric-core` listed in `webpart-noframework` |
-| 1.17.1 | [1.17.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.17.1-fix) | Node 16 with pnpm 8 | 15/15 | 15/15 | full run | `overrides` for the lint TypeScript (npm); `sax` 1.8.1; `office-ui-fabric-core` and `@microsoft/sp-component-base` listed (pnpm); `@fluentui/react` listed in `webpart-react` (pnpm) |
-| 1.17.0 | [1.17.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.17.0-fix) | Node 16 with pnpm 8 | 15/15 | 15/15 | full run | `overrides` for the lint TypeScript (npm); `sax` 1.8.1; `office-ui-fabric-core` and `@microsoft/sp-component-base` listed (pnpm); `@fluentui/react` listed in `webpart-react` (pnpm) |
-| 1.16.1 | [1.16.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.16.1-fix) | Node 16 with pnpm 8 | 15/15 | 15/15 | full run | `overrides` for the lint TypeScript (npm); `eslint` 8.7.0 listed; `sax` 1.8.1; `office-ui-fabric-core` and `@microsoft/sp-component-base` listed (pnpm); `@fluentui/react` listed in `webpart-react` (pnpm) |
-| 1.16.0 | [1.16.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.16.0-fix) | Node 16 with pnpm 8 | 15/15 | 15/15 | full run | `overrides` for the lint TypeScript (npm); `eslint` 8.7.0 listed; `sax` 1.8.1; `office-ui-fabric-core` and `@microsoft/sp-component-base` listed (pnpm); `@fluentui/react` listed in `webpart-react` (pnpm) |
-| 1.15.2 | [1.15.2-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.15.2-fix) | Node 16 with pnpm 8 | 15/15 | 15/15 | full run | `sax` 1.8.1; `office-ui-fabric-core` and `@microsoft/sp-component-base` listed (pnpm); `tsconfig.json` `paths` for `extension-search-query-modifier` |
-| 1.15.0 | [1.15.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.15.0-fix) | Node 16 with pnpm 8 | 15/15 | 15/15 | full run | `typescript` 4.5.5 and `eslint` 8.7.0 listed; `sax` 1.8.1; `office-ui-fabric-core` and `@microsoft/sp-component-base` listed (pnpm); `tsconfig.json` `paths` for `extension-search-query-modifier` |
-| 1.14.0 | [1.14.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.14.0-fix) | Node 14 with pnpm 7 | 13/13 | 13/13 | full run | `sax` 1.8.1 (pnpm); `office-ui-fabric-core` and `@microsoft/sp-component-base` listed (pnpm); `tsconfig.json` `paths` for `extension-search-query-modifier` |
-| 1.13.1 | [1.13.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.13.1-fix) | Node 14 with pnpm 7 | 11/11 | 11/11 | full run | `sax` 1.8.1 (pnpm); `office-ui-fabric-core` listed (pnpm); `tsconfig.json` `paths` for `extension-search-query-modifier` |
-| 1.13.0 | [1.13.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.13.0-fix) | Node 14 with pnpm 7 | 11/11 | 11/11 | full run | `sax` 1.8.1 (pnpm); `office-ui-fabric-core` listed (pnpm); `tsconfig.json` `paths` for `extension-search-query-modifier` |
-| 1.12.1 | [1.12.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.12.1-fix) | Node 14 with pnpm 7, Node 8 with pnpm 3, Node 6 with pnpm 2 | 15/15 | 15/15 | full run | `sax` 1.8.1 (pnpm); `office-ui-fabric-core` listed (pnpm); `.npmrc` flat for pnpm 2 and 3; `tsconfig.json` `paths` for `extension-search-query-modifier` |
-| 1.12.0 | [1.12.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.12.0-fix) | Node 12 with pnpm 6, Node 8 with pnpm 3, Node 6 with pnpm 2 | 15/15 | 15/15 | full run | Azure packages held for Node 12; `sax` 1.8.1 (pnpm); `office-ui-fabric-core` listed (pnpm); `tsconfig.json` `paths` for `extension-search-query-modifier`; `.npmrc` flat for pnpm 2 and 3 |
-| 1.11.0 | [1.11.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.11.0-fix) | Node 10 with pnpm 5, Node 8 with pnpm 3, Node 6 with pnpm 2 | 16/16 | 16/16 | full run | `@types/prop-types` 15.7.3; `office-ui-fabric-core` listed; `.npmrc` flat for pnpm 2 and 3; `tsconfig.json` `paths` for `extension-search-query-modifier` |
-| 1.10.0 | [1.10.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.10.0-fix) | Node 10 with pnpm 5, Node 8 with pnpm 3, Node 6 with pnpm 2 | 19/19 | 19/19 | full run | `@types/prop-types` 15.7.3; `office-ui-fabric-core` listed (pnpm); `.npmrc` flat for pnpm 2 and 3 (on-premises) |
-| 1.9.1 | [1.9.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.9.1-fix) | Node 10 with pnpm 5, Node 8 with pnpm 3, Node 6 with pnpm 2 | 18/18 | 18/18 | full run | `@types/prop-types` 15.7.3; `office-ui-fabric-core` listed (pnpm); `.npmrc` flat for pnpm 2 and 3 (on-premises) |
-| 1.8.2 | [1.8.2-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.8.2-fix) | Node 10 with pnpm 5, Node 8 with pnpm 3, Node 6 with pnpm 2 | 17/17 | 17/17 | full run | `@types/prop-types` 15.7.3 in the two React templates; `.npmrc` flat for pnpm 2 and 3 (on-premises) |
-| 1.8.1 | [1.8.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.8.1-fix) | Node 8 with pnpm 3, Node 6 with pnpm 2 | 17/17 | 17/17 | full run | `.npmrc` flat for pnpm 2 and 3 |
-| 1.8.0 | [1.8.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.8.0-fix) | Node 8 with pnpm 3, Node 6 with pnpm 2 | 17/17 | 17/17 | full run | `.npmrc` flat for pnpm 2 and 3; import and manifest of the six on-premises web parts |
-| 1.7.1 | [1.7.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.7.1-fix) | Node 8 with pnpm 3, Node 6 with pnpm 2 | 17/17 | 17/17 | full run | `.npmrc` flat for pnpm 2 and 3 |
-| 1.7.0 | [1.7.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.7.0-fix) | Node 8 with pnpm 3, Node 6 with pnpm 2 | 17/17 | 17/17 | full run | `.npmrc` flat for pnpm 2 and 3 |
-| 1.6.0 | [1.6.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.6.0-fix) | Node 8 with pnpm 3, Node 6 with pnpm 2 | 10/10 | 10/10 | full run | `.npmrc` flat for pnpm 2 and 3 |
-| 1.5.1 | [1.5.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.5.1-fix) | Node 8 with pnpm 3, Node 6 with pnpm 2 | 10/10 | 10/10 | full run | `.npmrc` flat for pnpm 2 and 3 |
-| 1.5.0 | [1.5.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.5.0-fix) | Node 8 with pnpm 3, Node 6 with pnpm 2 | 10/10 | 10/10 | full run | `.npmrc` flat for pnpm 2 and 3 |
-| 1.4.1 | [1.4.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.4.1-fix) | Node 8 with pnpm 3, Node 6 with pnpm 2 | 10/10 | 10/10 | full run | `.npmrc` flat for pnpm 2 and 3; `engines.node` of `-onprem` is Node 6 only |
-| 1.4.0 | [1.4.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.4.0-fix) | Node 6 with pnpm 2 | 10/10 | 10/10 | full run | `.npmrc` flat for pnpm 2 and 3 |
-| 1.3.4 | [1.3.4-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.3.4-fix) | Node 6 with pnpm 2 | 10/10 | 10/10 | full run | `.npmrc` flat for pnpm 2 and 3 |
-| 1.3.2 | [1.3.2-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.3.2-fix) | Node 6 with pnpm 2 | 10/10 | 10/10 | full run | `.npmrc` flat for pnpm 2 and 3 |
-| 1.3.1 | [1.3.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.3.1-fix) | Node 6 with pnpm 2 | 10/10 | 10/10 | full run | `.npmrc` flat for pnpm 2; `@types/react` 0.14.46 in `webpart-react-onprem` |
-| 1.3.0 | [1.3.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.3.0-fix) | Node 6 with pnpm 2 | 10/10 | 10/10 | full run | knockout import; `@types/react` 0.14.46 for SharePoint 2016; `.npmrc` flat for pnpm 2 |
-| 1.2.0 | [1.2.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.2.0-fix) | Node 6 with pnpm 2 | 7/7 | 7/7 | full run | `.npmrc` flat for pnpm 2 and 3 |
-| 1.1.3 | [1.1.3-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.1.3-fix) | Node 6 with pnpm 2 | 7/7 | 7/7 | full run | `.npmrc` flat for pnpm 2 and 3 |
-| 1.1.1 | [1.1.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.1.1-fix) | Node 6 with pnpm 2 | 3/3 | 3/3 | full run | `.npmrc` flat for pnpm 2 and 3 |
-| 1.1.0 | [1.1.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.1.0-fix) | Node 6 with pnpm 2 | 3/3 | 3/3 | full run | `.npmrc` flat for pnpm 2 and 3 |
-| 1.0.2 | [1.0.2-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.0.2-fix) | Node 6 with pnpm 2 | 3/3 | 3/3 | full run | `.npmrc` flat for pnpm 2; framework packages listed in `webpart-knockout` and `webpart-react` |
-| 1.0.1 | [1.0.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.0.1-fix) | Node 6 with pnpm 2 | 3/3 | 3/3 | full run | `.npmrc` flat for pnpm 2; framework packages listed in `webpart-knockout` and `webpart-react` |
-| 1.0.0 | [1.0.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.0.0-fix) | Node 6 with pnpm 2 | 3/3 | 3/3 | full run | `.npmrc` flat for pnpm 2; framework packages listed in `webpart-knockout` and `webpart-react` |
+| 1.25.0-beta.0 | [1.25.0-beta.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.25.0-beta.0) | Node 26 with pnpm 11 | 22/22 | 22/22 | 5 changed templates rerun: 5/5. The other 17 are identical to the originals: 22/22 in round 2 | `swiper` install script refused in `pnpm-workspace.yaml` (ACE templates) |
+| 1.24.1 | [1.24.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.24.1) | Node 26 with pnpm 11 | 20/20 | 20/20 | 5 changed templates rerun: 5/5. The other 15 are identical to the originals: 20/20 in round 2 | `swiper` install script refused in `pnpm-workspace.yaml` (ACE templates) |
+| 1.24.0 | [1.24.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.24.0) | Node 26 with pnpm 11 | 18/18 | 18/18 | full run, before the last `pnpm-workspace.yaml` files were added; 3 templates rerun with them: 3/3 | React overrides, and `swiper` script refused, in `pnpm-workspace.yaml` |
+| 1.23.2 | [1.23.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.23.2) | Node 22 with pnpm 11 | 15/15 | 15/15 | 3 changed templates rerun: 3/3. The other 12 are identical to the originals: 15/15 in round 2 | `swiper` install script refused in `pnpm-workspace.yaml` (ACE templates) |
+| 1.23.1 | [1.23.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.23.1) | Node 22 with pnpm 11 | 15/15 | 15/15 | 3 changed templates rerun: 3/3. The other 12 are identical to the originals: 15/15 in round 2 | `swiper` install script refused in `pnpm-workspace.yaml` (ACE templates) |
+| 1.23.0 | [1.23.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.23.0) | Node 22 with pnpm 11 | 15/15 | 15/15 | 3 changed templates rerun: 3/3. The other 12 are identical to the originals: 15/15 in round 2 | `swiper` install script refused in `pnpm-workspace.yaml` (ACE templates) |
+| 1.22.2 | [1.22.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.22.2) | Node 22 with pnpm 11 | 15/15 | 15/15 | 3 changed templates rerun: 3/3. The other 12 are identical to the originals: 15/15 in round 2 | `swiper` install script refused in `pnpm-workspace.yaml` (ACE templates) |
+| 1.22.1 | [1.22.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.22.1) | Node 22 with pnpm 11 | 15/15 | 15/15 | 3 changed templates rerun: 3/3. The other 12 are identical to the originals: 15/15 in round 2 | `swiper` install script refused in `pnpm-workspace.yaml` (ACE templates) |
+| 1.22.0 | [1.22.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.22.0) | Node 22 with pnpm 11 | 15/15 | 15/15 | 3 changed templates rerun: 3/3. The other 12 are identical to the originals: 15/15 in round 2 | `swiper` install script refused in `pnpm-workspace.yaml` (ACE templates) |
+| 1.21.1 | [1.21.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.21.1) | Node 22 with pnpm 11 | 15/15 | 15/15 | full run, before the last `pnpm-workspace.yaml` files were added; 3 templates rerun with them: 3/3 | `@typescript-eslint/parser` and `office-ui-fabric-core` listed; `es5-ext` and `swiper` scripts refused in `pnpm-workspace.yaml` |
+| 1.21.0 | [1.21.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.21.0) | Node 22 with pnpm 11 | 15/15 | 15/15 | full run | as 1.21.1 |
+| 1.20.0 | [1.20.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.20.0) | Node 18 with pnpm 10 | 15/15 | 15/15 | full run | `@typescript-eslint/parser` and `office-ui-fabric-core` listed |
+| 1.19.0 | [1.19.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.19.0) | Node 18 with pnpm 10 | 15/15 | 15/15 | full run | `@typescript-eslint/parser` and `office-ui-fabric-core` listed |
+| 1.18.2 | [1.18.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.18.2) | Node 18 with pnpm 10 | 14/14 | 14/14 | full run | `@typescript-eslint/parser` and `office-ui-fabric-core` listed |
+| 1.18.1 | [1.18.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.18.1) | Node 18 with pnpm 10 | 14/14 | 14/14 | full run | `@typescript-eslint/parser` and `office-ui-fabric-core` listed |
+| 1.18.0 | [1.18.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.18.0) | Node 18 with pnpm 10 | 14/14 | 14/14 | full run | `@typescript-eslint/parser` and `office-ui-fabric-core` listed |
+| 1.17.4 | [1.17.4](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.17.4) | Node 16 with pnpm 8 | 15/15 | 15/15 | full run | `overrides` for the lint TypeScript (npm); `sax` 1.8.1; `office-ui-fabric-core` listed in `webpart-noframework` |
+| 1.17.3 | [1.17.3](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.17.3) | Node 16 with pnpm 8 | 15/15 | 15/15 | full run, on templates that differed from the published ones only in a file and a `package.json` field that npm does not read | `overrides` for the lint TypeScript (npm); `sax` 1.8.1; `office-ui-fabric-core` listed in `webpart-noframework` |
+| 1.17.2 | [1.17.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.17.2) | Node 16 with pnpm 8 | 15/15 | 15/15 | full run, on templates that differed from the published ones only in a file and a `package.json` field that npm does not read | `overrides` for the lint TypeScript (npm); `sax` 1.8.1; `office-ui-fabric-core` listed in `webpart-noframework` |
+| 1.17.1 | [1.17.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.17.1) | Node 16 with pnpm 8 | 15/15 | 15/15 | full run | `overrides` for the lint TypeScript (npm); `sax` 1.8.1; `office-ui-fabric-core` and `@microsoft/sp-component-base` listed (pnpm); `@fluentui/react` listed in `webpart-react` (pnpm) |
+| 1.17.0 | [1.17.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.17.0) | Node 16 with pnpm 8 | 15/15 | 15/15 | full run | `overrides` for the lint TypeScript (npm); `sax` 1.8.1; `office-ui-fabric-core` and `@microsoft/sp-component-base` listed (pnpm); `@fluentui/react` listed in `webpart-react` (pnpm) |
+| 1.16.1 | [1.16.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.16.1) | Node 16 with pnpm 8 | 15/15 | 15/15 | full run | `overrides` for the lint TypeScript (npm); `eslint` 8.7.0 listed; `sax` 1.8.1; `office-ui-fabric-core` and `@microsoft/sp-component-base` listed (pnpm); `@fluentui/react` listed in `webpart-react` (pnpm) |
+| 1.16.0 | [1.16.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.16.0) | Node 16 with pnpm 8 | 15/15 | 15/15 | full run | `overrides` for the lint TypeScript (npm); `eslint` 8.7.0 listed; `sax` 1.8.1; `office-ui-fabric-core` and `@microsoft/sp-component-base` listed (pnpm); `@fluentui/react` listed in `webpart-react` (pnpm) |
+| 1.15.2 | [1.15.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.15.2) | Node 16 with pnpm 8 | 15/15 | 15/15 | full run | `sax` 1.8.1; `office-ui-fabric-core` and `@microsoft/sp-component-base` listed (pnpm); `tsconfig.json` `paths` for `extension-search-query-modifier` |
+| 1.15.0 | [1.15.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.15.0) | Node 16 with pnpm 8 | 15/15 | 15/15 | full run | `typescript` 4.5.5 and `eslint` 8.7.0 listed; `sax` 1.8.1; `office-ui-fabric-core` and `@microsoft/sp-component-base` listed (pnpm); `tsconfig.json` `paths` for `extension-search-query-modifier` |
+| 1.14.0 | [1.14.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.14.0) | Node 14 with pnpm 7 | 13/13 | 13/13 | full run | `sax` 1.8.1 (pnpm); `office-ui-fabric-core` and `@microsoft/sp-component-base` listed (pnpm); `tsconfig.json` `paths` for `extension-search-query-modifier` |
+| 1.13.1 | [1.13.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.13.1) | Node 14 with pnpm 7 | 11/11 | 11/11 | full run | `sax` 1.8.1 (pnpm); `office-ui-fabric-core` listed (pnpm); `tsconfig.json` `paths` for `extension-search-query-modifier` |
+| 1.13.0 | [1.13.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.13.0) | Node 14 with pnpm 7 | 11/11 | 11/11 | full run | `sax` 1.8.1 (pnpm); `office-ui-fabric-core` listed (pnpm); `tsconfig.json` `paths` for `extension-search-query-modifier` |
+| 1.12.1 | [1.12.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.12.1) | Node 14 with pnpm 7, Node 8 with pnpm 3, Node 6 with pnpm 2 | 15/15 | 15/15 | full run | `sax` 1.8.1 (pnpm); `office-ui-fabric-core` listed (pnpm); `.npmrc` flat for pnpm 2 and 3; `tsconfig.json` `paths` for `extension-search-query-modifier` |
+| 1.12.0 | [1.12.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.12.0) | Node 12 with pnpm 6, Node 8 with pnpm 3, Node 6 with pnpm 2 | 15/15 | 15/15 | full run | Azure packages held for Node 12; `sax` 1.8.1 (pnpm); `office-ui-fabric-core` listed (pnpm); `tsconfig.json` `paths` for `extension-search-query-modifier`; `.npmrc` flat for pnpm 2 and 3 |
+| 1.11.0 | [1.11.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.11.0) | Node 10 with pnpm 5, Node 8 with pnpm 3, Node 6 with pnpm 2 | 16/16 | 16/16 | full run | `@types/prop-types` 15.7.3; `office-ui-fabric-core` listed; `.npmrc` flat for pnpm 2 and 3; `tsconfig.json` `paths` for `extension-search-query-modifier` |
+| 1.10.0 | [1.10.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.10.0) | Node 10 with pnpm 5, Node 8 with pnpm 3, Node 6 with pnpm 2 | 19/19 | 19/19 | full run | `@types/prop-types` 15.7.3; `office-ui-fabric-core` listed (pnpm); `.npmrc` flat for pnpm 2 and 3 (on-premises) |
+| 1.9.1 | [1.9.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.9.1) | Node 10 with pnpm 5, Node 8 with pnpm 3, Node 6 with pnpm 2 | 18/18 | 18/18 | full run | `@types/prop-types` 15.7.3; `office-ui-fabric-core` listed (pnpm); `.npmrc` flat for pnpm 2 and 3 (on-premises) |
+| 1.8.2 | [1.8.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.8.2) | Node 10 with pnpm 5, Node 8 with pnpm 3, Node 6 with pnpm 2 | 17/17 | 17/17 | full run | `@types/prop-types` 15.7.3 in the two React templates; `.npmrc` flat for pnpm 2 and 3 (on-premises) |
+| 1.8.1 | [1.8.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.8.1) | Node 8 with pnpm 3, Node 6 with pnpm 2 | 17/17 | 17/17 | full run | `.npmrc` flat for pnpm 2 and 3 |
+| 1.8.0 | [1.8.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.8.0) | Node 8 with pnpm 3, Node 6 with pnpm 2 | 17/17 | 17/17 | full run | `.npmrc` flat for pnpm 2 and 3; import and manifest of the six on-premises web parts |
+| 1.7.1 | [1.7.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.7.1) | Node 8 with pnpm 3, Node 6 with pnpm 2 | 17/17 | 17/17 | full run | `.npmrc` flat for pnpm 2 and 3 |
+| 1.7.0 | [1.7.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.7.0) | Node 8 with pnpm 3, Node 6 with pnpm 2 | 17/17 | 17/17 | full run | `.npmrc` flat for pnpm 2 and 3 |
+| 1.6.0 | [1.6.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.6.0) | Node 8 with pnpm 3, Node 6 with pnpm 2 | 10/10 | 10/10 | full run | `.npmrc` flat for pnpm 2 and 3 |
+| 1.5.1 | [1.5.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.5.1) | Node 8 with pnpm 3, Node 6 with pnpm 2 | 10/10 | 10/10 | full run | `.npmrc` flat for pnpm 2 and 3 |
+| 1.5.0 | [1.5.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.5.0) | Node 8 with pnpm 3, Node 6 with pnpm 2 | 10/10 | 10/10 | full run | `.npmrc` flat for pnpm 2 and 3 |
+| 1.4.1 | [1.4.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.4.1) | Node 8 with pnpm 3, Node 6 with pnpm 2 | 10/10 | 10/10 | full run | `.npmrc` flat for pnpm 2 and 3; `engines.node` of `-onprem` is Node 6 only |
+| 1.4.0 | [1.4.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.4.0) | Node 6 with pnpm 2 | 10/10 | 10/10 | full run | `.npmrc` flat for pnpm 2 and 3 |
+| 1.3.4 | [1.3.4](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.3.4) | Node 6 with pnpm 2 | 10/10 | 10/10 | full run | `.npmrc` flat for pnpm 2 and 3 |
+| 1.3.2 | [1.3.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.3.2) | Node 6 with pnpm 2 | 10/10 | 10/10 | full run | `.npmrc` flat for pnpm 2 and 3 |
+| 1.3.1 | [1.3.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.3.1) | Node 6 with pnpm 2 | 10/10 | 10/10 | full run | `.npmrc` flat for pnpm 2; `@types/react` 0.14.46 in `webpart-react-onprem` |
+| 1.3.0 | [1.3.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.3.0) | Node 6 with pnpm 2 | 10/10 | 10/10 | full run | knockout import; `@types/react` 0.14.46 for SharePoint 2016; `.npmrc` flat for pnpm 2 |
+| 1.2.0 | [1.2.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.2.0) | Node 6 with pnpm 2 | 7/7 | 7/7 | full run | `.npmrc` flat for pnpm 2 and 3 |
+| 1.1.3 | [1.1.3](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.1.3) | Node 6 with pnpm 2 | 7/7 | 7/7 | full run | `.npmrc` flat for pnpm 2 and 3 |
+| 1.1.1 | [1.1.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.1.1) | Node 6 with pnpm 2 | 3/3 | 3/3 | full run | `.npmrc` flat for pnpm 2 and 3 |
+| 1.1.0 | [1.1.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.1.0) | Node 6 with pnpm 2 | 3/3 | 3/3 | full run | `.npmrc` flat for pnpm 2 and 3 |
+| 1.0.2 | [1.0.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.0.2) | Node 6 with pnpm 2 | 3/3 | 3/3 | full run | `.npmrc` flat for pnpm 2; framework packages listed in `webpart-knockout` and `webpart-react` |
+| 1.0.1 | [1.0.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.0.1) | Node 6 with pnpm 2 | 3/3 | 3/3 | full run | `.npmrc` flat for pnpm 2; framework packages listed in `webpart-knockout` and `webpart-react` |
+| 1.0.0 | [1.0.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.0.0) | Node 6 with pnpm 2 | 3/3 | 3/3 | full run | `.npmrc` flat for pnpm 2; framework packages listed in `webpart-knockout` and `webpart-react` |
 
 Where a version is tested on more than one Node, its templates target different SharePoint versions
 (SharePoint Online, 2019, 2016), and each template ran on the newest Node it allows.
 
 **Total: 54 versions, 709 templates, all passing with npm and with pnpm.**
 
-After the last change, every `-fix` branch was checked again without running the builds: it has the same
-number of templates as its original branch, `spfx list-templates --spfx-version X.Y.Z-fix` lists them all,
-and its content equals the original templates plus the changes in `fixes.js`.
+After the last change, every branch was checked again without running the builds: it has the same
+number of templates as before the fixes, `spfx list-templates --spfx-version X.Y.Z` lists them all,
+and its content equals the original templates plus the changes in `fixes.js`. When the fixes were merged
+into the version branches, the templates of each were confirmed to be identical to the tested ones.
 
 ## 1.24.2 and latest
 
-These have no `-fix` branch, by decision. `version/latest` holds the templates of 1.24.2.
+These have no fixes, by decision. `version/latest` holds the templates of 1.24.2.
 
 | Test | Templates | Result |
 |---|---|---|

@@ -1,11 +1,11 @@
 // Keeps this repo in step with Microsoft's templates in SharePoint/spfx (SPFx 1.24.1 and later).
 // Compares every version/* branch there with the branch here that holds the same SPFx version, and
-// keeps version/latest here on the newest stable version. The version/*-fix branches are not
-// compared with anything: publish-fix.js makes them. This tool only points the README of a branch
-// to its -fix branch, and keeps version/latest-fix on the -fix branch of the newest stable version.
+// keeps version/latest here on the newest stable version. A branch here holds Microsoft's templates
+// with the fixes from fixes.js applied (see publish-version.js), so what is compared with Microsoft
+// is the original templates of the branch, not the fixed ones.
 // Usage: node .claude/tools/sync-microsoft.js [--push] [--accept-changed=<version>]... [--table]
 //   (none)                      report only; changes nothing but fetched refs
-//   --push                      publish new versions, READMEs that are out of date, and version/latest
+//   --push                      publish new versions, fixes and READMEs that are out of date, and version/latest
 //   --accept-changed=<version>  with --push, also replace templates Microsoft has changed since they
 //                               were copied. Without it they are reported and left alone.
 //   --table                     rewrite the version table in ./README.md (run on a branch off main)
@@ -18,7 +18,7 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { fixesFor } = require('./fixes');
+const { originalOf, buildTree, message: versionMessage } = require('./publish-version');
 
 const args = process.argv.slice(2);
 const values = (name) => args.filter((a) => a.startsWith(`--${name}=`)).map((a) => a.slice(name.length + 3));
@@ -30,7 +30,6 @@ const upstream = values('upstream')[0] || 'https://github.com/SharePoint/spfx';
 const remote = values('remote')[0] || 'origin';
 const REPO = 'https://github.com/DonKirkham/spfx-cli-templates';
 const FIRST = '1.24.1'; // older versions come from the Yeoman generator, not from Microsoft's repo
-const README_TOOL = path.join(__dirname, 'branch-readme.js');
 const COAUTHOR = `Co-Authored-By: ${values('coauthor')[0] || 'Claude'} <noreply@anthropic.com>`;
 
 const git = (a, opts = {}) => execFileSync('git', a, { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['pipe', 'pipe', 'pipe'], ...opts });
@@ -69,24 +68,6 @@ function treeWith(base, entries) {
 }
 const blob = (text) => line(['hash-object', '-w', '--no-filters', '--stdin'], { input: text });
 const commit = (tree, parents, message) => line(['commit-tree', tree, ...parents.flatMap((p) => ['-p', p])], { input: `${message}\n\n${COAUTHOR}\n` });
-
-// flag: '--fix' for the README of a -fix branch, '--has-fix' for one that points to its -fix branch.
-// Both are written from the original templates.
-function readme(version, templatesTree, latest, flag) {
-  const dir = path.join(tmp, templatesTree);
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir);
-    execFileSync('tar', ['x', '-C', dir], { input: execFileSync('git', ['archive', templatesTree], { maxBuffer: 1 << 28 }) });
-  }
-  return execFileSync(process.execPath, [README_TOOL, ...(latest ? ['--latest'] : []), ...(flag ? [flag] : []), version, dir], { encoding: 'utf8' });
-}
-
-// Whether fixes.js changes anything in the templates of this version. Call it after readme(), which
-// has put them in the temporary folder.
-function hasFixes(version, templatesTree) {
-  const dir = path.join(tmp, templatesTree);
-  return fs.readdirSync(dir).some((n) => fs.existsSync(path.join(dir, n, 'template.json')) && fixesFor(version, n, path.join(dir, n)).length);
-}
 
 function main() {
   let decisions = 0;
@@ -132,29 +113,32 @@ function main() {
     // The copy is Microsoft's templates/ plus the licence, which upstream is in the root.
     const wanted = treeWith(source.templates, { LICENSE: { blob: source.license } });
     const origin = `Copied unchanged from templates/ in SharePoint/spfx, branch ${source.branch}, commit ${source.sha}.`;
-    let state = 'same', message, base = current, templates = wanted;
+    // `original` is the commit with Microsoft's templates as they are; the fixes go on top of it.
+    let state = 'same', original = current && originalOf(current);
     if (!current) {
-      state = 'NEW'; message = `Add templates for SPFx ${version}\n\n${origin}`; base = rev(`refs/remotes/${remote}/main`);
-    } else if (rev(`${current}:templates`) !== wanted) {
-      const diff = lines(['diff', '--name-status', `${current}:templates`, wanted]);
+      state = 'NEW';
+      // A new branch holds only the templates, its README and .gitattributes, which keeps line endings as they are.
+      const main = rev(`refs/remotes/${remote}/main`);
+      original = commit(treeWith(undefined, { '.gitattributes': { blob: rev(`${main}:.gitattributes`) }, templates: { tree: wanted } }), [main], `Add templates for SPFx ${version}\n\n${origin}`);
+    } else if (rev(`${original}:templates`) !== wanted) {
+      const diff = lines(['diff', '--name-status', `${original}:templates`, wanted]);
       const ok = accepted.includes(version);
       say('CHANGED', branch, `${diff.length} files differ from Microsoft ${source.branch}${ok ? ', accepted' : ''}:`);
       for (const d of diff.slice(0, 40)) console.log(`            ${d}`);
       if (diff.length > 40) console.log(`            and ${diff.length - 40} more`);
-      console.log(`            git diff ${current.slice(0, 10)}:templates ${wanted.slice(0, 10)}`);
-      if (ok) { state = 'accepted'; message = `Update templates for SPFx ${version}\n\n${origin}`; }
-      else { decisions++; state = 'left'; templates = rev(`${current}:templates`); }
+      console.log(`            git diff ${original.slice(0, 10)}:templates ${wanted.slice(0, 10)}`);
+      if (ok) { state = 'accepted'; original = commit(treeWith(current, { templates: { tree: wanted } }), [current], `Update templates for SPFx ${version}\n\n${origin}`); }
+      else { decisions++; state = 'left'; }
     }
-    // A new branch holds only the templates, its README and .gitattributes, which keeps line endings as they are.
-    const fresh = state === 'NEW' ? { '.gitattributes': { blob: rev(`${base}:.gitattributes`) } } : undefined;
-    const tree = treeWith(fresh ? undefined : base, { ...fresh, ...(state === 'same' || state === 'left' ? {} : { templates: { tree: templates } }), 'README.md': { blob: blob(readme(version, templates, false, ours(`${version}-fix`) && '--has-fix')) } });
-    if (current && tree === rev(`${current}^{tree}`)) {
-      if (state === 'same') say('same', branch, `templates match Microsoft ${source.branch}`);
+    const base = state === 'NEW' || state === 'accepted' ? original : current;
+    const built = buildTree(version, original, base);
+    if (current && built.tree === rev(`${current}^{tree}`)) {
+      if (state === 'same') say('same', branch, `original templates match Microsoft ${source.branch}`);
       result.set(version, current); continue;
     }
-    if (state === 'NEW') say('NEW', branch, `from Microsoft ${source.branch}`);
-    if (state === 'same') say('same', branch, `templates match Microsoft ${source.branch}; its README is out of date`);
-    const c = commit(tree, [base], message || `Update the README for SPFx ${version}`);
+    if (state === 'NEW') say('NEW', branch, `from Microsoft ${source.branch}${built.ids.length ? `, with fixes ${built.ids.join(', ')}` : ''}`);
+    if (state === 'same') say('same', branch, `original templates match Microsoft ${source.branch}; its fixes or README are out of date`);
+    const c = line(['commit-tree', built.tree, '-p', base], { input: versionMessage(`Update the templates for SPFx ${version}`, version, original, built, COAUTHOR) });
     todo.push({ branch, commit: c }); result.set(version, c);
   }
 
@@ -163,28 +147,12 @@ function main() {
   const latest = [...new Set([...here, ...result.keys()])].filter(stable).sort(compare).pop();
   if (latest) {
     const from = result.get(latest) || ours(latest);
-    const templates = rev(`${from}:templates`);
-    const fixed = ours(`${latest}-fix`);
-    const tree = treeWith(from, { 'README.md': { blob: blob(readme(latest, templates, true, fixed && '--has-fix')) } });
+    const tree = buildTree(latest, originalOf(from), from, { latest: true }).tree;
     const current = ours('latest');
     if (current && rev(`${current}^{tree}`) === tree) say('same', 'version/latest', `holds ${latest}`);
     else {
       say(current ? 'MOVE' : 'NEW', 'version/latest', `to ${latest}`);
       todo.push({ branch: 'version/latest', commit: commit(tree, current ? [current, from] : [from], `Point version/latest at SPFx ${latest}`) });
-    }
-    // version/latest-fix: the -fix branch of that version, when it has one.
-    const currentFix = ours('latest-fix');
-    if (fixed && !hasFixes(latest, templates)) {
-      say('left', 'version/latest-fix', `fixes.js has no fixes for ${latest}; version/${latest}-fix and version/latest-fix are not touched`);
-    } else if (fixed) {
-      const fixTree = treeWith(fixed, { 'README.md': { blob: blob(readme(latest, templates, true, '--fix')) } });
-      if (currentFix && rev(`${currentFix}^{tree}`) === fixTree) say('same', 'version/latest-fix', `holds ${latest}-fix`);
-      else {
-        say(currentFix ? 'MOVE' : 'NEW', 'version/latest-fix', `to ${latest}-fix`);
-        todo.push({ branch: 'version/latest-fix', commit: commit(fixTree, currentFix ? [currentFix, fixed] : [fixed], `Point version/latest-fix at SPFx ${latest}-fix`) });
-      }
-    } else if (currentFix) {
-      say('DECIDE', 'version/latest-fix', `version/${latest} has no -fix branch: publish one with publish-fix.js, or delete version/latest-fix if ${latest} needs no fixes`); decisions++;
     }
   }
 
@@ -203,15 +171,14 @@ function main() {
 function table() {
   git(['fetch', '-q', '--prune', remote]);
   const all = lines(['for-each-ref', '--format=%(refname)', `refs/remotes/${remote}/version`]).map((r) => r.split('/version/')[1]);
-  const versions = all.filter((v) => /^\d/.test(v) && !v.endsWith('-fix')).sort(compare).reverse();
-  const fixes = (l) => l.filter((v) => all.includes(`${v}-fix`)).map((v) => link(`${v}-fix`)).join(', ') || 'none';
+  const versions = all.filter((v) => /^\d/.test(v)).sort(compare).reverse();
   const link = (v, text) => `[${text || v}](${REPO}/tree/version/${v})`;
   const minors = new Map();
   for (const v of versions) { const m = v.split('.').slice(0, 2).join('.'); minors.set(m, [...(minors.get(m) || []), v]); }
-  const rows = [...minors].map(([m, l]) => `| ${m} | ${l.map((v) => link(v)).join(', ')} | ${fixes(l)} |`);
-  if (rev(`refs/remotes/${remote}/version/latest`)) rows.unshift(`| Latest | ${link('latest', `${versions.find(stable)}, the newest stable version`)} | ${fixes(['latest'])} |`);
+  const rows = [...minors].map(([m, l]) => `| ${m} | ${l.map((v) => link(v)).join(', ')} |`);
+  if (rev(`refs/remotes/${remote}/version/latest`)) rows.unshift(`| Latest | ${link('latest', `${versions.find(stable)}, the newest stable version`)} |`);
   const text = fs.readFileSync('README.md', 'utf8');
-  const next = text.replace(/(<!-- versions:start[^\n]*\n)[\s\S]*?(<!-- versions:end -->)/, (m, a, b) => `${a}| SPFx | Instructions and templates | Fixed for a plain install |\n|---|---|---|\n${rows.join('\n')}\n${b}`);
+  const next = text.replace(/(<!-- versions:start[^\n]*\n)[\s\S]*?(<!-- versions:end -->)/, (m, a, b) => `${a}| SPFx | Instructions and templates |\n|---|---|\n${rows.join('\n')}\n${b}`);
   if (!next.includes('<!-- versions:start')) throw new Error('README.md has no versions:start marker');
   fs.writeFileSync('README.md', next);
   console.log(next === text ? 'README.md table is up to date' : 'README.md table rewritten');

@@ -175,6 +175,11 @@ the branch to be updated. Otherwise leave the templates in `$WORK/templates` and
    change the version in it), so it has no tools: for the steps below run the tools from a
    worktree of `main`, as `node <worktree of main>/.claude/tools/...`. If it exists and its `templates/` has
    uncommitted changes, stop and report them.
+   **An existing version branch carries fixes on top of the generator's templates.** Do not replace its
+   `templates/` with generator output: that removes the fixes. To compare an existing version with the
+   generator, export its original templates (`node .claude/tools/publish-version.js --original X.Y.Z` names
+   the commit) and run `verify.js` on those. Fixes are added through `fixes.js` and `publish-version.js`,
+   as "Fixes" in `MAINTAINERS.md` describes.
 3. Replace `templates/` with `$WORK/templates`. When the run was limited to some templates,
    replace only those folders.
 4. Run `verify.js` once more against `templates/` in the repo, to prove the copy.
