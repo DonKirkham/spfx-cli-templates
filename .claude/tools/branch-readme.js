@@ -83,14 +83,20 @@ function pnpm(g) {
   const HOIST = 'Make packages that the project uses without listing them available at the top level:';
   const BOTH = 'Choose package versions by date, and make packages that the project uses without listing them available at the top level:';
   if (fix) return [{ text: PLAIN, commands: ['pnpm install'] }];
+  // With pnpm 11, `pnpm run` first compares node_modules with the settings files, and installs again
+  // without the options that were given to `pnpm install`. `npm run` does not.
+  const NPM_RUN = ' Afterwards use `npm run`, as below, not `pnpm run`, which installs again without these options.';
   if (from('1.22.0')) {
     const parts = [{ text: PLAIN, commands: ['pnpm install'] }];
-    if (version === '1.24.0') parts.push({ only: ['webpart-react'], text: 'Use the hoisted layout:', commands: ['pnpm install "--config.node-linker=hoisted"'] });
+    if (version === '1.24.0') parts.push({ only: ['webpart-react'], text: `Use the hoisted layout.${NPM_RUN}`, commands: ['pnpm install "--config.node-linker=hoisted"'] });
     // pnpm 11 stops on an install script that nobody has allowed or refused. swiper, which the
     // adaptive card extensions use, has one that only prints a message. Tested on 1.24.2.
     parts.push({ only: names.filter((n) => n.startsWith('ace-')), text: 'pnpm stops because the `swiper` package has an install script that was not approved; the script only prints a message. Let the install go on without it:', commands: ['pnpm install "--config.strict-dep-builds=false"'] });
     return parts;
   }
+  // es5-ext, and swiper in the adaptive card extensions, have install scripts that only print a message.
+  if (from('1.21.0')) return options(`Make packages that the project uses without listing them available at the top level, and let the install go on without install scripts that were not approved; the ones here only print a message.${NPM_RUN}`,
+    hoist(PARSER, FABRIC), '"--config.strict-dep-builds=false"');
   if (from('1.18.0')) return options(HOIST, hoist(PARSER, FABRIC));
   if (from('1.17.2')) return options(BOTH, TIME, hoist(PARSER, FABRIC));
   if (from('1.16.0')) return options(BOTH, TIME, hoist(PARSER, FABRIC, BASE, FLUENT));
