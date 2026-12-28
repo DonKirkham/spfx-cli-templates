@@ -1,13 +1,13 @@
 ---
 name: sync-microsoft
-description: Checks which SPFx versions Microsoft's template repo (SharePoint/spfx) holds and brings this repo in step. Adds missing versions as version/X.Y.Z branches, confirms that versions already here are unchanged, moves version/latest to the newest stable version, tests new versions with npm and pnpm, adds fixes where a plain install fails, and updates the READMEs. Use when asked to sync with Microsoft, check for new SPFx versions, or update version/latest. Pass "check" to only report.
+description: Checks which SPFx versions Microsoft's template repo (SharePoint/spfx) holds and brings this repo in step. Adds missing versions as version/X.Y.Z branches, confirms that versions already here are unchanged, moves the tags version/latest and version/next, tests new versions with npm and pnpm, adds fixes where a plain install fails, and updates the READMEs. Use when asked to sync with Microsoft, check for new SPFx versions, or update version/latest. Pass "check" to only report.
 ---
 
 # Sync with Microsoft's templates
 
 Microsoft publishes templates for SPFx 1.24.1 and later on moving branches of
 [SharePoint/spfx](https://github.com/SharePoint/spfx). This repo keeps one branch per version,
-plus `version/latest`. A branch holds Microsoft's templates, the original templates, with the fixes from
+plus the tags `version/latest` and `version/next`, each on the tip of one of those branches. A branch holds Microsoft's templates, the original templates, with the fixes from
 `.claude/tools/fixes.js` applied. `.claude/tools/sync-microsoft.js` does the comparing and the publishing. You run
 it, judge what it cannot, and see that new versions are tested.
 
@@ -26,8 +26,8 @@ This changes nothing. It prints a line for each version:
 | Line | Meaning |
 |---|---|
 | `same` | The original templates here match Microsoft's, byte for byte. The fixes or the README may still be out of date. |
-| `NEW` | Microsoft has a version that is not here, or `version/latest` does not exist yet. |
-| `MOVE` | `version/latest` is behind the newest stable version. |
+| `NEW` | Microsoft has a version that is not here, or one of the two tags does not exist yet. |
+| `MOVE` | The tag `version/latest` is not on the tip of the newest stable version's branch, or the tag `version/next` is not on that of the newest version of all. |
 | `CHANGED` | Microsoft changed the templates of a version after they were copied. The files are listed. |
 | `DECIDE` | The tool cannot tell what is right, and says why. |
 
@@ -49,8 +49,10 @@ node .claude/tools/sync-microsoft.js --push
 ```
 
 This creates the new branches, applies the fixes that `fixes.js` already has for them, refreshes READMEs
-and moves `version/latest`, in one push that either succeeds as a whole or does nothing. It only adds
-commits; never force-push these branches, and never edit their templates by hand. Prereleases get a branch, but never become `version/latest`.
+and moves the tags `version/latest` and `version/next`, in one push that either succeeds as a whole or does
+nothing. It only adds commits to branches; never force-push them, and never edit their templates by hand.
+The tool itself moves the two tags by force; do not move them by hand. Prereleases get a branch, but never become
+`version/latest`.
 
 A new version's README says that it has not been tested yet. Step 4 changes that.
 
@@ -71,7 +73,7 @@ If every template passes with npm and pnpm, the version needs no fixes: go to st
 
 Otherwise read "Fixes" in `MAINTAINERS.md`, and:
 
-1. **If this is the version that `version/latest` copies, ask the user before you add fixes for it.**
+1. **If this is the version that `version/latest` is on, ask the user before you add fixes for it.**
    The owner had the fixes for 1.24.2 removed twice, so do not take them as wanted. Without a yes, leave
    the version out of `fixes.js` and put the install option that works in `branch-readme.js`, as for 1.24.2.
 2. Add the version to the entries of `.claude/tools/fixes.js` that fit, or add an entry. For 1.24.1 and

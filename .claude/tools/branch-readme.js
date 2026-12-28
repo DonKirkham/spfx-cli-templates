@@ -1,27 +1,24 @@
 // Writes the README.md of a version branch: how to create a project from its templates and how to
 // install the dependencies with npm or pnpm. The install facts below come from the
 // build tests (build-test.js); change them here, not in the branches.
-// Usage: node .claude/tools/branch-readme.js [--latest] [--original=<commit>] <spfxVersion> <templatesDir> > README.md
+// Usage: node .claude/tools/branch-readme.js [--original=<commit>] <spfxVersion> <templatesDir> > README.md
 // <templatesDir>  the original, unfixed templates of the version. When fixes.js has fixes for them
 //                 and the version was tested, the README has plain install commands and lists what
 //                 was changed. Otherwise it has the install options that the original templates need.
-// --latest        writes the README of version/latest, which holds a copy of that version.
+// The tags version/latest and version/next are on a version's own commit, so they have this README too.
 // --original      the commit that holds the original templates, for a link to them.
 'use strict';
 const fs = require('fs');
 const { FIXES, fixesFor, unfixedFor } = require('./fixes');
 
 const REPO = 'https://github.com/DonKirkham/spfx-cli-templates';
-const isFlag = (a) => a === '--latest' || /^--original=[0-9a-f]{7,40}$/.test(a);
-const latest = process.argv.includes('--latest');
+const isFlag = (a) => /^--original=[0-9a-f]{7,40}$/.test(a);
 const original = (process.argv.find((a) => a.startsWith('--original=')) || '').slice('--original='.length);
 const [version, templatesDir, ...extra] = process.argv.slice(2).filter((a) => !isFlag(a));
 if (!/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(version || '') || !templatesDir || extra.length) {
-  console.error('Usage: node .claude/tools/branch-readme.js [--latest] [--original=<commit>] <spfxVersion> <templatesDir>');
+  console.error('Usage: node .claude/tools/branch-readme.js [--original=<commit>] <spfxVersion> <templatesDir>');
   process.exit(2);
 }
-// The name of the branch, as given to --spfx-version.
-const branch = latest ? 'latest' : version;
 
 const num = (v) => v.split('-')[0].split('.').reduce((n, part) => n * 1000 + Number(part), 0);
 const V = num(version);
@@ -190,9 +187,7 @@ function installSection(tool, partsOf) {
 }
 
 const example = names.includes('webpart-react') ? 'webpart-react' : names[0];
-const tree = (b, text) => `[${text || `version/${b}`}](${REPO}/tree/version/${b})`;
-p(latest ? `# Latest SPFx templates (${version})` : `# SPFx ${version} templates`);
-if (latest) p(`This branch holds the newest stable SPFx version, now **${version}**. The CLI uses it when you give no \`--spfx-version\`. It moves when a new version comes out. For a branch that stays on ${version}, use ${tree(version)}.`);
+p(`# SPFx ${version} templates`);
 p(`Templates for creating SharePoint Framework ${version} projects with [\`@microsoft/spfx-cli\`](https://www.npmjs.com/package/@microsoft/spfx-cli). For other versions, see the [main branch](${REPO}).`);
 const source = microsoft ? "Microsoft's templates" : "what Microsoft's generator creates";
 if (fix) p(`These templates are changed from ${source} so that a plain \`npm install\` or \`pnpm install\` works. See [What was changed](#what-was-changed).`);
@@ -227,7 +222,7 @@ if (node6) {
 }
 p('## Create a project');
 p('Run this in a folder that is not inside another project:');
-p(block(`spfx create --template-url ${REPO}${latest ? '' : ` --spfx-version ${branch}`} --template ${example} --component-name "Hello World"`, 'cd hello-world'));
+p(block(`spfx create --template-url ${REPO} --spfx-version ${version} --template ${example} --component-name "Hello World"`, 'cd hello-world'));
 if (oneNode) p('Put the name of the template you want after `--template`.');
 else {
   p(`Put the name of the template you want after \`--template\`. Leave out \`--package-manager\`: with it, the CLI installs under its own Node version, not the project's.`);

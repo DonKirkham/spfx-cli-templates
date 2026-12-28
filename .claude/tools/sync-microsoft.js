@@ -1,18 +1,21 @@
 // Keeps this repo in step with Microsoft's templates in SharePoint/spfx (SPFx 1.24.1 and later).
 // Compares every version/* branch there with the branch here that holds the same SPFx version, and
-// keeps version/latest here on the newest stable version. A branch here holds Microsoft's templates
+// keeps the tags version/latest and version/next here on the newest stable version and the newest
+// version of all. A branch here holds Microsoft's templates
 // with the fixes from fixes.js applied (see publish-version.js), so what is compared with Microsoft
 // is the original templates of the branch, not the fixed ones.
 // Usage: node .claude/tools/sync-microsoft.js [--push] [--accept-changed=<version>]... [--table]
 //   (none)                      report only; changes nothing but fetched refs
-//   --push                      publish new versions, fixes and READMEs that are out of date, and version/latest
+//   --push                      publish new versions, fixes and READMEs that are out of date, and move
+//                               the tags version/latest and version/next
 //   --accept-changed=<version>  with --push, also replace templates Microsoft has changed since they
 //                               were copied. Without it they are reported and left alone.
 //   --table                     rewrite the version table in ./README.md (run on a branch off main)
 //   --coauthor=<name>           the model that runs the tool, for the commit messages
 //   --upstream=<url>, --remote=<name>   other repos, for testing
 // Exit code: 0 in step, 3 something to publish, 1 something needs a decision or failed.
-// Works on commits, never on the checkout, and only ever fast-forwards a branch.
+// Works on commits, never on the checkout, and only ever fast-forwards a branch. The tags version/latest
+// and version/next are the only refs that it moves by force: a tag has no history of its own to keep.
 'use strict';
 const { execFileSync } = require('child_process');
 const fs = require('fs');
@@ -77,6 +80,8 @@ function main() {
   git(['fetch', '-q', '--prune', remote]);
   git(['fetch', '-q', '--no-tags', '--prune', upstream, '+refs/heads/version/*:refs/upstream-sync/version/*']);
   const ours = (v) => rev(`refs/remotes/${remote}/version/${v}`);
+  // Asked of the remote itself: a fetch does not update a tag that has moved.
+  const tagOnRemote = (v) => line(['ls-remote', remote, `refs/tags/version/${v}`]).split(/\s/)[0] || undefined;
 
   // What each of Microsoft's branches holds now. Their names move; the version in template.json does not.
   const held = new Map();
@@ -142,26 +147,40 @@ function main() {
     todo.push({ branch, commit: c }); result.set(version, c);
   }
 
-  // version/latest: the newest stable version here, whether or not Microsoft still has a branch for it.
-  const here = lines(['for-each-ref', '--format=%(refname)', `refs/remotes/${remote}/version`]).map((r) => r.split('/version/')[1]).filter((v) => /^\d+\.\d+\.\d+$/.test(v));
-  const latest = [...new Set([...here, ...result.keys()])].filter(stable).sort(compare).pop();
-  if (latest) {
-    const from = result.get(latest) || ours(latest);
-    const tree = buildTree(latest, originalOf(from), from, { latest: true }).tree;
-    const current = ours('latest');
-    if (current && rev(`${current}^{tree}`) === tree) say('same', 'version/latest', `holds ${latest}`);
+  // version/latest and version/next are tags, each on the commit at the tip of a version's branch: a
+  // second name for it, not a copy, so the files and the README are the same. latest is the newest
+  // stable version here, whether or not Microsoft still has a branch for it. next is the newest version
+  // of all: a prerelease while one is newer than latest, and the same version as latest otherwise.
+  // A tag moves when a newer version arrives or when its branch gets a commit.
+  const here = lines(['for-each-ref', '--format=%(refname)', `refs/remotes/${remote}/version`]).map((r) => r.split('/version/')[1]).filter((v) => /^\d+\.\d+\.\d+(-[\w.]+)?$/.test(v));
+  const versions = [...new Set([...here, ...result.keys()])].sort(compare);
+  for (const [name, version] of [['latest', versions.filter(stable).pop()], ['next', versions[versions.length - 1]]]) {
+    if (!version) continue;
+    const target = result.get(version) || ours(version);
+    const current = tagOnRemote(name);
+    // Until December 2026 version/latest was a branch with a copy. A branch and a tag of one name are ambiguous.
+    if (ours(name)) {
+      say('MOVE', `version/${name}`, 'from a branch to a tag');
+      todo.push({ branch: `version/${name}`, remove: true });
+    }
+    if (current === target) say('same', `tag version/${name}`, `is ${version}`);
     else {
-      say(current ? 'MOVE' : 'NEW', 'version/latest', `to ${latest}`);
-      todo.push({ branch: 'version/latest', commit: commit(tree, current ? [current, from] : [from], `Point version/latest at SPFx ${latest}`) });
+      say(current ? 'MOVE' : 'NEW', `tag version/${name}`, `to ${version}`);
+      todo.push({ branch: `version/${name}`, tag: true, commit: target });
     }
   }
 
+  const names = [...new Set(todo.map((t) => t.branch))];
   if (todo.length && push) {
-    git(['push', '-q', '--atomic', remote, ...todo.map((t) => `${t.commit}:refs/heads/${t.branch}`)]);
-    git(['fetch', '-q', remote]);
-    for (const t of todo) if (rev(`refs/remotes/${remote}/${t.branch}`) !== t.commit) throw new Error(`${t.branch} on ${remote} is not what was pushed`);
-    console.log(`\nPublished: ${todo.map((t) => t.branch).join(', ')}`);
-  } else if (todo.length) console.log(`\nTo publish with --push: ${todo.map((t) => t.branch).join(', ')}`);
+    const refspec = (t) => (t.remove ? `:refs/heads/${t.branch}` : t.tag ? `+${t.commit}:refs/tags/${t.branch}` : `${t.commit}:refs/heads/${t.branch}`);
+    git(['push', '-q', '--atomic', remote, ...todo.map(refspec)]);
+    git(['fetch', '-q', '--prune', remote]);
+    for (const t of todo) {
+      const now = t.tag ? tagOnRemote(t.branch.replace('version/', '')) : rev(`refs/remotes/${remote}/${t.branch}`);
+      if (now !== t.commit) throw new Error(`${t.branch} on ${remote} is not what was pushed`);
+    }
+    console.log(`\nPublished: ${names.join(', ')}`);
+  } else if (todo.length) console.log(`\nTo publish with --push: ${names.join(', ')}`);
   if (decisions) console.log(`\n${decisions} need a decision; left alone.`);
   if (!todo.length && !decisions) console.log('\nIn step with Microsoft.');
   return decisions ? 1 : todo.length && !push ? 3 : 0;
@@ -176,7 +195,8 @@ function table() {
   const minors = new Map();
   for (const v of versions) { const m = v.split('.').slice(0, 2).join('.'); minors.set(m, [...(minors.get(m) || []), v]); }
   const rows = [...minors].map(([m, l]) => `| ${m} | ${l.map((v) => link(v)).join(', ')} |`);
-  if (rev(`refs/remotes/${remote}/version/latest`)) rows.unshift(`| Latest | ${link('latest', `${versions.find(stable)}, the newest stable version`)} |`);
+  if (line(['ls-remote', remote, 'refs/tags/version/next'])) rows.unshift(`| Next | ${link('next', `${versions[0]}, the newest version, prereleases included`)} |`);
+  if (line(['ls-remote', remote, 'refs/tags/version/latest'])) rows.unshift(`| Latest | ${link('latest', `${versions.find(stable)}, the newest stable version`)} |`);
   const text = fs.readFileSync('README.md', 'utf8');
   const next = text.replace(/(<!-- versions:start[^\n]*\n)[\s\S]*?(<!-- versions:end -->)/, (m, a, b) => `${a}| SPFx | Instructions and templates |\n|---|---|\n${rows.join('\n')}\n${b}`);
   if (!next.includes('<!-- versions:start')) throw new Error('README.md has no versions:start marker');

@@ -29,9 +29,10 @@ make a plain install, build and local server work.
 | `main` | branch | The documentation, and the tools in `.claude/tools/`. No templates. |
 | `version/X.Y.Z` | branch | Templates for exactly SPFx X.Y.Z, in `templates/`: the original templates with the fixes applied. |
 | `version/X.Y.Z-tag.N` | branch | Templates for a prerelease, such as `version/1.25.0-beta.0`. |
-| `version/latest` | branch | A copy of the newest stable version. The CLI uses it when it is given no `--spfx-version`. |
+| `version/latest` | tag | The commit at the tip of the newest stable version's branch. The CLI uses it when it is given no `--spfx-version`. |
+| `version/next` | tag | The commit at the tip of the newest version of all: a prerelease while one is newer than the newest stable version. For `--spfx-version next`. |
 
-There are no other branches. Work on `main` goes through a pull request, whose branch is deleted when it is merged.
+There are no other branches, and no other tags. Work on `main` goes through a pull request, whose branch is deleted when it is merged.
 
 A version branch holds only the `templates/` folder, its own `README.md`, `.gitattributes`, and a
 license notice. The tools and the other documents are on `main`.
@@ -131,7 +132,7 @@ Until 28 December 2026 the fixed templates were on separate `version/X.Y.Z-fix` 
 decided that the fixes belong on the version branches, and the `-fix` branches were merged into them and
 deleted.
 
-**The one exception is 1.24.2**, the version that `version/latest` copies. It has no fixes, by an earlier
+**The one exception is 1.24.2**, the version that `version/latest` is on. It has no fixes, by an earlier
 decision of the owner, so its README and that of `version/latest` give an install option for pnpm
 instead. Ask before adding fixes for it.
 
@@ -192,7 +193,7 @@ node .claude/tools/build-test.js pnpm "$WORK/pnpm" "$WORK/fixed/templates" /path
 | Tool | Publishes |
 |---|---|
 | `publish-version.js X.Y.Z... --push` | `version/X.Y.Z`: the original templates with the fixes, and the README. |
-| `sync-microsoft.js --push` | New versions from Microsoft, with their fixes and README, and `version/latest`. |
+| `sync-microsoft.js --push` | New versions from Microsoft, with their fixes and README, and the tags `version/latest` and `version/next`. |
 | `sync-microsoft.js --table` | The version table in the `main` README. Commit it through a pull request. |
 
 Without `--push`, the first two only report. They add commits and never force-push.
@@ -317,14 +318,36 @@ tested, and updates the documentation: type `/sync-microsoft`, or `/sync-microso
 
 ### `version/latest`
 
-Without `--spfx-version`, the CLI fetches the branch `version/latest` from whichever repo it is pointed
-at. Here that branch holds the newest stable version, and the sync tool moves it. Two differences from
-Microsoft's branch of the same name:
+Without `--spfx-version`, the CLI fetches the ref `version/latest` from whichever repo it is pointed
+at. Here that is a tag on the newest stable version, and the sync tool moves it; see
+[The two tags](#the-two-tags). Two differences from Microsoft's branch of the same name:
 
 - **It can be ahead.** In December 2026 Microsoft's held 1.24.1, while 1.24.2 was already on its
   `version/1.24` branch and was the latest version on npm.
 - **It has no single-page application templates yet.** For Microsoft's repo only, the CLI switches to
-  `version/next` when one of these is asked for. Here they need `--spfx-version 1.25.0-beta.0`.
+  `version/next` when one of these is asked for. Here they need `--spfx-version next` or `--spfx-version 1.25.0-beta.0`.
+
+### `version/next`
+
+`--spfx-version next` gives the newest version of all. While a prerelease is newer than the newest stable
+version, that is the prerelease; otherwise it is the same version as `version/latest`.
+
+Microsoft's `version/next` is a branch. The CLI treats both alike.
+
+### The two tags
+
+`version/latest` and `version/next` are tags, not branches. Each is a second name for the commit at the
+tip of a version's branch, so there is no copy to keep in step: the templates and the README are those of
+the version, and the README's commands have `--spfx-version X.Y.Z`.
+
+- The sync tool moves a tag when a newer version arrives, and when the version's branch gets a commit.
+  So after `publish-version.js --push` for the version that a tag is on, run `sync-microsoft.js --push`.
+- Moving a tag is a forced push, the only kind the tools make. Branches still only get commits added.
+- A clone does not pick up a moved tag with a plain `git fetch`. The CLI is not affected: it downloads
+  the ref each time. The sync tool asks the remote itself where the tags are.
+- Never make a branch named `version/latest` or `version/next`: the name would then be ambiguous. Until
+  December 2026 `version/latest` was a branch with its own commit and README; the sync tool deletes a
+  branch of either name when it finds one.
 
 ## How templates are tested
 
