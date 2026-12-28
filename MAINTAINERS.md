@@ -32,6 +32,8 @@ make a plain install, build and local server work.
 | `version/latest` | tag | The commit at the tip of the newest stable version's branch. The CLI uses it when it is given no `--spfx-version`. |
 | `version/next` | tag | The commit at the tip of the newest version of all: a prerelease while one is newer than the newest stable version. For `--spfx-version next`. |
 
+| `version/X.Y.Z-original` | tag | The original templates of a version: the commit before the fixes, or the tip of the branch when the version has no fixes. For `--spfx-version X.Y.Z-original`. |
+
 There are no other branches, and no other tags. Work on `main` goes through a pull request, whose branch is deleted when it is merged.
 
 A version branch holds only the `templates/` folder, its own `README.md`, `.gitattributes`, and a
@@ -193,7 +195,7 @@ node .claude/tools/build-test.js pnpm "$WORK/pnpm" "$WORK/fixed/templates" /path
 | Tool | Publishes |
 |---|---|
 | `publish-version.js X.Y.Z... --push` | `version/X.Y.Z`: the original templates with the fixes, and the README. |
-| `sync-microsoft.js --push` | New versions from Microsoft, with their fixes and README, and the tags `version/latest` and `version/next`. |
+| `sync-microsoft.js --push` | New versions from Microsoft, with their fixes and README, and the tags `version/latest`, `version/next` and `version/X.Y.Z-original`. |
 | `sync-microsoft.js --table` | The version table in the `main` README. Commit it through a pull request. |
 
 Without `--push`, the first two only report. They add commits and never force-push.
@@ -320,7 +322,7 @@ tested, and updates the documentation: type `/sync-microsoft`, or `/sync-microso
 
 Without `--spfx-version`, the CLI fetches the ref `version/latest` from whichever repo it is pointed
 at. Here that is a tag on the newest stable version, and the sync tool moves it; see
-[The two tags](#the-two-tags). Two differences from Microsoft's branch of the same name:
+[The tags](#the-tags). Two differences from Microsoft's branch of the same name:
 
 - **It can be ahead.** In December 2026 Microsoft's held 1.24.1, while 1.24.2 was already on its
   `version/1.24` branch and was the latest version on npm.
@@ -334,11 +336,26 @@ version, that is the prerelease; otherwise it is the same version as `version/la
 
 Microsoft's `version/next` is a branch. The CLI treats both alike.
 
-### The two tags
+### `version/X.Y.Z-original`
 
-`version/latest` and `version/next` are tags, not branches. Each is a second name for the commit at the
-tip of a version's branch, so there is no copy to keep in step: the templates and the README are those of
-the version, and the README's commands have `--spfx-version X.Y.Z`.
+Every version has a tag on its original templates: what the generator created, or what Microsoft
+published. `--spfx-version X.Y.Z-original` gives those, and `--spfx-version X.Y.Z` the fixed ones.
+
+- For a version with fixes, the tag is on the commit that the newest `Original-Templates:` line names.
+  When the original templates are replaced, the new ones go on the tip of the branch, the fixes are
+  applied again in a commit on top, and the tag moves to the new original commit. Nothing is rebuilt.
+- For a version without fixes, the tag is on the tip of the branch and moves with it.
+- The README at an original commit is the one the branch had then. It can name the `-fix` branches
+  that existed until December 2026, and its commands have no `-original`.
+- The name has the form of a prerelease, such as `1.25.0-beta.0`. The tools only take versions from
+  branches, so a tag does not count as a version. Never make a branch with such a name.
+
+### The tags
+
+`version/latest`, `version/next` and `version/X.Y.Z-original` are tags, not branches. `latest` and `next`
+are each a second name for the commit at the tip of a version's branch, so there is no copy to keep in
+step: the templates and the README are those of the version, and the README's commands have
+`--spfx-version X.Y.Z`.
 
 - The sync tool moves a tag when a newer version arrives, and when the version's branch gets a commit.
   So after `publish-version.js --push` for the version that a tag is on, run `sync-microsoft.js --push`.
