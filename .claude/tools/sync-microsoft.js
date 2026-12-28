@@ -7,15 +7,15 @@
 // Usage: node .claude/tools/sync-microsoft.js [--push] [--accept-changed=<version>]... [--table]
 //   (none)                      report only; changes nothing but fetched refs
 //   --push                      publish new versions, fixes and READMEs that are out of date, and move
-//                               the tags version/latest and version/next
+//                               the tags version/latest, version/next and version/X.Y.Z-original
 //   --accept-changed=<version>  with --push, also replace templates Microsoft has changed since they
 //                               were copied. Without it they are reported and left alone.
 //   --table                     rewrite the version table in ./README.md (run on a branch off main)
 //   --coauthor=<name>           the model that runs the tool, for the commit messages
 //   --upstream=<url>, --remote=<name>   other repos, for testing
 // Exit code: 0 in step, 3 something to publish, 1 something needs a decision or failed.
-// Works on commits, never on the checkout, and only ever fast-forwards a branch. The tags version/latest
-// and version/next are the only refs that it moves by force: a tag has no history of its own to keep.
+// Works on commits, never on the checkout, and only ever fast-forwards a branch. The tags are the
+// only refs that it moves by force: a tag has no history of its own to keep.
 'use strict';
 const { execFileSync } = require('child_process');
 const fs = require('fs');
@@ -81,7 +81,8 @@ function main() {
   git(['fetch', '-q', '--no-tags', '--prune', upstream, '+refs/heads/version/*:refs/upstream-sync/version/*']);
   const ours = (v) => rev(`refs/remotes/${remote}/version/${v}`);
   // Asked of the remote itself: a fetch does not update a tag that has moved.
-  const tagOnRemote = (v) => line(['ls-remote', remote, `refs/tags/version/${v}`]).split(/\s/)[0] || undefined;
+  const remoteTags = () => new Map(lines(['ls-remote', remote, 'refs/tags/version/*']).map((l) => l.split(/\s+/).reverse()).map(([ref, sha]) => [ref.replace('refs/tags/version/', ''), sha]));
+  const tags = remoteTags();
 
   // What each of Microsoft's branches holds now. Their names move; the version in template.json does not.
   const held = new Map();
@@ -157,7 +158,7 @@ function main() {
   for (const [name, version] of [['latest', versions.filter(stable).pop()], ['next', versions[versions.length - 1]]]) {
     if (!version) continue;
     const target = result.get(version) || ours(version);
-    const current = tagOnRemote(name);
+    const current = tags.get(name);
     // Until December 2026 version/latest was a branch with a copy. A branch and a tag of one name are ambiguous.
     if (ours(name)) {
       say('MOVE', `version/${name}`, 'from a branch to a tag');
@@ -170,13 +171,29 @@ function main() {
     }
   }
 
+  // version/X.Y.Z-original: a tag on the original templates of each version, as the generator made them
+  // or Microsoft published them. That is the commit before the fixes, which a fix commit names, or the
+  // tip of the branch when the version has no fixes. It moves when the original templates are replaced.
+  let inPlace = 0;
+  for (const version of versions) {
+    const tip = result.get(version) || ours(version);
+    const original = originalOf(tip);
+    const target = rev(`${original}:templates`) === rev(`${tip}:templates`) ? tip : original;
+    const name = `${version}-original`, current = tags.get(name);
+    if (current === target) { inPlace++; continue; }
+    say(current ? 'MOVE' : 'NEW', `tag version/${name}`, target === tip ? 'to the tip: the version has no fixes' : `to ${target.slice(0, 7)}, before the fixes`);
+    todo.push({ branch: `version/${name}`, tag: true, commit: target });
+  }
+  if (inPlace) say('same', 'tags version/*-original', `${inPlace} are on the original templates`);
+
   const names = [...new Set(todo.map((t) => t.branch))];
   if (todo.length && push) {
     const refspec = (t) => (t.remove ? `:refs/heads/${t.branch}` : t.tag ? `+${t.commit}:refs/tags/${t.branch}` : `${t.commit}:refs/heads/${t.branch}`);
     git(['push', '-q', '--atomic', remote, ...todo.map(refspec)]);
     git(['fetch', '-q', '--prune', remote]);
+    const pushed = remoteTags();
     for (const t of todo) {
-      const now = t.tag ? tagOnRemote(t.branch.replace('version/', '')) : rev(`refs/remotes/${remote}/${t.branch}`);
+      const now = t.tag ? pushed.get(t.branch.replace('version/', '')) : rev(`refs/remotes/${remote}/${t.branch}`);
       if (now !== t.commit) throw new Error(`${t.branch} on ${remote} is not what was pushed`);
     }
     console.log(`\nPublished: ${names.join(', ')}`);

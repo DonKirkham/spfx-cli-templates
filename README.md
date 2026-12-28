@@ -89,6 +89,7 @@ server, with nothing to edit.
 
 - The README of each version branch lists what was changed, and why, and links to the templates
   without the changes.
+- For the templates without the changes, add `-original` to the version: `--spfx-version 1.23.2-original`.
 - They are tested on the newest Node that the version allows, so use that one; the branch README names it.
 - They are tested with npm, and with the newest pnpm that runs on that Node: pnpm 11 on Node 22 and
   later, pnpm 10 on Node 18.

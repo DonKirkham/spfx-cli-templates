@@ -26,8 +26,8 @@ This changes nothing. It prints a line for each version:
 | Line | Meaning |
 |---|---|
 | `same` | The original templates here match Microsoft's, byte for byte. The fixes or the README may still be out of date. |
-| `NEW` | Microsoft has a version that is not here, or one of the two tags does not exist yet. |
-| `MOVE` | The tag `version/latest` is not on the tip of the newest stable version's branch, or the tag `version/next` is not on that of the newest version of all. |
+| `NEW` | Microsoft has a version that is not here, or a tag does not exist yet. |
+| `MOVE` | The tag `version/latest` is not on the tip of the newest stable version's branch, the tag `version/next` is not on that of the newest version of all, or a `version/X.Y.Z-original` tag is not on the original templates of its version. |
 | `CHANGED` | Microsoft changed the templates of a version after they were copied. The files are listed. |
 | `DECIDE` | The tool cannot tell what is right, and says why. |
 
@@ -49,9 +49,9 @@ node .claude/tools/sync-microsoft.js --push
 ```
 
 This creates the new branches, applies the fixes that `fixes.js` already has for them, refreshes READMEs
-and moves the tags `version/latest` and `version/next`, in one push that either succeeds as a whole or does
+and moves the tags `version/latest`, `version/next` and `version/X.Y.Z-original`, in one push that either succeeds as a whole or does
 nothing. It only adds commits to branches; never force-push them, and never edit their templates by hand.
-The tool itself moves the two tags by force; do not move them by hand. Prereleases get a branch, but never become
+The tool itself moves the tags by force; do not move them by hand. Prereleases get a branch, but never become
 `version/latest`.
 
 A new version's README says that it has not been tested yet. Step 4 changes that.
