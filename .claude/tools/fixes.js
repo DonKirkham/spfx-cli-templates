@@ -161,7 +161,7 @@ const FIXES = [
   // ---- Packages that are used but not listed ----
   {
     id: 'declare-fabric-core',
-    versions: '1.11.0 to 1.17.4, 1.21.1',
+    versions: '1.11.0 to 1.17.4, 1.21.0 to 1.21.1',
     templates: (t) => !oldPnpm(t.pkg) && sassImportsFabricCore(t.dir),
     managers: ['pnpm'],
     why: 'The sass step could not find `office-ui-fabric-core`. The style sheet imports it through `@microsoft/sp-office-ui-fabric-core`, and pnpm only puts listed packages at the top level. It is now listed, in the version that package uses.',
@@ -185,7 +185,7 @@ const FIXES = [
   },
   {
     id: 'declare-lint-parser',
-    versions: '1.21.1',
+    versions: '1.21.0 to 1.21.1',
     managers: ['pnpm'],
     why: 'Lint could not check any file. `.eslintrc.js` names `@typescript-eslint/parser`, which the project did not list. pnpm does not put it at the top level, so `gulp serve` reported an error. It is now listed, in the version that `@microsoft/eslint-config-spfx` uses.',
     package: (t) => ({ devDependencies: { '@typescript-eslint/parser': { '1.18.0': '5.59.11', '1.18.1': '5.59.11', '1.18.2': '5.59.11', '1.19.0': '5.59.11', '1.20.0': '8.1.0', '1.21.0': '8.26.1', '1.21.1': '8.26.1' }[t.version] } })
@@ -194,7 +194,7 @@ const FIXES = [
   // ---- Settings files ----
   {
     id: 'refuse-install-scripts',
-    versions: '1.21.1, 1.24.0, 1.25.0',
+    versions: '1.21.0 to 1.21.1, 1.24.0, 1.25.0',
     managers: ['pnpm'],
     why: '`pnpm install` ended with an error. pnpm 11 stops when a dependency has an install script that nobody has allowed or refused. The scripts of the packages below only print a message, so `pnpm-workspace.yaml` tells pnpm not to run them. Other packages are still checked.',
     lines: (t) => {
