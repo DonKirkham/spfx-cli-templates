@@ -38,8 +38,8 @@ spfx create --template-url https://github.com/DonKirkham/spfx-cli-templates --sp
 - Leave out `--package-manager`. With it, the CLI installs the dependencies under its own Node
   version, which may not be the one the project needs.
 
-The two `single-page-application-generic-*` templates exist only in the 1.25 prerelease, so they need
-`--spfx-version 1.25.0-beta.0`.
+The two `single-page-application-generic-*` templates are not in a stable version yet, so they need
+`--spfx-version next`. That gives the newest prerelease, now 1.25.0-beta.0.
 
 `spfx create --help` shows the other options.
 
