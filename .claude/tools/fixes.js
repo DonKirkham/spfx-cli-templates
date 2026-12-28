@@ -151,7 +151,7 @@ const FIXES = [
   },
   {
     id: 'prop-types-for-old-typescript',
-    versions: '1.10.0 to 1.11.0',
+    versions: '1.9.1 to 1.11.0',
     // The templates that failed when tested without the fix.
     templates: (t) => ['webpart-react', 'extension-fieldcustomizer-react',
       ...(t.version === '1.8.2' ? [] : ['extension-application-customizer']),
@@ -164,11 +164,11 @@ const FIXES = [
   // ---- Packages that are used but not listed ----
   {
     id: 'declare-fabric-core',
-    versions: '1.10.0 to 1.17.4, 1.20.0 to 1.21.1',
+    versions: '1.9.1 to 1.17.4, 1.20.0 to 1.21.1',
     templates: (t) => !oldPnpm(t.pkg) && sassImportsFabricCore(t.dir),
     managers: ['pnpm'],
     why: 'The sass step could not find `office-ui-fabric-core`. The style sheet imports it through `@microsoft/sp-office-ui-fabric-core`, and pnpm only puts listed packages at the top level. It is now listed, in the version that package uses.',
-    package: (t) => ({ dependencies: { 'office-ui-fabric-core': { '1.10.0': '9.6.1-fluent2', '1.12.0': '9.6.1-fluent2', '1.11.0': '9.6.1-fluent2', '1.17.4': '11.0.1', '1.17.3': '11.0.1', '1.17.2': '11.0.1', '1.17.1': '11.0.1', '1.17.0': '11.0.1', '1.16.1': '11.0.1', '1.16.0': '11.0.1', '1.15.2': '11.0.1', '1.15.0': '11.0.1', '1.14.0': '9.6.1-fluent2', '1.13.1': '9.6.1-fluent2', '1.13.0': '9.6.1-fluent2', '1.12.1': '9.6.1-fluent2', '1.18.0': '11.0.1', '1.18.1': '11.0.1', '1.18.2': '11.0.1', '1.19.0': '11.0.1', '1.20.0': '11.0.1', '1.21.0': '11.0.1', '1.21.1': '11.0.1' }[t.version] } })
+    package: (t) => ({ dependencies: { 'office-ui-fabric-core': { '1.9.1': '9.6.1-fluent2', '1.10.0': '9.6.1-fluent2', '1.12.0': '9.6.1-fluent2', '1.11.0': '9.6.1-fluent2', '1.17.4': '11.0.1', '1.17.3': '11.0.1', '1.17.2': '11.0.1', '1.17.1': '11.0.1', '1.17.0': '11.0.1', '1.16.1': '11.0.1', '1.16.0': '11.0.1', '1.15.2': '11.0.1', '1.15.0': '11.0.1', '1.14.0': '9.6.1-fluent2', '1.13.1': '9.6.1-fluent2', '1.13.0': '9.6.1-fluent2', '1.12.1': '9.6.1-fluent2', '1.18.0': '11.0.1', '1.18.1': '11.0.1', '1.18.2': '11.0.1', '1.19.0': '11.0.1', '1.20.0': '11.0.1', '1.21.0': '11.0.1', '1.21.1': '11.0.1' }[t.version] } })
   },
   {
     id: 'declare-component-base',
@@ -207,7 +207,7 @@ const FIXES = [
   },
   {
     id: 'pnpm-flat',
-    versions: '1.3.0, 1.10.0 to 1.12.1',
+    versions: '1.3.0, 1.9.1 to 1.12.1',
     templates: (t) => oldPnpm(t.pkg),
     managers: ['pnpm'],
     why: 'The build could not find packages such as `typescript`. The build tools of this SPFx version expect every package at the top level of `node_modules`, where npm puts them. An `.npmrc` file tells pnpm to do the same. npm ignores the setting.',
