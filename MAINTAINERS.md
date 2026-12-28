@@ -28,9 +28,9 @@ make a plain install, build and local server work.
 |---|---|---|
 | `main` | branch | The documentation, and the tools in `.claude/tools/`. No templates. |
 | `version/X.Y.Z` | branch | Templates for exactly SPFx X.Y.Z, in `templates/`: the original templates with the fixes applied. |
-| `version/X.Y.Z-tag.N` | branch | Templates for a prerelease, such as `version/1.25.0-beta.0`. |
+| `version/X.Y.Z-tag.N` | tag | Templates for a prerelease, such as `version/1.25.0-beta.0`: a commit of the branch `version/next`. |
 | `version/latest` | tag | The commit at the tip of the newest stable version's branch. The CLI uses it when it is given no `--spfx-version`. |
-| `version/next` | tag | The commit at the tip of the newest version of all: a prerelease while one is newer than the newest stable version. For `--spfx-version next`. |
+| `version/next` | branch | The newest version of all: a prerelease while one is newer than the newest stable version. Each new prerelease goes on its tip and is tagged there. For `--spfx-version next`. |
 
 | `version/X.Y` | tag | The commit at the tip of the newest stable version of a minor, such as `version/1.24` on 1.24.2. For `--spfx-version 1.24`. |
 | `version/sp2016`, `version/sp2019`, `version/spse` | tag | The commit at the tip of the version that an on-premises SharePoint supports: 1.1.0, 1.4.1 and 1.4.1. For `--spfx-version sp2019`. |
@@ -196,7 +196,7 @@ node .claude/tools/build-test.js pnpm "$WORK/pnpm" "$WORK/fixed/templates" /path
 
 | Tool | Publishes |
 |---|---|
-| `publish-version.js X.Y.Z... --push` | `version/X.Y.Z`: the original templates with the fixes, and the README. |
+| `publish-version.js X.Y.Z... --push` | `version/X.Y.Z`: the original templates with the fixes, and the README. For a stable version only: a prerelease has no branch, and `sync-microsoft.js --push` applies its fixes. |
 | `sync-microsoft.js --push` | New versions from Microsoft, with their fixes and README, and all the tags. |
 | `sync-microsoft.js --table` | The version table in the `main` README. Commit it through a pull request. |
 
@@ -303,7 +303,7 @@ is named for:
 |---|---|---|
 | `version/latest` | The current stable release. | `version/1.24.1` |
 | `version/1.24` | The newest patch of 1.24. | `version/1.24.2` |
-| `version/next` | The next prerelease. | `version/1.25.0-beta.0` |
+| `version/next` | The next prerelease. | the tag `version/1.25.0-beta.0`, on the branch `version/next` |
 
 Only `templates/` is copied. The CLI reads nothing else from a template repository, and the rest of
 the upstream repo includes a test template that would otherwise appear in the template list. The
@@ -336,7 +336,35 @@ at. Here that is a tag on the newest stable version, and the sync tool moves it;
 `--spfx-version next` gives the newest version of all. While a prerelease is newer than the newest stable
 version, that is the prerelease; otherwise it is the same version as `version/latest`.
 
-Microsoft's `version/next` is a branch. The CLI treats both alike.
+A prerelease has no branch of its own. `version/next` is the one branch for all of them, and each is a
+tag on one of its commits:
+
+```
+version/next
+  A  original templates of 1.25.0-beta.0
+  B  A with the fixes and the README          <- tag version/1.25.0-beta.0
+  C  original templates of 1.25.0-beta.1      (replaces every file)
+  D  C with the fixes and the README          <- tag version/1.25.0-beta.1
+  E  the files of version/1.25.0              (1.25.0 is out, and no prerelease is newer)
+  F  original templates of 1.26.0-beta.0
+  G  F with the fixes and the README          <- tag version/1.26.0-beta.0, and the tip
+```
+
+- **Only the newest version of all can still change.** While a prerelease is that version, a change to
+  its fixes, its README or Microsoft's templates is a commit on the tip, and its tag moves to it. An
+  older prerelease stays as tagged, whatever `fixes.js` or `branch-readme.js` say later.
+- **Each fix commit on this branch names its original templates** in an `Original-Templates:` line,
+  also when there are no fixes. The branch has the history of the prereleases before it, so the line
+  of an older one would otherwise count.
+- **A stable version that is newer than every prerelease** is put on the tip as a commit with that
+  version's files (E above), so that `next` is never behind `latest`.
+- **A prerelease that Microsoft publishes and replaces between two runs of the sync tool is missed.**
+  1.23.0-beta.0, 1.23.0-beta.2 and 1.23.0-rc.1 were, before this repo copied prereleases.
+- Until December 2026 a prerelease had a branch, and `version/next` was a tag on it. The sync tool turns
+  such a branch into a tag when it finds one.
+
+Microsoft's `version/next` is a branch too, but it has no tags: a prerelease there is gone when the next
+one arrives.
 
 ### `version/X.Y`
 
@@ -383,13 +411,13 @@ published. `--spfx-version X.Y.Z-original` gives those, and `--spfx-version X.Y.
   READMEs again and moves every such tag to a new commit, whether or not its README came out different.
   Each commit names the two files as they were, in a `Readme-Tools:` line, which is how a check knows.
 - For a version without fixes, the tag is on the tip of the branch and moves with it.
-- The name has the form of a prerelease, such as `1.25.0-beta.0`. The tools only take versions from
-  branches, so a tag does not count as a version. Never make a branch with such a name.
+- The name has the form of a prerelease, such as `1.25.0-beta.0`, and a prerelease is a tag too. The
+  tools leave out a name that ends in `-original` when they list versions.
 
 ### The tags
 
-`version/latest`, `version/next`, `version/X.Y`, those for on-premises SharePoint and
-`version/X.Y.Z-original` are tags, not branches. All but `-original` are each a second name for the commit at the tip of a version's branch, so there is no copy to keep in
+`version/latest`, `version/X.Y`, those for on-premises SharePoint and `version/X.Y.Z-original` are tags,
+not branches. All but `-original` are each a second name for the commit at the tip of a version's branch, so there is no copy to keep in
 step: the templates and the README are those of the version, and the README's commands have
 `--spfx-version X.Y.Z`.
 
