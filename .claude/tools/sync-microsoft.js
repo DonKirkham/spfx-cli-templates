@@ -58,7 +58,7 @@ process.on('exit', () => {
 function treeWith(base, entries) {
   const env = { ...process.env, GIT_INDEX_FILE: path.join(tmp, 'index') };
   fs.rmSync(env.GIT_INDEX_FILE, { force: true });
-  git(['read-tree', base], { env });
+  if (base) git(['read-tree', base], { env });
   for (const [p, e] of Object.entries(entries)) {
     if (e.tree) {
       git(['rm', '-r', '-q', '--cached', '--ignore-unmatch', p], { env });
@@ -145,7 +145,9 @@ function main() {
       if (ok) { state = 'accepted'; message = `Update templates for SPFx ${version}\n\n${origin}`; }
       else { decisions++; state = 'left'; templates = rev(`${current}:templates`); }
     }
-    const tree = treeWith(base, { ...(state === 'same' || state === 'left' ? {} : { templates: { tree: templates } }), 'README.md': { blob: blob(readme(version, templates, false, ours(`${version}-fix`) && '--has-fix')) } });
+    // A new branch holds only the templates, its README and .gitattributes, which keeps line endings as they are.
+    const fresh = state === 'NEW' ? { '.gitattributes': { blob: rev(`${base}:.gitattributes`) } } : undefined;
+    const tree = treeWith(fresh ? undefined : base, { ...fresh, ...(state === 'same' || state === 'left' ? {} : { templates: { tree: templates } }), 'README.md': { blob: blob(readme(version, templates, false, ours(`${version}-fix`) && '--has-fix')) } });
     if (current && tree === rev(`${current}^{tree}`)) {
       if (state === 'same') say('same', branch, `templates match Microsoft ${source.branch}`);
       result.set(version, current); continue;

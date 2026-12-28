@@ -79,7 +79,9 @@ Rounds 2 and 3 use [`.claude/tools/build-test.js`](tools/build-test.js). For eac
 3. **Build:** the project's `build` script. It must end with exit code 0 and no error lines.
 4. **Serve:** the project's local server is started, and the tool fetches a file from it.
 
-A template passes when all four steps pass.
+A template passes when all four steps pass. Where a template did not pass with a plain install, its version
+got a `-fix` branch, and the fixes were added to the templates there. The one exception is 1.24.2: see
+[1.24.2 and latest](#1242-and-latest).
 
 **Node.** Each project runs on the newest installed Node that its `engines.node` allows, which is the one
 `fnm` selects. The installed versions were 6.17.1, 8.17.0, 10.24.1, 12.22.12, 14.21.3, 16.20.2, 18.20.8,
