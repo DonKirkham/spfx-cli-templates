@@ -89,6 +89,14 @@ const FIXES = [
     }]
   },
   {
+    id: 'onprem-node-6',
+    versions: '1.4.1',
+    templates: /-onprem$/,
+    managers: ['npm', 'pnpm'],
+    why: 'The project allowed Node 8, where the local server for SharePoint 2016 starts but does not answer. It now allows Node 6 only, as on later versions.',
+    package: { engines: { node: '>=6.9.1 <7.0.0' } }
+  },
+  {
     id: 'search-typings',
     versions: '1.11.0 to 1.15.2',
     templates: ['extension-search-query-modifier'],
@@ -223,7 +231,7 @@ const FIXES = [
   },
   {
     id: 'pnpm-flat',
-    versions: '1.3.0, 1.5.0 to 1.12.1',
+    versions: '1.3.0, 1.4.1 to 1.12.1',
     templates: (t) => oldPnpm(t.pkg),
     managers: ['pnpm'],
     why: 'The build could not find packages such as `typescript`. The build tools of this SPFx version expect every package at the top level of `node_modules`, where npm puts them. An `.npmrc` file tells pnpm to do the same. npm ignores the setting.',
