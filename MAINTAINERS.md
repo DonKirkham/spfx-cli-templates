@@ -324,12 +324,10 @@ tested, and updates the documentation: type `/sync-microsoft`, or `/sync-microso
 
 Without `--spfx-version`, the CLI fetches the ref `version/latest` from whichever repo it is pointed
 at. Here that is a tag on the newest stable version, and the sync tool moves it; see
-[The tags](#the-tags). Two differences from Microsoft's branch of the same name:
+[The tags](#the-tags).
 
-- **It can be ahead.** In December 2026 Microsoft's held 1.24.1, while 1.24.2 was already on its
-  `version/1.24` branch and was the latest version on npm.
-- **It has no single-page application templates yet.** For Microsoft's repo only, the CLI switches to
-  `version/next` when one of these is asked for. Here they need `--spfx-version next` or `--spfx-version 1.25.0-beta.0`.
+It can be ahead of Microsoft's branch of the same name. In December 2026 Microsoft's held 1.24.1, while
+1.24.2 was already on its `version/1.24` branch and was the latest version on npm.
 
 ### `version/next`
 
