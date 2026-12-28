@@ -98,7 +98,7 @@ const FIXES = [
   },
   {
     id: 'framework-packages',
-    versions: '1.0.2',
+    versions: '1.0.1 to 1.0.2',
     templates: ['webpart-knockout', 'webpart-react'],
     managers: ['npm', 'pnpm'],
     why: 'The project did not list the packages of its framework. The generator adds them with a separate install, which was skipped when the templates were made. They are now listed, in the versions that the generator installs.',
@@ -244,7 +244,7 @@ const FIXES = [
   },
   {
     id: 'pnpm-flat',
-    versions: '1.0.2 to 1.12.1',
+    versions: '1.0.1 to 1.12.1',
     templates: (t) => oldPnpm(t.pkg),
     managers: ['pnpm'],
     why: 'The build could not find packages such as `typescript`. The build tools of this SPFx version expect every package at the top level of `node_modules`, where npm puts them. An `.npmrc` file tells pnpm to do the same. npm ignores the setting.',
