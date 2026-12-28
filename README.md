@@ -85,7 +85,7 @@ On Node 6, `npx` does not work. Use `node node_modules/gulp/bin/gulp.js` in plac
 
 ## What was changed
 
-Compared with what Microsoft's generator creates. A file that is not named here is unchanged. The changes are kept in [`fixes.js`](https://github.com/DonKirkham/spfx-cli-templates/blob/main/.claude/tools/fixes.js). The templates without these changes are in [commit f018861](https://github.com/DonKirkham/spfx-cli-templates/tree/f0188611847920a2f7d4554b9c428612b2158989/templates).
+Compared with what Microsoft's generator creates. A file that is not named here is unchanged. The changes are kept in [`fixes.js`](https://github.com/DonKirkham/spfx-cli-templates/blob/main/.claude/tools/fixes.js). The templates without these changes are at the tag [version/1.3.4-original](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.3.4-original): use `--spfx-version 1.3.4-original`.
 
 **All templates**, for pnpm
 
