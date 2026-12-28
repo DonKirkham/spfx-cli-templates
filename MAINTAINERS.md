@@ -443,6 +443,9 @@ mkdir -p "$WORK/src" && git archive origin/version/1.23.2 templates | tar x -C "
 node .claude/tools/build-test.js npm "$WORK" "$WORK/src/templates" /path/to/node_modules/@microsoft/spfx-cli/bin/spfx
 ```
 
+A prerelease is a tag, so `origin/version/1.25.0-beta.0` does not exist. `git fetch origin version/X.Y.Z`
+and then `git archive FETCH_HEAD templates` works for a branch and for a tag.
+
 The first argument is `npm` or `pnpm`. pnpm is installed into the work
 folder, in a version that suits the project's Node. `--pm-version` and `--install-arg` try another
 version or an install option when a package manager fails, to find the cause before a fix is written. The `build-test-npm` and `build-test-pnpm` agents in `.claude/agents/` run
