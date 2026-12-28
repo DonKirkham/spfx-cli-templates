@@ -69,7 +69,7 @@ npm install
 
 ### pnpm
 
-Install pnpm once, in a version that runs on the project's Node: `npm install -g pnpm@10`.
+Install pnpm once, in a version that runs on the project's Node: `npm install -g pnpm@11`.
 
 Nothing extra is needed:
 
