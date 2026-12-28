@@ -73,6 +73,22 @@ const FIXES = [
   },
 
   {
+    id: 'onprem-web-part-base',
+    versions: '1.8.0',
+    templates: /^webpart-.*-onprem(19)?$/,
+    managers: ['npm', 'pnpm'],
+    why: 'The code imported from `@microsoft/sp-property-pane`, which does not exist for on-premises SharePoint, and the manifest had a property that its schema does not allow. The imports now come from `@microsoft/sp-webpart-base` and the property is gone, as in 1.8.1.',
+    edits: [{
+      file: 'src/webparts/{componentName.camel}/{componentName.pascal}WebPart.ts',
+      from: "import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';\nimport {\n  IPropertyPaneConfiguration,\n  PropertyPaneTextField\n} from '@microsoft/sp-property-pane';",
+      to: "import {\n  BaseClientSideWebPart,\n  IPropertyPaneConfiguration,\n  PropertyPaneTextField\n} from '@microsoft/sp-webpart-base';"
+    }, {
+      file: 'src/webparts/{componentName.camel}/{componentName.pascal}WebPart.manifest.json',
+      from: '  "requiresCustomScript": false,\n  "supportedHosts": ["SharePointWebPart"],',
+      to: '  "requiresCustomScript": false,'
+    }]
+  },
+  {
     id: 'search-typings',
     versions: '1.11.0 to 1.15.2',
     templates: ['extension-search-query-modifier'],
@@ -207,7 +223,7 @@ const FIXES = [
   },
   {
     id: 'pnpm-flat',
-    versions: '1.3.0, 1.8.1 to 1.12.1',
+    versions: '1.3.0, 1.8.0 to 1.12.1',
     templates: (t) => oldPnpm(t.pkg),
     managers: ['pnpm'],
     why: 'The build could not find packages such as `typescript`. The build tools of this SPFx version expect every package at the top level of `node_modules`, where npm puts them. An `.npmrc` file tells pnpm to do the same. npm ignores the setting.',
