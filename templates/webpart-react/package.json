@@ -19,7 +19,8 @@
     "@microsoft/sp-property-pane": "<%= spfxVersion %>",
     "@microsoft/sp-webpart-base": "<%= spfxVersion %>",
     "@microsoft/sp-lodash-subset": "<%= spfxVersion %>",
-    "@microsoft/sp-office-ui-fabric-core": "<%= spfxVersion %>"
+    "@microsoft/sp-office-ui-fabric-core": "<%= spfxVersion %>",
+    "@types/prop-types": "15.7.3"
   },
   "devDependencies": {
     "@types/react": "16.8.8",
@@ -35,5 +36,10 @@
     "ajv": "~5.2.2",
     "@types/webpack-env": "1.13.1",
     "@types/es6-promise": "0.0.33"
+  },
+  "pnpm": {
+    "overrides": {
+      "@types/prop-types": "15.7.3"
+    }
   }
 }
