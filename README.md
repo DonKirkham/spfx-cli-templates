@@ -1,6 +1,8 @@
-# SPFx 1.3.4 templates
+# SPFx 1.3.4 templates, fixed
 
 Templates for creating SharePoint Framework 1.3.4 projects with [`@microsoft/spfx-cli`](https://www.npmjs.com/package/@microsoft/spfx-cli). For other versions, see the [main branch](https://github.com/DonKirkham/spfx-cli-templates).
+
+These are the templates of [version/1.3.4](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.3.4), changed so that a plain `npm install` or `pnpm install` works. See [What was changed](#what-was-changed).
 
 ## Templates
 
@@ -41,7 +43,7 @@ fnm exec --using=6 -- npm install -g npm@6.14.12
 Run this in a folder that is not inside another project:
 
 ```bash
-spfx create --template-url https://github.com/DonKirkham/spfx-cli-templates --spfx-version 1.3.4 --template webpart-react --component-name "Hello World"
+spfx create --template-url https://github.com/DonKirkham/spfx-cli-templates --spfx-version 1.3.4-fix --template webpart-react --component-name "Hello World"
 cd hello-world
 ```
 
@@ -49,13 +51,9 @@ Put the name of the template you want after `--template`. Leave out `--package-m
 
 Check with `node -v` that fnm has switched to the project's Node version.
 
-## Edit the project first
-
-Nothing needs to be changed in the created project.
-
 ## Install the dependencies
 
-Use npm or pnpm.
+Use npm or pnpm. No options are needed.
 
 ### npm
 
@@ -69,10 +67,10 @@ npm install
 
 Install pnpm once, in a version that runs on the project's Node: `npm install -g pnpm@2` on Node 6.
 
-Put all packages at the top level, as npm does:
+Nothing extra is needed:
 
 ```bash
-pnpm install --shamefully-flatten
+pnpm install
 ```
 
 ## Build and run
@@ -84,6 +82,19 @@ npx gulp serve
 ```
 
 On Node 6, `npx` does not work. Use `node node_modules/gulp/bin/gulp.js` in place of `npx gulp`.
+
+## What was changed
+
+Compared with [version/1.3.4](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.3.4). A file that is not named here is the same in both. The changes are kept in [`fixes.js`](https://github.com/DonKirkham/spfx-cli-templates/blob/main/.claude/tools/fixes.js).
+
+**All templates**, for pnpm
+
+The build could not find packages such as `typescript`. The build tools of this SPFx version expect every package at the top level of `node_modules`, where npm puts them. An `.npmrc` file tells pnpm to do the same. npm ignores the setting.
+
+In `.npmrc`:
+```ini
+shamefully-flatten=true
+```
 
 ## How this was tested
 
