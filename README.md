@@ -1,6 +1,8 @@
-# SPFx 1.4.1 templates
+# SPFx 1.4.1 templates, fixed
 
 Templates for creating SharePoint Framework 1.4.1 projects with [`@microsoft/spfx-cli`](https://www.npmjs.com/package/@microsoft/spfx-cli). For other versions, see the [main branch](https://github.com/DonKirkham/spfx-cli-templates).
+
+These are the templates of [version/1.4.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.4.1), changed so that a plain `npm install` or `pnpm install` works. See [What was changed](#what-was-changed).
 
 ## Templates
 
@@ -42,7 +44,7 @@ fnm exec --using=6 -- npm install -g npm@6.14.12
 Run this in a folder that is not inside another project:
 
 ```bash
-spfx create --template-url https://github.com/DonKirkham/spfx-cli-templates --spfx-version 1.4.1 --template webpart-react --component-name "Hello World"
+spfx create --template-url https://github.com/DonKirkham/spfx-cli-templates --spfx-version 1.4.1-fix --template webpart-react --component-name "Hello World"
 cd hello-world
 ```
 
@@ -50,15 +52,9 @@ Put the name of the template you want after `--template`. Leave out `--package-m
 
 Check with `node -v` that fnm has switched to the project's Node version.
 
-**For the SharePoint 2016 templates, run `fnm use 6` first.** Their `engines.node` also allows Node 8, and fnm picks that when it is installed. On Node 8 they build, but the local server does not answer.
-
-## Edit the project first
-
-Nothing needs to be changed in the created project.
-
 ## Install the dependencies
 
-Use npm or pnpm.
+Use npm or pnpm. No options are needed.
 
 ### npm
 
@@ -72,10 +68,10 @@ npm install
 
 Install pnpm once, in a version that runs on the project's Node: `npm install -g pnpm@3` on Node 8, `npm install -g pnpm@2` on Node 6.
 
-Put all packages at the top level, as npm does:
+Nothing extra is needed:
 
 ```bash
-pnpm install --shamefully-flatten
+pnpm install
 ```
 
 ## Build and run
@@ -87,6 +83,32 @@ npx gulp serve
 ```
 
 On Node 6, `npx` does not work. Use `node node_modules/gulp/bin/gulp.js` in place of `npx gulp`.
+
+## What was changed
+
+Compared with [version/1.4.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.4.1). A file that is not named here is the same in both. The changes are kept in [`fixes.js`](https://github.com/DonKirkham/spfx-cli-templates/blob/main/.claude/tools/fixes.js).
+
+**`webpart-knockout-onprem`, `webpart-noframework-onprem`, `webpart-react-onprem`**
+
+The project allowed Node 8, where the local server for SharePoint 2016 starts but does not answer. It now allows Node 6 only, as on later versions.
+
+In `package.json`:
+```json
+{
+  "engines": {
+    "node": ">=6.9.1 <7.0.0"
+  }
+}
+```
+
+**All templates**, for pnpm
+
+The build could not find packages such as `typescript`. The build tools of this SPFx version expect every package at the top level of `node_modules`, where npm puts them. An `.npmrc` file tells pnpm to do the same. npm ignores the setting.
+
+In `.npmrc`:
+```ini
+shamefully-flatten=true
+```
 
 ## How this was tested
 
