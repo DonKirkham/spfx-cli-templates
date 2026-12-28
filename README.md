@@ -2,7 +2,7 @@
 
 Templates for creating SharePoint Framework 1.21.1 projects with [`@microsoft/spfx-cli`](https://www.npmjs.com/package/@microsoft/spfx-cli). For other versions, see the [main branch](https://github.com/DonKirkham/spfx-cli-templates).
 
-**Fixed templates:** [version/1.21.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.21.1-fix) has these templates with the changes that make a plain `npm install` and `pnpm install` work. Use it with `--spfx-version 1.21.1-fix`. The templates here are unchanged, and need the install commands below.
+These templates are changed from what Microsoft's generator creates so that a plain `npm install` or `pnpm install` works. See [What was changed](#what-was-changed).
 
 ## Templates
 
@@ -48,13 +48,9 @@ cd hello-world
 
 Put the name of the template you want after `--template`.
 
-## Edit the project first
-
-Nothing needs to be changed in the created project.
-
 ## Install the dependencies
 
-Use npm or pnpm.
+Use npm or pnpm. No options are needed.
 
 ### npm
 
@@ -68,10 +64,10 @@ npm install
 
 Install pnpm once, in a version that runs on the project's Node: `npm install -g pnpm@11`.
 
-Make packages that the project uses without listing them available at the top level, and let the install go on without install scripts that were not approved; the ones here only print a message. Afterwards use `npm run`, as below, not `pnpm run`, which installs again without these options.
+Nothing extra is needed:
 
 ```bash
-pnpm install "--config.public-hoist-pattern=@typescript-eslint/parser" "--config.public-hoist-pattern=office-ui-fabric-core" "--config.strict-dep-builds=false"
+pnpm install
 ```
 
 ## Build and run
@@ -80,6 +76,57 @@ pnpm install "--config.public-hoist-pattern=@typescript-eslint/parser" "--config
 npm run build
 npx gulp trust-dev-cert   # once per machine
 npx gulp serve
+```
+
+## What was changed
+
+Compared with what Microsoft's generator creates. A file that is not named here is unchanged. The changes are kept in [`fixes.js`](https://github.com/DonKirkham/spfx-cli-templates/blob/main/.claude/tools/fixes.js). The templates without these changes are in [commit 3b527da](https://github.com/DonKirkham/spfx-cli-templates/tree/3b527da5299d2824c58a1035eb53569b47437f6b/templates).
+
+**`webpart-noframework`**, for pnpm
+
+The sass step could not find `office-ui-fabric-core`. The style sheet imports it through `@microsoft/sp-office-ui-fabric-core`, and pnpm only puts listed packages at the top level. It is now listed, in the version that package uses.
+
+In `package.json`:
+```json
+{
+  "dependencies": {
+    "office-ui-fabric-core": "11.0.1"
+  }
+}
+```
+
+**All templates**, for pnpm
+
+Lint could not check any file. `.eslintrc.js` names `@typescript-eslint/parser`, which the project did not list. pnpm does not put it at the top level, so `gulp serve` reported an error. It is now listed, in the version that `@microsoft/eslint-config-spfx` uses.
+
+In `package.json`:
+```json
+{
+  "devDependencies": {
+    "@typescript-eslint/parser": "8.26.1"
+  }
+}
+```
+
+**`ace-data-visualization`, `ace-generic-card`, `ace-search-card`**, for pnpm
+
+`pnpm install` ended with an error. pnpm 11 stops when a dependency has an install script that nobody has allowed or refused. The scripts of the packages below only print a message, so `pnpm-workspace.yaml` tells pnpm not to run them. Other packages are still checked.
+
+In `pnpm-workspace.yaml`:
+```yaml
+allowBuilds:
+  es5-ext: false
+  swiper: false
+```
+
+**`extension-application-customizer`, `extension-fieldcustomizer-minimal`, `extension-fieldcustomizer-noframework`, `extension-fieldcustomizer-react`, `extension-formcustomizer-noframework`, `extension-formcustomizer-react`, `extension-listviewcommandset`, `extension-search-query-modifier`, `library`, `webpart-minimal`, `webpart-noframework`, `webpart-react`**, for pnpm
+
+`pnpm install` ended with an error. pnpm 11 stops when a dependency has an install script that nobody has allowed or refused. The scripts of the packages below only print a message, so `pnpm-workspace.yaml` tells pnpm not to run them. Other packages are still checked.
+
+In `pnpm-workspace.yaml`:
+```yaml
+allowBuilds:
+  es5-ext: false
 ```
 
 ## How this was tested
