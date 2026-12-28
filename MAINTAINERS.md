@@ -29,8 +29,13 @@ For people who change this repo. To use the templates, see the [README](README.m
 | `version/X.Y.Z-fix` | branch | The same templates, changed so that a plain install works. See [The `-fix` branches](#the--fix-branches). |
 | `version/latest` | branch | A copy of the newest stable version. The CLI uses it when it is given no `--spfx-version`. |
 
-A version branch started as a copy of `main` plus a `templates/` folder. Its `README.md` is its own,
-and its copy of the tools is not kept up to date: use those on `main`.
+A version branch holds three things only: the `templates/` folder, its own `README.md`, and
+`.gitattributes`. The tools and the other documents are on `main`.
+
+`.gitattributes` has one rule, `* -text`. It stops git from changing line endings, so that a clone on
+any system has the exact bytes of the templates, CRLF files included. The CLI does not need it, because
+it downloads the branch as an archive, but a clone used with `--local-source` does, and so does the
+commit that stores the templates.
 
 From 1.22.0 the generator scaffolds Heft tooling unless given `--use-gulp`. The templates for
 1.22.0 and later are those Heft solutions; there are no gulp variants.
