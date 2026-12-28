@@ -103,7 +103,7 @@ Read the log for the failed step before you say anything about it. Report the ca
 symptom: the package and version that broke, and the first error with its file and line.
 
 - **Compare with what is already known.** The version branch's `README.md` has the install
-  command that worked and the known problems, and `MAINTAINERS.md` the fixes still to be made. The `pins` entries in `.claude/tools/matrix.js` name packages that are
+  command that worked and the known problems, and `.claude/tools/fixes.js` the changes that the `-fix` branches make. The `pins` entries in `.claude/tools/matrix.js` name packages that are
   held back because the generator's own set no longer builds. A failure that matches one is not
   new: say so.
 - **Same failure in every template** points at the toolchain or a shared dependency. Find it once
@@ -116,7 +116,8 @@ symptom: the package and version that broke, and the first error with its file a
 - **A module that cannot be found at build time.** pnpm does not hoist dependencies the way npm
   does, so a package that relies on one it does not declare fails under pnpm and not under npm.
   Report the module and the package that needs it. Then go to Step 4.
-- **Build scripts that pnpm 10 did not run.** pnpm 10 skips dependency install scripts unless they
+- **Build scripts that pnpm did not run.** pnpm 11 ends the install with `ERR_PNPM_IGNORED_BUILDS`, and
+  `--config.strict-dep-builds=false` lets it go on. pnpm 10 skips dependency install scripts unless they
   are approved. If the build fails for want of one, note the package named in the install log and go to Step 4.
 - **A network error during install** (`ETIMEDOUT`, `ECONNRESET` and the like) says nothing about
   the template. The tool retries the install once. If it fails twice, rerun the tool for those

@@ -202,7 +202,7 @@ function table() {
   git(['fetch', '-q', '--prune', remote]);
   const all = lines(['for-each-ref', '--format=%(refname)', `refs/remotes/${remote}/version`]).map((r) => r.split('/version/')[1]);
   const versions = all.filter((v) => /^\d/.test(v) && !v.endsWith('-fix')).sort(compare).reverse();
-  const fixes = (l) => l.filter((v) => all.includes(`${v}-fix`)).map((v) => link(`${v}-fix`)).join(', ');
+  const fixes = (l) => l.filter((v) => all.includes(`${v}-fix`)).map((v) => link(`${v}-fix`)).join(', ') || 'none';
   const link = (v, text) => `[${text || v}](${REPO}/tree/version/${v})`;
   const minors = new Map();
   for (const v of versions) { const m = v.split('.').slice(0, 2).join('.'); minors.set(m, [...(minors.get(m) || []), v]); }

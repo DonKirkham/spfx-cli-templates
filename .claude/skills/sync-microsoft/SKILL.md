@@ -1,6 +1,6 @@
 ---
 name: sync-microsoft
-description: Checks which SPFx versions Microsoft's template repo (SharePoint/spfx) holds and brings this repo in step. Adds missing versions as version/X.Y.Z branches, confirms that versions already here are unchanged, moves version/latest to the newest stable version, tests new versions with npm and pnpm, and updates the READMEs. Use when asked to sync with Microsoft, check for new SPFx versions, or update version/latest. Pass "check" to only report.
+description: Checks which SPFx versions Microsoft's template repo (SharePoint/spfx) holds and brings this repo in step. Adds missing versions as version/X.Y.Z branches, confirms that versions already here are unchanged, moves version/latest to the newest stable version, tests new versions with npm and pnpm, publishes a version/X.Y.Z-fix branch where a plain install fails, and updates the READMEs. Use when asked to sync with Microsoft, check for new SPFx versions, or update version/latest. Pass "check" to only report.
 ---
 
 # Sync with Microsoft's templates
@@ -62,19 +62,46 @@ Run the `build-test-npm` and `build-test-pnpm` agents for the version, at the sa
   keeps those facts. Check each condition that reads `from('1.24.0')` or `from('1.22.0')`: it applies to
   the new version too, so confirm that it is still true.
 
-Report a failure as it is. The templates stay exact copies of Microsoft's.
+Report a failure as it is. The templates on `version/X.Y.Z` stay exact copies of Microsoft's.
 
-## 5. Update `main`
+## 5. Fix what a plain install breaks
+
+If every template passes with npm and pnpm, the version needs no `-fix` branch: go to step 6.
+
+Otherwise read "The `-fix` branches" in `MAINTAINERS.md`, and:
+
+1. **If this is the version that `version/latest` copies, ask the user before you publish a `-fix`
+   branch for it.** Such a branch also makes `sync-microsoft.js --push` create `version/latest-fix`. The
+   owner had `version/1.24.2-fix` and `version/latest-fix` deleted twice, so do not take it as wanted.
+   Without a yes, leave the version out of `fixes.js` and put the install option that works in
+   `branch-readme.js`, as for 1.24.2.
+2. Add the version to the entries of `.claude/tools/fixes.js` that fit, or add an entry. For 1.24.1 and
+   later the likely one is `refuse-install-scripts`. pnpm 11 reads overrides and build approvals only from
+   `pnpm-workspace.yaml`.
+3. Apply the fixes with `apply-fixes.js` and test all templates again with npm and pnpm, from empty caches.
+   Use the newest pnpm that runs on the version's Node, which `build-test.js` picks: an older one is
+   not a fix.
+4. When all pass, merge `fixes.js` in the pull request of step 6, then run
+   `node .claude/tools/publish-fix.js X.Y.Z --push`.
+
+When `version/latest` moves on from 1.24.2, ask the user whether 1.24.2 should now get a `-fix` branch.
+
+## 6. Update `main`
 
 On the same branch:
 
-1. `node .claude/tools/sync-microsoft.js --table` rewrites the version table in `README.md`.
-2. If a version was added, update the table of copies in `MAINTAINERS.md`.
+1. `node .claude/tools/sync-microsoft.js --table` rewrites the version table in `README.md`, `-fix` branches
+   included. It lists only published branches: when step 5 publishes one, run it again afterwards and
+   merge that too.
+2. If a version was added, update the table of copies in `MAINTAINERS.md`. If `version/latest` moved or a
+   version has no `-fix` branch, correct "Fixed templates" in `README.md` and "The `-fix` branches" in
+   `MAINTAINERS.md`.
 3. Open a pull request and merge it.
-4. Run `node .claude/tools/sync-microsoft.js --push` once more from the updated `main`. This writes the
-   test results into the READMEs of the branches.
+4. Publish the `-fix` branch, if step 5 made one.
+5. Run `node .claude/tools/sync-microsoft.js --push` once more from the updated `main`. This writes the
+   test results, and the pointers to `-fix` branches, into the READMEs of the branches.
 
-## 6. Prove it
+## 7. Prove it
 
 - `node .claude/tools/sync-microsoft.js` ends with `In step with Microsoft.`
 - The CLI finds the latest version when it is given none:
@@ -84,6 +111,8 @@ On the same branch:
   ```
 
   The `SPFx Version` column shows the version that the check reported for `version/latest`.
+- For a new `-fix` branch: the same command with `--spfx-version X.Y.Z-fix` lists as many templates as the
+  original has, and `node .claude/tools/publish-fix.js X.Y.Z` says it is in step.
 
 Report: which versions were new, which were confirmed unchanged, what `version/latest` holds, the test
-results of each new version, and anything still waiting for a decision.
+results of each new version, which got a `-fix` branch and for what, and anything still waiting for a decision.
