@@ -68,10 +68,10 @@ npm install
 
 Install pnpm once, in a version that runs on the project's Node: `npm install -g pnpm@11`.
 
-Make packages that the project uses without listing them available at the top level:
+Make packages that the project uses without listing them available at the top level, and let the install go on without install scripts that were not approved; the ones here only print a message. Afterwards use `npm run`, as below, not `pnpm run`, which installs again without these options.
 
 ```bash
-pnpm install "--config.public-hoist-pattern=@typescript-eslint/parser" "--config.public-hoist-pattern=office-ui-fabric-core"
+pnpm install "--config.public-hoist-pattern=@typescript-eslint/parser" "--config.public-hoist-pattern=office-ui-fabric-core" "--config.strict-dep-builds=false"
 ```
 
 ## Build and run
