@@ -14,7 +14,10 @@
   "dependencies": {
     "@microsoft/sp-core-library": "<%= spfxVersion %>",
     "@microsoft/decorators": "<%= spfxVersion %>",
-    "@microsoft/sp-search-extensibility": "<%= spfxVersion %>"
+    "@microsoft/sp-search-extensibility": "<%= spfxVersion %>",
+    "@azure/core-auth": "1.3.0",
+    "@azure/core-paging": "1.1.3",
+    "@azure/logger": "1.0.2"
   },
   "devDependencies": {
     "@microsoft/sp-build-web": "<%= spfxVersion %>",
@@ -25,5 +28,13 @@
     "gulp": "~4.0.2",
     "ajv": "~5.2.2",
     "@types/webpack-env": "1.13.1"
+  },
+  "pnpm": {
+    "overrides": {
+      "@azure/core-auth": "1.3.0",
+      "@azure/core-paging": "1.1.3",
+      "@azure/logger": "1.0.2",
+      "sax": "1.8.1"
+    }
   }
 }
