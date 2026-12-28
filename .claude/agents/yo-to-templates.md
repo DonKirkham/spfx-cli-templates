@@ -171,7 +171,8 @@ the branch to be updated. Otherwise leave the templates in `$WORK/templates` and
 2. The branch is `version/X.Y.Z`, holding exactly that version. If it exists,
    switch to it; otherwise create it from `main` and remove every file but `.gitattributes`
    (`git rm -r -q --ignore-unmatch -- . ':!.gitattributes'`). A version branch holds only `templates/`,
-   `README.md` and `.gitattributes`, so it has no tools: for the steps below run the tools from a
+   `README.md`, `.gitattributes` and `NOTICE.md` (copy that one from another generator-made branch and
+   change the version in it), so it has no tools: for the steps below run the tools from a
    worktree of `main`, as `node <worktree of main>/.claude/tools/...`. If it exists and its `templates/` has
    uncommitted changes, stop and report them.
 3. Replace `templates/` with `$WORK/templates`. When the run was limited to some templates,

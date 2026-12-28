@@ -144,3 +144,17 @@ What was tested, and every result, is in [.claude/test-results.md](.claude/test-
 
 [MAINTAINERS.md](MAINTAINERS.md) explains how the repo is organized, how the templates are made and
 tested, and where they differ from Microsoft's originals.
+
+## License
+
+- **The tools, the documentation and the changes on the `-fix` branches** are under the MIT license: see
+  [LICENSE](LICENSE).
+- **The templates are Microsoft's work**, not this repo's:
+  - **1.24.1 and later** are copies of the templates in [SharePoint/spfx](https://github.com/SharePoint/spfx),
+    which are under the MIT license. Each of those branches has Microsoft's license in `templates/LICENSE`.
+  - **1.24.0 and older** were made from the output of Microsoft's Yeoman generator,
+    `@microsoft/generator-sharepoint`, which Microsoft distributes under the
+    [SharePoint Framework license terms](https://aka.ms/spfx/license). Each of those branches says so in
+    `NOTICE.md`.
+
+This repo is not affiliated with Microsoft or endorsed by it.
