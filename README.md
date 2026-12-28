@@ -73,7 +73,7 @@ Install pnpm once, in a version that runs on the project's Node: `npm install -g
 
 **For `webpart-react`**
 
-Use the hoisted layout:
+Use the hoisted layout. Afterwards use `npm run`, as below, not `pnpm run`, which installs again without these options.
 
 ```bash
 pnpm install "--config.node-linker=hoisted"
