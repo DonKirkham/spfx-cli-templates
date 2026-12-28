@@ -104,6 +104,8 @@ spfx create --template-url https://github.com/DonKirkham/spfx-cli-templates --sp
   a plain `npm install`. With pnpm 11, the `ace-` templates need
   `pnpm install "--config.strict-dep-builds=false"`; the others need nothing.
 
+What was tested, and every result, is in [.claude/test-results.md](.claude/test-results.md).
+
 ### Why yarn is not included
 
 These templates are tested and documented for npm and pnpm only. Yarn 1 was tested with every version

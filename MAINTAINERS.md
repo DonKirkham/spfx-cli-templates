@@ -142,6 +142,8 @@ node .claude/tools/build-test.js pnpm "$WORK/pnpm" "$WORK/fixed/templates" /path
 
 - A version passes when every template installs, builds and serves with npm and with pnpm, with no
   `--install-arg` and no `--pm-version`.
+- Record the results in [.claude/test-results.md](.claude/test-results.md): the row of the version under
+  "Fixed templates", and anything else that was learnt under "Other tests".
 - Start each run with empty caches. The maintainer's `lane.sh`, kept outside this repo in
   `../fix-plan/`, runs `build-test.js` with a home folder of its own: empty npm cache and pnpm store, no
   user `.npmrc`, and a copy of the development certificate, without which `gulp serve` fails.
