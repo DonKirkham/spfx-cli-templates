@@ -22,7 +22,7 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { originalOf, buildTree, message: versionMessage } = require('./publish-version');
+const { originalOf, buildTree, exportTemplates, message: versionMessage } = require('./publish-version');
 
 const args = process.argv.slice(2);
 const values = (name) => args.filter((a) => a.startsWith(`--${name}=`)).map((a) => a.slice(name.length + 3));
@@ -87,6 +87,8 @@ function main() {
   // Asked of the remote itself: a fetch does not update a tag that has moved.
   const remoteTags = () => new Map(lines(['ls-remote', remote, 'refs/tags/version/*']).map((l) => l.split(/\s+/).reverse()).map(([ref, sha]) => [ref.replace('refs/tags/version/', ''), sha]));
   const tags = remoteTags();
+  // A tag can be on a commit that no branch has, which a plain fetch does not bring.
+  git(['fetch', '-q', '--no-tags', remote, '+refs/tags/version/*:refs/upstream-sync/tags/*']);
 
   // What each of Microsoft's branches holds now. Their names move; the version in template.json does not.
   const held = new Map();
@@ -198,16 +200,30 @@ function main() {
   }
 
   // version/X.Y.Z-original: a tag on the original templates of each version, as the generator made them
-  // or Microsoft published them. That is the commit before the fixes, which a fix commit names, or the
-  // tip of the branch when the version has no fixes. It moves when the original templates are replaced.
+  // or Microsoft published them.
+  // - A version without fixes: the tip of its branch.
+  // - A version with fixes: a commit of its own on top of the commit before the fixes, which a fix
+  //   commit names. It has the same files but for the README, which is the one for the original
+  //   templates. The README on the branch at that point is whatever the branch had then.
+  // It moves when the original templates are replaced, and when that README is out of date. The commit
+  // names the tools that wrote its README, so that a check need not write every README again.
+  const WRITER = 'Readme-Tools';
+  const writer = blob(['branch-readme.js', 'fixes.js'].map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n'));
   let inPlace = 0;
   for (const version of versions) {
     const tip = result.get(version) || ours(version);
     const original = originalOf(tip);
-    const target = rev(`${original}:templates`) === rev(`${tip}:templates`) ? tip : original;
     const name = `${version}-original`, current = tags.get(name);
+    let target = tip, detail = 'to the tip: the version has no fixes';
+    if (rev(`${original}:templates`) !== rev(`${tip}:templates`)) {
+      if (current && line(['log', '-1', '--format=%P', current]) === original && git(['log', '-1', '--format=%B', current]).includes(`${WRITER}: ${writer}`)) { inPlace++; continue; }
+      const readme = execFileSync(process.execPath, [path.join(__dirname, 'branch-readme.js'), '--unfixed', version, exportTemplates(original)], { encoding: 'utf8' });
+      const wanted = treeWith(original, { 'README.md': { blob: blob(readme) } });
+      target = commit(wanted, [original], `Add the README of the original templates of SPFx ${version}\n\nThe files of ${original.slice(0, 10)}, the commit before the fixes, with the README for them.\nThe tag version/${name} is on this commit. No branch has it.\n\n${WRITER}: ${writer}`);
+      detail = `to the templates of ${original.slice(0, 7)}, before the fixes, with their README`;
+    }
     if (current === target) { inPlace++; continue; }
-    say(current ? 'MOVE' : 'NEW', `tag version/${name}`, target === tip ? 'to the tip: the version has no fixes' : `to ${target.slice(0, 7)}, before the fixes`);
+    say(current ? 'MOVE' : 'NEW', `tag version/${name}`, detail);
     todo.push({ branch: `version/${name}`, tag: true, commit: target });
   }
   if (inPlace) say('same', 'tags version/X.Y.Z-original', `${inPlace} are on the original templates`);
