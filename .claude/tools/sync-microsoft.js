@@ -7,7 +7,8 @@
 // Usage: node .claude/tools/sync-microsoft.js [--push] [--accept-changed=<version>]... [--table]
 //   (none)                      report only; changes nothing but fetched refs
 //   --push                      publish new versions, fixes and READMEs that are out of date, and move
-//                               the tags version/latest, version/next and version/X.Y.Z-original
+//                               the tags version/latest, version/next, version/X.Y and
+//                               version/X.Y.Z-original
 //   --accept-changed=<version>  with --push, also replace templates Microsoft has changed since they
 //                               were copied. Without it they are reported and left alone.
 //   --table                     rewrite the version table in ./README.md (run on a branch off main)
@@ -171,6 +172,19 @@ function main() {
     }
   }
 
+  // version/X.Y: a tag on the tip of the newest stable version of each minor, the name that Microsoft
+  // gives its branch for a minor. A minor that has only prereleases has none, as in Microsoft's repo.
+  const minors = new Map();
+  for (const version of versions.filter(stable)) minors.set(version.split('.').slice(0, 2).join('.'), version);
+  let minorsInPlace = 0;
+  for (const [minor, version] of minors) {
+    const target = result.get(version) || ours(version), current = tags.get(minor);
+    if (current === target) { minorsInPlace++; continue; }
+    say(current ? 'MOVE' : 'NEW', `tag version/${minor}`, `to ${version}`);
+    todo.push({ branch: `version/${minor}`, tag: true, commit: target });
+  }
+  if (minorsInPlace) say('same', 'tags version/X.Y', `${minorsInPlace} are on the newest stable version of their minor`);
+
   // version/X.Y.Z-original: a tag on the original templates of each version, as the generator made them
   // or Microsoft published them. That is the commit before the fixes, which a fix commit names, or the
   // tip of the branch when the version has no fixes. It moves when the original templates are replaced.
@@ -184,7 +198,7 @@ function main() {
     say(current ? 'MOVE' : 'NEW', `tag version/${name}`, target === tip ? 'to the tip: the version has no fixes' : `to ${target.slice(0, 7)}, before the fixes`);
     todo.push({ branch: `version/${name}`, tag: true, commit: target });
   }
-  if (inPlace) say('same', 'tags version/*-original', `${inPlace} are on the original templates`);
+  if (inPlace) say('same', 'tags version/X.Y.Z-original', `${inPlace} are on the original templates`);
 
   const names = [...new Set(todo.map((t) => t.branch))];
   if (todo.length && push) {
