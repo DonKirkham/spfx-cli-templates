@@ -204,7 +204,7 @@ Read them with two things in mind:
 
 - **npm:** All 15 templates install, build and serve with npm. No failures. This is the first full npm run of the gulp serve path (`gulp serve --nobrowser`), and it works.
 - **pnpm:** 14 of 15 templates install, build and serve with plain pnpm 10. `webpart-noframework` fails at build for a pnpm-specific reason. With one install option, all 15 pass.
-- **yarn:** 12 of 15 templates install, build and serve with plain yarn 1.22.22, unchanged. The three React templates that call `ReactDom.render` (`extension-fieldcustomizer-react`, `extension-formcustomizer-react`, `webpart-react`) fail at build with TS2769, because yarn installs two versions of `@types/react`. No command-line option fixes it and yarn 1.22.19 behaves the same. The fix I would suggest is the `resolutions` entry that the generator itself writes from 1.22.0 on.
+- **yarn:** 12 of 15 templates install, build and serve with plain yarn 1.22.22, unchanged. The three React templates that call `ReactDom.render` (`extension-fieldcustomizer-react`, `extension-formcustomizer-react`, `webpart-react`) fail at build with TS2769, because yarn installs two versions of `@types/react`. No command-line option fixes it and yarn 1.22.19 behaves the same. A possible fix is the `resolutions` entry that the generator itself writes from 1.22.0 on.
 
 ### 1.21.0
 
