@@ -2,7 +2,7 @@
 
 Templates for creating SharePoint Framework 1.3.0 projects with [`@microsoft/spfx-cli`](https://www.npmjs.com/package/@microsoft/spfx-cli). For other versions, see the [main branch](https://github.com/DonKirkham/spfx-cli-templates).
 
-**Fixed templates:** [version/1.3.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.3.0-fix) has these templates with the changes that make a plain `npm install` and `pnpm install` work. Use it with `--spfx-version 1.3.0-fix`. The templates here are unchanged, and need the install commands below.
+These templates are changed from what Microsoft's generator creates so that a plain `npm install` or `pnpm install` works. See [What was changed](#what-was-changed).
 
 ## Templates
 
@@ -51,33 +51,9 @@ Put the name of the template you want after `--template`. Leave out `--package-m
 
 Check with `node -v` that fnm has switched to the project's Node version.
 
-## Edit the project first
-
-These templates do not build as created. Make the change below before you install. The names are those of a component called Hello World.
-
-**`webpart-react-onprem`**
-
-The TypeScript version for SharePoint 2016 cannot read the listed `@types/react`. In `package.json`:
-
-```diff
--    "@types/react": "15.0.38",
-+    "@types/react": "0.14.46",
-```
-
-**`webpart-knockout`, `webpart-knockout-onprem`**
-
-The code imports a file that does not exist. In `src/webparts/helloWorld/HelloWorldViewModel.ts`:
-
-```diff
--import { IHelloWorldWebPartProps } from './IHelloWorldWebPartProps';
-+import { IHelloWorldWebPartProps } from './HelloWorldWebPart';
-```
-
-The other templates need no change.
-
 ## Install the dependencies
 
-Use npm or pnpm.
+Use npm or pnpm. No options are needed.
 
 ### npm
 
@@ -91,10 +67,10 @@ npm install
 
 Install pnpm once, in a version that runs on the project's Node: `npm install -g pnpm@2` on Node 6.
 
-Put all packages at the top level, as npm does:
+Nothing extra is needed:
 
 ```bash
-pnpm install --shamefully-flatten
+pnpm install
 ```
 
 ## Build and run
@@ -107,8 +83,44 @@ npx gulp serve
 
 On Node 6, `npx` does not work. Use `node node_modules/gulp/bin/gulp.js` in place of `npx gulp`.
 
+## What was changed
+
+Compared with what Microsoft's generator creates. A file that is not named here is unchanged. The changes are kept in [`fixes.js`](https://github.com/DonKirkham/spfx-cli-templates/blob/main/.claude/tools/fixes.js). The templates without these changes are in [commit 93800db](https://github.com/DonKirkham/spfx-cli-templates/tree/93800db5088a52d56485ea100869977645d4170b/templates).
+
+**`webpart-react-onprem`**
+
+The TypeScript version for SharePoint 2016 cannot read the `@types/react` that the generator listed. The version that the 1.3.2 generator lists is used.
+
+In `package.json`:
+```json
+{
+  "dependencies": {
+    "@types/react": "0.14.46"
+  }
+}
+```
+
+**`webpart-knockout`, `webpart-knockout-onprem`**
+
+The view model imported a file that the generator does not create. It now imports from the web part, as in 1.3.1.
+
+In `src/webparts/{componentName.camel}/{componentName.pascal}ViewModel.ts`:
+```diff
+-import { I<%= componentName.pascal %>WebPartProps } from './I<%= componentName.pascal %>WebPartProps';
++import { I<%= componentName.pascal %>WebPartProps } from './<%= componentName.pascal %>WebPart';
+```
+
+**All templates**, for pnpm
+
+The build could not find packages such as `typescript`. The build tools of this SPFx version expect every package at the top level of `node_modules`, where npm puts them. An `.npmrc` file tells pnpm to do the same. npm ignores the setting.
+
+In `.npmrc`:
+```ini
+shamefully-flatten=true
+```
+
 ## How this was tested
 
-Every template was tested with npm and pnpm in December 2026, on Linux: created, installed, built and served. The templates that need an edit were tested with the edit made. Newer releases of a dependency can change the result, so commit the lock file you get.
+Every template was tested with npm and pnpm in December 2026, on Linux: created, installed, built and served. Newer releases of a dependency can change the result, so commit the lock file you get.
 
 How these templates were made, and where they differ from the generator's output, is in [MAINTAINERS.md](https://github.com/DonKirkham/spfx-cli-templates/blob/main/MAINTAINERS.md).
