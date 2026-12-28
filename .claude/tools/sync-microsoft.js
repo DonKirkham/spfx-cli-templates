@@ -7,8 +7,8 @@
 // Usage: node .claude/tools/sync-microsoft.js [--push] [--accept-changed=<version>]... [--table]
 //   (none)                      report only; changes nothing but fetched refs
 //   --push                      publish new versions, fixes and READMEs that are out of date, and move
-//                               the tags version/latest, version/next, version/X.Y and
-//                               version/X.Y.Z-original
+//                               the tags version/latest, version/next, version/X.Y,
+//                               version/X.Y.Z-original and those for on-premises SharePoint
 //   --accept-changed=<version>  with --push, also replace templates Microsoft has changed since they
 //                               were copied. Without it they are reported and left alone.
 //   --table                     rewrite the version table in ./README.md (run on a branch off main)
@@ -34,6 +34,9 @@ const upstream = values('upstream')[0] || 'https://github.com/SharePoint/spfx';
 const remote = values('remote')[0] || 'origin';
 const REPO = 'https://github.com/DonKirkham/spfx-cli-templates';
 const FIRST = '1.24.1'; // older versions come from the Yeoman generator, not from Microsoft's repo
+// The SPFx version that each on-premises SharePoint supports, from Microsoft's documentation (see
+// "version/sp2016, version/sp2019 and version/spse" in MAINTAINERS.md). Each gets a tag of its name.
+const PRODUCTS = { sp2016: '1.1.0', sp2019: '1.4.1', spse: '1.4.1' };
 const COAUTHOR = `Co-Authored-By: ${values('coauthor')[0] || 'Claude'} <noreply@anthropic.com>`;
 
 const git = (a, opts = {}) => execFileSync('git', a, { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['pipe', 'pipe', 'pipe'], ...opts });
@@ -184,6 +187,15 @@ function main() {
     todo.push({ branch: `version/${minor}`, tag: true, commit: target });
   }
   if (minorsInPlace) say('same', 'tags version/X.Y', `${minorsInPlace} are on the newest stable version of their minor`);
+
+  // version/sp2016 and the like: a tag on the tip of the version that the product supports.
+  for (const [name, version] of Object.entries(PRODUCTS)) {
+    const target = result.get(version) || ours(version), current = tags.get(name);
+    if (!target) { say('DECIDE', `tag version/${name}`, `there is no version/${version} for it`); decisions++; continue; }
+    if (current === target) { say('same', `tag version/${name}`, `is ${version}`); continue; }
+    say(current ? 'MOVE' : 'NEW', `tag version/${name}`, `to ${version}`);
+    todo.push({ branch: `version/${name}`, tag: true, commit: target });
+  }
 
   // version/X.Y.Z-original: a tag on the original templates of each version, as the generator made them
   // or Microsoft published them. That is the commit before the fixes, which a fix commit names, or the

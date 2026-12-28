@@ -25,7 +25,8 @@ spfx create --template-url https://github.com/DonKirkham/spfx-cli-templates --sp
 ```
 
 - `--template-url` makes the CLI use this repo instead of Microsoft's.
-- `--spfx-version` is the full version, such as `1.21.1`, or a minor, such as `1.21`, for its newest stable version. See [SPFx versions](#spfx-versions).
+- `--spfx-version` is the full version, such as `1.21.1`, or a minor, such as `1.21`, for its newest stable version.
+  For on-premises SharePoint it can be `sp2016` (SPFx 1.1.0), `sp2019` (1.4.1) or `spse` (Subscription Edition, 1.4.1). See [SPFx versions](#spfx-versions).
   Without it, the CLI uses the [`version/latest`](https://github.com/DonKirkham/spfx-cli-templates/tree/version/latest) tag, which is on the newest stable version. Prereleases are never used unless you ask for one: by its version, or with `--spfx-version next` for the newest version of all.
 - `--template` is the name of a template of that version. To list them, with or without
   `--spfx-version`:

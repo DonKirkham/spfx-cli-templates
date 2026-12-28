@@ -49,7 +49,7 @@ node .claude/tools/sync-microsoft.js --push
 ```
 
 This creates the new branches, applies the fixes that `fixes.js` already has for them, refreshes READMEs
-and moves the tags `version/latest`, `version/next`, `version/X.Y` and `version/X.Y.Z-original`, in one push that either succeeds as a whole or does
+and moves the tags (`version/latest`, `version/next`, `version/X.Y`, `version/sp2016` and the like, and `version/X.Y.Z-original`), in one push that either succeeds as a whole or does
 nothing. It only adds commits to branches; never force-push them, and never edit their templates by hand.
 The tool itself moves the tags by force; do not move them by hand. Prereleases get a branch, but never become
 `version/latest`.
