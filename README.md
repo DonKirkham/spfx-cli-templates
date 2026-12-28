@@ -88,7 +88,7 @@ npx gulp serve
 
 ## What was changed
 
-Compared with what Microsoft's generator creates. A file that is not named here is unchanged. The changes are kept in [`fixes.js`](https://github.com/DonKirkham/spfx-cli-templates/blob/main/.claude/tools/fixes.js). The templates without these changes are in [commit 3227f35](https://github.com/DonKirkham/spfx-cli-templates/tree/3227f35cbf9c2bbb538bea873f9670bb76f5a78d/templates).
+Compared with what Microsoft's generator creates. A file that is not named here is unchanged. The changes are kept in [`fixes.js`](https://github.com/DonKirkham/spfx-cli-templates/blob/main/.claude/tools/fixes.js). The templates without these changes are at the tag [version/1.15.2-original](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.15.2-original): use `--spfx-version 1.15.2-original`.
 
 **`extension-search-query-modifier`**
 
