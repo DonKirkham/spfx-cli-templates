@@ -97,8 +97,9 @@ spfx create --template-url https://github.com/DonKirkham/spfx-cli-templates --sp
 
 - The README of each `-fix` branch lists what was changed, and why. The original branches keep their
   templates unchanged.
-- They are tested with npm, and with the newest pnpm that runs on the project's Node: pnpm 11 on Node 22
-  and later, pnpm 10 on Node 18. The branch README names the versions to use.
+- They are tested on the newest Node that the version allows, so use that one; the branch README names it.
+- They are tested with npm, and with the newest pnpm that runs on that Node: pnpm 11 on Node 22 and
+  later, pnpm 10 on Node 18.
 - Every version has one except 1.24.2, which is also the latest. Its templates work with
   a plain `npm install`. With pnpm 11, the `ace-` templates need
   `pnpm install "--config.strict-dep-builds=false"`; the others need nothing.
