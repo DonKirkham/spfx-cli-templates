@@ -80,7 +80,7 @@ npx gulp serve
 
 ## What was changed
 
-Compared with what Microsoft's generator creates. A file that is not named here is unchanged. The changes are kept in [`fixes.js`](https://github.com/DonKirkham/spfx-cli-templates/blob/main/.claude/tools/fixes.js). The templates without these changes are in [commit 3b527da](https://github.com/DonKirkham/spfx-cli-templates/tree/3b527da5299d2824c58a1035eb53569b47437f6b/templates).
+Compared with what Microsoft's generator creates. A file that is not named here is unchanged. The changes are kept in [`fixes.js`](https://github.com/DonKirkham/spfx-cli-templates/blob/main/.claude/tools/fixes.js). The templates without these changes are at the tag [version/1.21.1-original](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.21.1-original): use `--spfx-version 1.21.1-original`.
 
 **`webpart-noframework`**, for pnpm
 
