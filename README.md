@@ -2,7 +2,7 @@
 
 Templates for creating SharePoint Framework 1.24.0 projects with [`@microsoft/spfx-cli`](https://www.npmjs.com/package/@microsoft/spfx-cli). For other versions, see the [main branch](https://github.com/DonKirkham/spfx-cli-templates).
 
-**Fixed templates:** [version/1.24.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.24.0-fix) has these templates with the changes that make a plain `npm install` and `pnpm install` work. Use it with `--spfx-version 1.24.0-fix`. The templates here are unchanged, and need the install commands below.
+These templates are changed from what Microsoft's generator creates so that a plain `npm install` or `pnpm install` works. See [What was changed](#what-was-changed).
 
 ## Templates
 
@@ -51,13 +51,9 @@ cd hello-world
 
 Put the name of the template you want after `--template`.
 
-## Edit the project first
-
-Nothing needs to be changed in the created project.
-
 ## Install the dependencies
 
-Use npm or pnpm.
+Use npm or pnpm. No options are needed.
 
 ### npm
 
@@ -70,24 +66,6 @@ npm install
 ### pnpm
 
 Install pnpm once, in a version that runs on the project's Node: `npm install -g pnpm@11`.
-
-**For `webpart-react`**
-
-Use the hoisted layout. Afterwards use `npm run`, as below, not `pnpm run`, which installs again without these options.
-
-```bash
-pnpm install "--config.node-linker=hoisted"
-```
-
-**For `ace-data-visualization`, `ace-generic-card`, `ace-search-card`**
-
-pnpm stops because the `swiper` package has an install script that was not approved; the script only prints a message. Let the install go on without it:
-
-```bash
-pnpm install "--config.strict-dep-builds=false"
-```
-
-**For the other templates**
 
 Nothing extra is needed:
 
@@ -102,6 +80,33 @@ npm run build
 npx heft trust-dev-cert   # once per machine
 npm start
 ```
+
+## What was changed
+
+Compared with what Microsoft's generator creates. A file that is not named here is unchanged. The changes are kept in [`fixes.js`](https://github.com/DonKirkham/spfx-cli-templates/blob/main/.claude/tools/fixes.js). The templates without these changes are in [commit 7da3ef3](https://github.com/DonKirkham/spfx-cli-templates/tree/7da3ef334a899dd836690e1302083f07356b41e2/templates).
+
+**`webpart-react`**, for pnpm
+
+The build failed because pnpm installed two copies of `@microsoft/sp-core-library`: one for the React 18 of the project and one for the React 17 that `@microsoft/sp-webpart-base` lists. TypeScript treats their types as different. Every package now gets the React version of the project.
+
+In `pnpm-workspace.yaml`:
+```yaml
+overrides:
+  react: 18.3.1
+  react-dom: 18.3.1
+```
+
+**`ace-data-visualization`, `ace-generic-card`, `ace-search-card`**, for pnpm
+
+`pnpm install` ended with an error. pnpm 11 stops when a dependency has an install script that nobody has allowed or refused. The scripts of the packages below only print a message, so `pnpm-workspace.yaml` tells pnpm not to run them. Other packages are still checked.
+
+In `pnpm-workspace.yaml`:
+```yaml
+allowBuilds:
+  swiper: false
+```
+
+Not changed: `copilot-component-minimal`, `copilot-component-noframework`, `copilot-component-react`, `extension-application-customizer`, `extension-fieldcustomizer-minimal`, `extension-fieldcustomizer-noframework`, `extension-fieldcustomizer-react`, `extension-formcustomizer-noframework`, `extension-formcustomizer-react`, `extension-listviewcommandset`, `extension-search-query-modifier`, `library`, `webpart-minimal`, `webpart-noframework`.
 
 ## How this was tested
 
