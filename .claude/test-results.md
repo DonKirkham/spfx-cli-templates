@@ -10,8 +10,27 @@ What was tested in this repo, how, and with what result. It covers the SPFx vers
 - **1.24.2 and `latest`** have no `-fix` branch. Their 20 templates pass with npm. With pnpm 11, the five `ace-`
   templates need one install option, which their README gives.
 - **Original templates:** many do not work with a plain install today. Their results are in
-  [Original templates](#original-templates-first-round), and each branch README gives the options or edits needed.
-- **yarn** was tested in the first round and then dropped. The [main README](../README.md#why-yarn-is-not-included) says why.
+  [Round 1](#round-1-original-templates), and each branch README gives the options or edits needed.
+- **yarn** was tested in round 1 and then dropped. The [main README](../README.md#why-yarn-is-not-included) says why.
+
+## The two rounds
+
+The tests were done in two rounds, and the rest of this page names them.
+
+| | Round 1 | Round 2 |
+|---|---|---|
+| **When** | 24 to 26 December 2026 | 26 to 28 December 2026 |
+| **Templates** | The original templates, unchanged, on the `version/X.Y.Z` branches | The fixed templates, on the `version/X.Y.Z-fix` branches |
+| **Question** | Which templates still work with a plain install today, and what does a failing one need? | Does every template work with a plain install after the fix? |
+| **Package managers** | npm, pnpm and yarn | npm and pnpm |
+| **pnpm version** | pnpm 10 on Node 20 and later, 9 on Node 18, and the newest for older Node versions | Always the newest for the Node: 11 on Node 22 and later, 10 on Node 18 |
+| **When a plain install failed** | Install options and older package manager versions were tried, to find steps that work without changing the template | The template was changed, with the smallest change that works |
+| **Outcome** | The install steps in the README of each original branch, and the list of faults to fix | The `-fix` branches |
+| **Results** | [Round 1: original templates](#round-1-original-templates) | [Round 2: fixed templates](#round-2-fixed-templates) |
+
+Round 2 began with a pilot on four versions (1.24.2, 1.17.4, 1.11.0 and 1.3.0) and then covered the rest.
+During it, yarn was dropped and the pnpm rule changed to "always the newest". The smaller tests that
+decided those points, or how a fix was made, are under [Other tests](#other-tests).
 
 ## How a template is tested
 
@@ -35,13 +54,13 @@ cannot unpack some of the packages.
 **pnpm.** The newest pnpm that runs on that Node: pnpm 11 on Node 22 and 26, 10 on Node 18, 8 on Node 16,
 7 on Node 14, 6 on Node 12, 5 on Node 10, 3 on Node 8 and 2 on Node 6. The tool installs it into the work folder.
 
-**Clean state.** For the fixed templates, each run had its own home folder with an empty npm cache and pnpm
+**Clean state.** In round 2, each run had its own home folder with an empty npm cache and pnpm
 store and no user settings files, so nothing came from an earlier install. Package manager settings in
 the environment were not passed on.
 
 **Machine.** Linux (WSL2), x64.
 
-## Fixed templates
+## Round 2: fixed templates
 
 The templates of each `-fix` branch, tested from 26 to 28 December 2026. The numbers are templates that
 passed all four steps, of all templates of the version. Every row is the final run on the templates as
@@ -50,15 +69,15 @@ the changes themselves are in [`.claude/tools/fixes.js`](tools/fixes.js).
 
 | SPFx | Branch | Tested on | npm | pnpm | How npm was run | What was fixed |
 |---|---|---|---|---|---|---|
-| 1.25.0-beta.0 | [1.25.0-beta.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.25.0-beta.0-fix) | Node 26 with pnpm 11 | 22/22 | 22/22 | 5 changed templates rerun: 5/5. The other 17 are identical to the originals: 22/22 in the first round | `swiper` install script refused in `pnpm-workspace.yaml` (ACE templates) |
-| 1.24.1 | [1.24.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.24.1-fix) | Node 26 with pnpm 11 | 20/20 | 20/20 | 5 changed templates rerun: 5/5. The other 15 are identical to the originals: 20/20 in the first round | `swiper` install script refused in `pnpm-workspace.yaml` (ACE templates) |
+| 1.25.0-beta.0 | [1.25.0-beta.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.25.0-beta.0-fix) | Node 26 with pnpm 11 | 22/22 | 22/22 | 5 changed templates rerun: 5/5. The other 17 are identical to the originals: 22/22 in round 1 | `swiper` install script refused in `pnpm-workspace.yaml` (ACE templates) |
+| 1.24.1 | [1.24.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.24.1-fix) | Node 26 with pnpm 11 | 20/20 | 20/20 | 5 changed templates rerun: 5/5. The other 15 are identical to the originals: 20/20 in round 1 | `swiper` install script refused in `pnpm-workspace.yaml` (ACE templates) |
 | 1.24.0 | [1.24.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.24.0-fix) | Node 26 with pnpm 11 | 18/18 | 18/18 | full run, before the last `pnpm-workspace.yaml` files were added; 3 templates rerun with them: 3/3 | React overrides, and `swiper` script refused, in `pnpm-workspace.yaml` |
-| 1.23.2 | [1.23.2-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.23.2-fix) | Node 22 with pnpm 11 | 15/15 | 15/15 | 3 changed templates rerun: 3/3. The other 12 are identical to the originals: 15/15 in the first round | `swiper` install script refused in `pnpm-workspace.yaml` (ACE templates) |
-| 1.23.1 | [1.23.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.23.1-fix) | Node 22 with pnpm 11 | 15/15 | 15/15 | 3 changed templates rerun: 3/3. The other 12 are identical to the originals: 15/15 in the first round | `swiper` install script refused in `pnpm-workspace.yaml` (ACE templates) |
-| 1.23.0 | [1.23.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.23.0-fix) | Node 22 with pnpm 11 | 15/15 | 15/15 | 3 changed templates rerun: 3/3. The other 12 are identical to the originals: 15/15 in the first round | `swiper` install script refused in `pnpm-workspace.yaml` (ACE templates) |
-| 1.22.2 | [1.22.2-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.22.2-fix) | Node 22 with pnpm 11 | 15/15 | 15/15 | 3 changed templates rerun: 3/3. The other 12 are identical to the originals: 15/15 in the first round | `swiper` install script refused in `pnpm-workspace.yaml` (ACE templates) |
-| 1.22.1 | [1.22.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.22.1-fix) | Node 22 with pnpm 11 | 15/15 | 15/15 | 3 changed templates rerun: 3/3. The other 12 are identical to the originals: 15/15 in the first round | `swiper` install script refused in `pnpm-workspace.yaml` (ACE templates) |
-| 1.22.0 | [1.22.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.22.0-fix) | Node 22 with pnpm 11 | 15/15 | 15/15 | 3 changed templates rerun: 3/3. The other 12 are identical to the originals: 15/15 in the first round | `swiper` install script refused in `pnpm-workspace.yaml` (ACE templates) |
+| 1.23.2 | [1.23.2-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.23.2-fix) | Node 22 with pnpm 11 | 15/15 | 15/15 | 3 changed templates rerun: 3/3. The other 12 are identical to the originals: 15/15 in round 1 | `swiper` install script refused in `pnpm-workspace.yaml` (ACE templates) |
+| 1.23.1 | [1.23.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.23.1-fix) | Node 22 with pnpm 11 | 15/15 | 15/15 | 3 changed templates rerun: 3/3. The other 12 are identical to the originals: 15/15 in round 1 | `swiper` install script refused in `pnpm-workspace.yaml` (ACE templates) |
+| 1.23.0 | [1.23.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.23.0-fix) | Node 22 with pnpm 11 | 15/15 | 15/15 | 3 changed templates rerun: 3/3. The other 12 are identical to the originals: 15/15 in round 1 | `swiper` install script refused in `pnpm-workspace.yaml` (ACE templates) |
+| 1.22.2 | [1.22.2-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.22.2-fix) | Node 22 with pnpm 11 | 15/15 | 15/15 | 3 changed templates rerun: 3/3. The other 12 are identical to the originals: 15/15 in round 1 | `swiper` install script refused in `pnpm-workspace.yaml` (ACE templates) |
+| 1.22.1 | [1.22.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.22.1-fix) | Node 22 with pnpm 11 | 15/15 | 15/15 | 3 changed templates rerun: 3/3. The other 12 are identical to the originals: 15/15 in round 1 | `swiper` install script refused in `pnpm-workspace.yaml` (ACE templates) |
+| 1.22.0 | [1.22.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.22.0-fix) | Node 22 with pnpm 11 | 15/15 | 15/15 | 3 changed templates rerun: 3/3. The other 12 are identical to the originals: 15/15 in round 1 | `swiper` install script refused in `pnpm-workspace.yaml` (ACE templates) |
 | 1.21.1 | [1.21.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.21.1-fix) | Node 22 with pnpm 11 | 15/15 | 15/15 | full run, before the last `pnpm-workspace.yaml` files were added; 3 templates rerun with them: 3/3 | `@typescript-eslint/parser` and `office-ui-fabric-core` listed; `es5-ext` and `swiper` scripts refused in `pnpm-workspace.yaml` |
 | 1.21.0 | [1.21.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.21.0-fix) | Node 22 with pnpm 11 | 15/15 | 15/15 | full run | as 1.21.1 |
 | 1.20.0 | [1.20.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.20.0-fix) | Node 18 with pnpm 10 | 15/15 | 15/15 | full run | `@typescript-eslint/parser` and `office-ui-fabric-core` listed |
@@ -120,14 +139,14 @@ These have no `-fix` branch, by decision. `version/latest` holds the templates o
 
 | Test | Templates | Result |
 |---|---|---|
-| npm 11.21.3 on Node 26, plain install, first round | all 20 | 20/20 |
-| pnpm 10 on Node 26, plain install, first round | all 20 | 20/20 |
+| npm 11.21.3 on Node 26, plain install, round 1 | all 20 | 20/20 |
+| pnpm 10 on Node 26, plain install, round 1 | all 20 | 20/20 |
 | pnpm 11 on Node 26, plain install | `webpart-react`, `copilot-component-react`, `webpart-noframework` | 3/3 |
 | pnpm 11 on Node 26, plain install | `ace-generic-card` | fails at install: `ERR_PNPM_IGNORED_BUILDS`, install script of `swiper` |
 | pnpm 11 on Node 26, `pnpm install "--config.strict-dep-builds=false"` | `ace-generic-card` | passes: install, build, serve |
 | pnpm 11 on Node 26, with the change that the other versions got (`pnpm-workspace.yaml` in the five `ace-` templates) | all 20 | 20/20; npm on the five changed templates: 5/5. Not published |
 
-## Original templates (first round)
+## Round 1: original templates
 
 The unchanged templates of every version, tested from 24 to 26 December 2026 with npm, pnpm and yarn.
 These results are the reason for the `-fix` branches, and the source of the install steps in the README
