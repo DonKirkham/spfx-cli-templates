@@ -186,7 +186,8 @@ a new pnpm major comes out, add it there and test again the versions whose Node 
 
 - **1.18.0 on Node 16.** That version also allows Node 16, where `webpart-minimal` fails to build with
   pnpm 8, because of `sax` 2. npm works, and so does pnpm on Node 18, the Node that fnm selects.
-  `sax-1` in `fixes.js` solves the same problem on 1.17.4. Not decided yet.
+  `sax-1` in `fixes.js` solves the same problem on 1.17.4. It is not applied to 1.18.0, because only the
+  newest Node of each range is tested.
 - **Only the newest installed Node in each `engines.node` range is tested**, and only on Linux.
 - **npm on 1.22.0 to 1.23.2, 1.24.1 and 1.25.0-beta.0:** the `ace-` templates, the only ones
   that the fixes change, were tested again on the `-fix` branch. For the others the npm result is that
