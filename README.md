@@ -2,6 +2,8 @@
 
 Templates for creating SharePoint Framework 1.24.2 projects with [`@microsoft/spfx-cli`](https://www.npmjs.com/package/@microsoft/spfx-cli). For other versions, see the [main branch](https://github.com/DonKirkham/spfx-cli-templates).
 
+These templates are not changed from Microsoft's templates: no change is needed for this version. See [What was changed](#what-was-changed).
+
 ## Templates
 
 - `ace-data-visualization`
@@ -94,6 +96,10 @@ npm run build
 npx heft trust-dev-cert   # once per machine
 npm start
 ```
+
+## What was changed
+
+Nothing. These are Microsoft's templates as they are, and no change to them is needed: every template installs, builds and serves with the commands above. The tag [version/1.24.2-original](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.24.2-original) is on the same templates.
 
 ## How this was tested
 
