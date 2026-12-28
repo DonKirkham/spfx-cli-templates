@@ -75,6 +75,16 @@ npm install
 
 Install pnpm once, in a version that runs on the project's Node: `npm install -g pnpm@11`.
 
+**For `ace-data-visualization`, `ace-generic-card`, `ace-generic-image-card`, `ace-generic-primarytext-card`, `ace-search-card`**
+
+pnpm stops because the `swiper` package has an install script that was not approved; the script only prints a message. Let the install go on without it:
+
+```bash
+pnpm install "--config.strict-dep-builds=false"
+```
+
+**For the other templates**
+
 Nothing extra is needed:
 
 ```bash
