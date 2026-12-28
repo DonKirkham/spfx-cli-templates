@@ -1,6 +1,8 @@
-# SPFx 1.20.0 templates
+# SPFx 1.20.0 templates, fixed
 
 Templates for creating SharePoint Framework 1.20.0 projects with [`@microsoft/spfx-cli`](https://www.npmjs.com/package/@microsoft/spfx-cli). For other versions, see the [main branch](https://github.com/DonKirkham/spfx-cli-templates).
+
+These are the templates of [version/1.20.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.20.0), changed so that a plain `npm install` or `pnpm install` works. See [What was changed](#what-was-changed).
 
 ## Templates
 
@@ -46,7 +48,7 @@ fnm install 18
 Run this in a folder that is not inside another project:
 
 ```bash
-spfx create --template-url https://github.com/DonKirkham/spfx-cli-templates --spfx-version 1.20.0 --template webpart-react --component-name "Hello World"
+spfx create --template-url https://github.com/DonKirkham/spfx-cli-templates --spfx-version 1.20.0-fix --template webpart-react --component-name "Hello World"
 cd hello-world
 ```
 
@@ -54,13 +56,9 @@ Put the name of the template you want after `--template`. Leave out `--package-m
 
 Check with `node -v` that fnm has switched to the project's Node version.
 
-## Edit the project first
-
-Nothing needs to be changed in the created project.
-
 ## Install the dependencies
 
-Use npm or pnpm.
+Use npm or pnpm. No options are needed.
 
 ### npm
 
@@ -72,12 +70,12 @@ npm install
 
 ### pnpm
 
-Install pnpm once, in a version that runs on the project's Node: `npm install -g pnpm@9`.
+Install pnpm once, in a version that runs on the project's Node: `npm install -g pnpm@10`.
 
-Make packages that the project uses without listing them available at the top level:
+Nothing extra is needed:
 
 ```bash
-pnpm install "--config.public-hoist-pattern=@typescript-eslint/parser" "--config.public-hoist-pattern=office-ui-fabric-core"
+pnpm install
 ```
 
 ## Build and run
@@ -86,6 +84,36 @@ pnpm install "--config.public-hoist-pattern=@typescript-eslint/parser" "--config
 npm run build
 npx gulp trust-dev-cert   # once per machine
 npx gulp serve
+```
+
+## What was changed
+
+Compared with [version/1.20.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.20.0). A file that is not named here is the same in both. The changes are kept in [`fixes.js`](https://github.com/DonKirkham/spfx-cli-templates/blob/main/.claude/tools/fixes.js).
+
+**`webpart-noframework`**, for pnpm
+
+The sass step could not find `office-ui-fabric-core`. The style sheet imports it through `@microsoft/sp-office-ui-fabric-core`, and pnpm only puts listed packages at the top level. It is now listed, in the version that package uses.
+
+In `package.json`:
+```json
+{
+  "dependencies": {
+    "office-ui-fabric-core": "11.0.1"
+  }
+}
+```
+
+**All templates**, for pnpm
+
+Lint could not check any file. `.eslintrc.js` names `@typescript-eslint/parser`, which the project did not list. pnpm does not put it at the top level, so `gulp serve` reported an error. It is now listed, in the version that `@microsoft/eslint-config-spfx` uses.
+
+In `package.json`:
+```json
+{
+  "devDependencies": {
+    "@typescript-eslint/parser": "8.1.0"
+  }
+}
 ```
 
 ## How this was tested
