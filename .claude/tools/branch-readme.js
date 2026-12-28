@@ -39,7 +39,10 @@ const TESTED = {
 const tested = TESTED[version] || (!from('1.24.3') || version === '1.25.0-beta.0' ? 'December 2026' : undefined);
 // Fixed: fixes.js changes these templates, and they were tested with the changes. Then a plain
 // install works. Without a test the README keeps the install options of the original templates.
-const fix = !unfixed && Boolean(tested) && names.some((n) => fixesFor(version, n, `${templatesDir}/${n}`).length);
+const hasFixes = names.some((n) => fixesFor(version, n, `${templatesDir}/${n}`).length);
+const fix = !unfixed && Boolean(tested) && hasFixes;
+// Tested, and fixes.js has nothing for the version: its templates are the original ones.
+const asIs = !unfixed && Boolean(tested) && !hasFixes;
 const code = (list) => list.map((n) => `\`${n}\``).join(', ');
 const block = (...lines) => ['```bash', ...lines, '```'].join('\n');
 const isReact = (n) => /-react(-|$)/.test(n);
@@ -195,6 +198,7 @@ if (unfixed) p(`**These are the templates without the fixes**, as ${from('1.24.1
 p(`Templates for creating SharePoint Framework ${version} projects with [\`@microsoft/spfx-cli\`](https://www.npmjs.com/package/@microsoft/spfx-cli). For other versions, see the [main branch](${REPO}).`);
 const source = microsoft ? "Microsoft's templates" : "what Microsoft's generator creates";
 if (fix) p(`These templates are changed from ${source} so that a plain \`npm install\` or \`pnpm install\` works. See [What was changed](#what-was-changed).`);
+if (asIs) p(`These templates are not changed from ${source}: no change is needed for this version. See [What was changed](#what-was-changed).`);
 p('## Templates');
 if (groups.length === 1) p(...names.map((n) => `- \`${n}\``));
 else {
@@ -253,12 +257,16 @@ const trust = heft ? 'npx heft trust-dev-cert' : 'npx gulp trust-dev-cert', serv
 p(block('npm run build', `${trust}   # once per machine`, serve));
 if (node6) p(`On Node 6, \`npx\` does not work. Use \`node node_modules/gulp/bin/gulp.js\` in place of \`npx gulp\`.`);
 if (broken.length) { p('## Known problems'); p(...broken.map((b) => `- ${b}`)); }
+if (asIs) {
+  p('## What was changed');
+  p(`Nothing. These are ${source} as they are, and no change to them is needed${edits.length ? ' beyond the edit above' : ''}: every template installs, builds and serves with the commands above. The tag [version/${version}-original](${REPO}/tree/version/${version}-original) is on the same templates.`);
+}
 if (fix) {
   const fence = (lang, lines) => ['```' + lang, ...lines, '```'].join('\n');
   p('## What was changed');
   if (!changes.length) p('Nothing.');
   else p(`Compared with ${source}. A file that is not named here is unchanged. The changes are kept in [\`fixes.js\`](${REPO}/blob/main/.claude/tools/fixes.js).`
-    + (original ? ` The templates without these changes are in [commit ${original.slice(0, 7)}](${REPO}/tree/${original}/templates).` : ''));
+    + (original ? ` The templates without these changes are at the tag [version/${version}-original](${REPO}/tree/version/${version}-original): use \`--spfx-version ${version}-original\`.` : ''));
   for (const c of changes) {
     p(`**${c.names.length === names.length ? 'All templates' : code(c.names)}**${c.managers.length && c.managers.length < 2 ? `, for ${c.managers.join(' and ')}` : ''}`);
     p(c.why);
