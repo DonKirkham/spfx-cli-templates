@@ -7,9 +7,9 @@ project that the generator creates.
 Microsoft distributes that generator under the SharePoint Framework license terms:
 <https://aka.ms/spfx/license>. Copyright (c) Microsoft Corporation.
 
-Where the templates differ from what the generator creates, the differences are listed in
-[MAINTAINERS.md](https://github.com/DonKirkham/spfx-cli-templates/blob/main/MAINTAINERS.md) and, on a
-`-fix` branch, in the README of that branch. Those changes, and the tools and documentation of this repo,
+Where the templates differ from what the generator creates, the differences are listed in the
+[README](README.md#what-was-changed) of this branch and in
+[MAINTAINERS.md](https://github.com/DonKirkham/spfx-cli-templates/blob/main/MAINTAINERS.md). Those changes, and the tools and documentation of this repo,
 are under the MIT license: see
 [LICENSE](https://github.com/DonKirkham/spfx-cli-templates/blob/main/LICENSE).
 
