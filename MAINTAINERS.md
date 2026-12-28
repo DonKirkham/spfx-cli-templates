@@ -182,13 +182,13 @@ a new pnpm major comes out, add it there and test again the versions whose Node 
   reliable.
 - **npm 8 cannot resolve a `$name` reference in `overrides` on 1.16.0.** Write the version out.
 
-### Known gaps
+### Limits
 
-- **1.18.0 on Node 16.** That version also allows Node 16, where `webpart-minimal` fails to build with
-  pnpm 8, because of `sax` 2. npm works, and so does pnpm on Node 18, the Node that fnm selects.
-  `sax-1` in `fixes.js` solves the same problem on 1.17.4. It is not applied to 1.18.0, because only the
-  newest Node of each range is tested.
-- **Only the newest installed Node in each `engines.node` range is tested**, and only on Linux.
+- **Only the newest Node is tested, by decision.** A version passes when its templates work on the highest
+  Node in their `engines.node` range, which is the one fnm picks, with the newest pnpm for that Node.
+  Older Nodes in the range are not tested, and failures there are not fixed. A known one: on 1.18.0 with
+  Node 16, `webpart-minimal` does not build with pnpm 8, because of `sax` 2. It works on Node 18.
+- **Tests run on Linux only.**
 - **npm on 1.22.0 to 1.23.2, 1.24.1 and 1.25.0-beta.0:** the `ace-` templates, the only ones
   that the fixes change, were tested again on the `-fix` branch. For the others the npm result is that
   of the unchanged originals.
