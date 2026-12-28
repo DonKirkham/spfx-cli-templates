@@ -234,7 +234,7 @@ const FIXES = [
   // ---- Settings files ----
   {
     id: 'refuse-install-scripts',
-    // Not 1.24.2: the owner wants no fixes on the version that version/latest copies (2026-12-28).
+    // Not 1.24.2: the owner wants no fixes on the version that version/latest is on (2026-12-28).
     // Its README gives the install option for the ACE templates in its place.
     versions: '1.21.0 to 1.24.1, 1.25.0',
     managers: ['pnpm'],

@@ -45,7 +45,7 @@ function originalOf(tip) {
 
 // The tree of a version branch: `base` with the templates of `original` plus the fixes, and the README.
 // Returns { tree, fixedDir, changed, report, ids, trailer }.
-function buildTree(version, original, base, { latest = false } = {}) {
+function buildTree(version, original, base) {
   const originalDir = exportTemplates(original);
   const fixedDir = path.join(tmp, `fixed-${++counter}`, 'templates');
   const report = applyFixes(version, originalDir, fixedDir);
@@ -64,7 +64,7 @@ function buildTree(version, original, base, { latest = false } = {}) {
     else set(path.join(fixedDir, c.file), `templates/${c.file}`);
   }
   const readmeFile = path.join(tmp, `README-${++counter}.md`);
-  const flags = [...(latest ? ['--latest'] : []), ...(changed.length ? [`--original=${original}`] : [])];
+  const flags = changed.length ? [`--original=${original}`] : [];
   fs.writeFileSync(readmeFile, execFileSync(process.execPath, [path.join(__dirname, 'branch-readme.js'), ...flags, version, originalDir], { encoding: 'utf8' }));
   set(readmeFile, 'README.md');
   const ids = [...new Set(report.flatMap((r) => r.applied.map((a) => a.id)))];

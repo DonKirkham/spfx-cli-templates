@@ -26,7 +26,7 @@ spfx create --template-url https://github.com/DonKirkham/spfx-cli-templates --sp
 
 - `--template-url` makes the CLI use this repo instead of Microsoft's.
 - `--spfx-version` is always the full version, such as `1.21.1`. See [SPFx versions](#spfx-versions).
-  Without it, the CLI uses the [`version/latest`](https://github.com/DonKirkham/spfx-cli-templates/tree/version/latest) branch, which holds the newest stable version. Prereleases are never used unless you ask for one.
+  Without it, the CLI uses the [`version/latest`](https://github.com/DonKirkham/spfx-cli-templates/tree/version/latest) tag, which is on the newest stable version. Prereleases are never used unless you ask for one: by its version, or with `--spfx-version next` for the newest version of all.
 - `--template` is the name of a template of that version. To list them, with or without
   `--spfx-version`:
 
@@ -55,7 +55,7 @@ It lasts until you close the terminal. To keep it, add the line to your shell pr
 `~/.zshrc`, or the file that `$PROFILE` names in PowerShell.
 
 While it is set, `spfx create` and `spfx list-templates` use this repo unless you say otherwise.
-Without `--spfx-version` they use the `version/latest` branch.
+Without `--spfx-version` they use the `version/latest` tag.
 
 ### Use Microsoft's templates instead
 
