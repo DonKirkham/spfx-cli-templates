@@ -79,6 +79,14 @@ Use the hoisted layout:
 pnpm install "--config.node-linker=hoisted"
 ```
 
+**For `ace-data-visualization`, `ace-generic-card`, `ace-search-card`**
+
+pnpm stops because the `swiper` package has an install script that was not approved; the script only prints a message. Let the install go on without it:
+
+```bash
+pnpm install "--config.strict-dep-builds=false"
+```
+
 **For the other templates**
 
 Nothing extra is needed:
