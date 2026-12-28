@@ -34,7 +34,7 @@ make a plain install, build and local server work.
 
 | `version/X.Y` | tag | The commit at the tip of the newest stable version of a minor, such as `version/1.24` on 1.24.2. For `--spfx-version 1.24`. |
 | `version/sp2016`, `version/sp2019`, `version/spse` | tag | The commit at the tip of the version that an on-premises SharePoint supports: 1.1.0, 1.4.1 and 1.4.1. For `--spfx-version sp2019`. |
-| `version/X.Y.Z-original` | tag | The original templates of a version: the commit before the fixes, or the tip of the branch when the version has no fixes. For `--spfx-version X.Y.Z-original`. |
+| `version/X.Y.Z-original` | tag | The original templates of a version, with the README for them: a commit of its own on the commit before the fixes, or the tip of the branch when the version has no fixes. For `--spfx-version X.Y.Z-original`. |
 
 There are no other branches, and no other tags. Work on `main` goes through a pull request, whose branch is deleted when it is merged.
 
@@ -372,12 +372,17 @@ in `PRODUCTS` in `sync-microsoft.js`, and come from Microsoft's documentation:
 Every version has a tag on its original templates: what the generator created, or what Microsoft
 published. `--spfx-version X.Y.Z-original` gives those, and `--spfx-version X.Y.Z` the fixed ones.
 
-- For a version with fixes, the tag is on the commit that the newest `Original-Templates:` line names.
-  When the original templates are replaced, the new ones go on the tip of the branch, the fixes are
-  applied again in a commit on top, and the tag moves to the new original commit. Nothing is rebuilt.
+- For a version with fixes, the tag is on a commit of its own. Its parent is the commit before the fixes,
+  the one that the newest `Original-Templates:` line names, and it has the same files but for the
+  README. That README is the one for the original templates: the install options and edits that they
+  need, and commands with `-original`. `branch-readme.js --unfixed` writes it. No branch has the commit.
+- When the original templates are replaced, the new ones go on the tip of the branch, the fixes are
+  applied again in a commit on top, and the tag moves to a new commit on the new originals. Nothing is
+  rebuilt.
+- When `branch-readme.js` or `fixes.js` changes, the next `sync-microsoft.js --push` writes these
+  READMEs again and moves every such tag to a new commit, whether or not its README came out different.
+  Each commit names the two files as they were, in a `Readme-Tools:` line, which is how a check knows.
 - For a version without fixes, the tag is on the tip of the branch and moves with it.
-- The README at an original commit is the one the branch had then. It can name the `-fix` branches
-  that existed until December 2026, and its commands have no `-original`.
 - The name has the form of a prerelease, such as `1.25.0-beta.0`. The tools only take versions from
   branches, so a tag does not count as a version. Never make a branch with such a name.
 

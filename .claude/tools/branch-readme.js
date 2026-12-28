@@ -1,22 +1,25 @@
 // Writes the README.md of a version branch: how to create a project from its templates and how to
 // install the dependencies with npm or pnpm. The install facts below come from the
 // build tests (build-test.js); change them here, not in the branches.
-// Usage: node .claude/tools/branch-readme.js [--original=<commit>] <spfxVersion> <templatesDir> > README.md
+// Usage: node .claude/tools/branch-readme.js [--original=<commit> | --unfixed] <spfxVersion> <templatesDir> > README.md
 // <templatesDir>  the original, unfixed templates of the version. When fixes.js has fixes for them
 //                 and the version was tested, the README has plain install commands and lists what
 //                 was changed. Otherwise it has the install options that the original templates need.
 // The tags version/latest and version/next are on a version's own commit, so they have this README too.
 // --original      the commit that holds the original templates, for a link to them.
+// --unfixed       writes the README of the tag version/<spfxVersion>-original, which has the original
+//                 templates of a version that has fixes: the install options and edits that they need.
 'use strict';
 const fs = require('fs');
 const { FIXES, fixesFor, unfixedFor } = require('./fixes');
 
 const REPO = 'https://github.com/DonKirkham/spfx-cli-templates';
-const isFlag = (a) => /^--original=[0-9a-f]{7,40}$/.test(a);
+const isFlag = (a) => a === '--unfixed' || /^--original=[0-9a-f]{7,40}$/.test(a);
+const unfixed = process.argv.includes('--unfixed');
 const original = (process.argv.find((a) => a.startsWith('--original=')) || '').slice('--original='.length);
 const [version, templatesDir, ...extra] = process.argv.slice(2).filter((a) => !isFlag(a));
 if (!/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(version || '') || !templatesDir || extra.length) {
-  console.error('Usage: node .claude/tools/branch-readme.js [--original=<commit>] <spfxVersion> <templatesDir>');
+  console.error('Usage: node .claude/tools/branch-readme.js [--original=<commit> | --unfixed] <spfxVersion> <templatesDir>');
   process.exit(2);
 }
 
@@ -36,7 +39,7 @@ const TESTED = {
 const tested = TESTED[version] || (!from('1.24.3') || version === '1.25.0-beta.0' ? 'December 2026' : undefined);
 // Fixed: fixes.js changes these templates, and they were tested with the changes. Then a plain
 // install works. Without a test the README keeps the install options of the original templates.
-const fix = Boolean(tested) && names.some((n) => fixesFor(version, n, `${templatesDir}/${n}`).length);
+const fix = !unfixed && Boolean(tested) && names.some((n) => fixesFor(version, n, `${templatesDir}/${n}`).length);
 const code = (list) => list.map((n) => `\`${n}\``).join(', ');
 const block = (...lines) => ['```bash', ...lines, '```'].join('\n');
 const isReact = (n) => /-react(-|$)/.test(n);
@@ -187,7 +190,8 @@ function installSection(tool, partsOf) {
 }
 
 const example = names.includes('webpart-react') ? 'webpart-react' : names[0];
-p(`# SPFx ${version} templates`);
+p(unfixed ? `# SPFx ${version} original templates` : `# SPFx ${version} templates`);
+if (unfixed) p(`**These are the templates without the fixes**, as ${from('1.24.1') ? 'Microsoft published them' : "Microsoft's generator created them"}. Some need an install option or an edit, which are given below. For templates where a plain \`npm install\` or \`pnpm install\` works, use [version/${version}](${REPO}/tree/version/${version}): \`--spfx-version ${version}\`.`);
 p(`Templates for creating SharePoint Framework ${version} projects with [\`@microsoft/spfx-cli\`](https://www.npmjs.com/package/@microsoft/spfx-cli). For other versions, see the [main branch](${REPO}).`);
 const source = microsoft ? "Microsoft's templates" : "what Microsoft's generator creates";
 if (fix) p(`These templates are changed from ${source} so that a plain \`npm install\` or \`pnpm install\` works. See [What was changed](#what-was-changed).`);
@@ -222,7 +226,7 @@ if (node6) {
 }
 p('## Create a project');
 p('Run this in a folder that is not inside another project:');
-p(block(`spfx create --template-url ${REPO} --spfx-version ${version} --template ${example} --component-name "Hello World"`, 'cd hello-world'));
+p(block(`spfx create --template-url ${REPO} --spfx-version ${version}${unfixed ? '-original' : ''} --template ${example} --component-name "Hello World"`, 'cd hello-world'));
 if (oneNode) p('Put the name of the template you want after `--template`.');
 else {
   p(`Put the name of the template you want after \`--template\`. Leave out \`--package-manager\`: with it, the CLI installs under its own Node version, not the project's.`);
