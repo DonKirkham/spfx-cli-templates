@@ -1,8 +1,8 @@
-# SPFx 1.16.1 templates
+# SPFx 1.16.1 original templates
+
+**These are the templates without the fixes**, as Microsoft's generator created them. Some need an install option or an edit, which are given below. For templates where a plain `npm install` or `pnpm install` works, use [version/1.16.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.16.1): `--spfx-version 1.16.1`.
 
 Templates for creating SharePoint Framework 1.16.1 projects with [`@microsoft/spfx-cli`](https://www.npmjs.com/package/@microsoft/spfx-cli). For other versions, see the [main branch](https://github.com/DonKirkham/spfx-cli-templates).
-
-**Fixed templates:** [version/1.16.1-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.16.1-fix) has these templates with the changes that make a plain `npm install` and `pnpm install` work. Use it with `--spfx-version 1.16.1-fix`. The templates here are unchanged, and need the install commands below.
 
 ## Templates
 
@@ -48,7 +48,7 @@ fnm install 16
 Run this in a folder that is not inside another project:
 
 ```bash
-spfx create --template-url https://github.com/DonKirkham/spfx-cli-templates --spfx-version 1.16.1 --template webpart-react --component-name "Hello World"
+spfx create --template-url https://github.com/DonKirkham/spfx-cli-templates --spfx-version 1.16.1-original --template webpart-react --component-name "Hello World"
 cd hello-world
 ```
 
