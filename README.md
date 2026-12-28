@@ -2,7 +2,7 @@
 
 Templates for creating SharePoint Framework 1.0.0 projects with [`@microsoft/spfx-cli`](https://www.npmjs.com/package/@microsoft/spfx-cli). For other versions, see the [main branch](https://github.com/DonKirkham/spfx-cli-templates).
 
-**Fixed templates:** [version/1.0.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.0.0-fix) has these templates with the changes that make a plain `npm install` and `pnpm install` work. Use it with `--spfx-version 1.0.0-fix`. The templates here are unchanged, and need the install commands below.
+These templates are changed from what Microsoft's generator creates so that a plain `npm install` or `pnpm install` works. See [What was changed](#what-was-changed).
 
 ## Templates
 
@@ -50,40 +50,9 @@ Put the name of the template you want after `--template`. Leave out `--package-m
 
 Check with `node -v` that fnm has switched to the project's Node version.
 
-## Edit the project first
-
-These templates do not build as created. Make the change below before you install. The names are those of a component called Hello World.
-
-**`webpart-knockout`**
-
-The project does not list the packages of its framework. In `package.json`, add them to `dependencies`:
-
-```diff
- "dependencies": {
-+  "knockout": "3.4.0",
-+  "@types/knockout": "3.4.39",
-```
-
-**`webpart-react`**
-
-The project does not list the packages of its framework. In `package.json`, add them to `dependencies`:
-
-```diff
- "dependencies": {
-+  "react": "15.4.2",
-+  "react-dom": "15.4.2",
-+  "@types/react": "0.14.46",
-+  "@types/react-dom": "0.14.18",
-+  "@types/react-addons-shallow-compare": "0.14.17",
-+  "@types/react-addons-update": "0.14.14",
-+  "@types/react-addons-test-utils": "0.14.15",
-```
-
-The other templates need no change.
-
 ## Install the dependencies
 
-Use npm or pnpm.
+Use npm or pnpm. No options are needed.
 
 ### npm
 
@@ -97,10 +66,10 @@ npm install
 
 Install pnpm once, in a version that runs on the project's Node: `npm install -g pnpm@2`.
 
-Put all packages at the top level, as npm does:
+Nothing extra is needed:
 
 ```bash
-pnpm install --shamefully-flatten
+pnpm install
 ```
 
 ## Build and run
@@ -113,8 +82,54 @@ npx gulp serve
 
 On Node 6, `npx` does not work. Use `node node_modules/gulp/bin/gulp.js` in place of `npx gulp`.
 
+## What was changed
+
+Compared with what Microsoft's generator creates. A file that is not named here is unchanged. The changes are kept in [`fixes.js`](https://github.com/DonKirkham/spfx-cli-templates/blob/main/.claude/tools/fixes.js). The templates without these changes are in [commit 14b5ec3](https://github.com/DonKirkham/spfx-cli-templates/tree/14b5ec3e10449d50c4adbb2c6f1fcdf206840adb/templates).
+
+**`webpart-knockout`**
+
+The project did not list the packages of its framework. The generator adds them with a separate install, which was skipped when the templates were made. They are now listed, in the versions that the generator installs.
+
+In `package.json`:
+```json
+{
+  "dependencies": {
+    "knockout": "3.4.0",
+    "@types/knockout": "3.4.39"
+  }
+}
+```
+
+**`webpart-react`**
+
+The project did not list the packages of its framework. The generator adds them with a separate install, which was skipped when the templates were made. They are now listed, in the versions that the generator installs.
+
+In `package.json`:
+```json
+{
+  "dependencies": {
+    "react": "15.4.2",
+    "react-dom": "15.4.2",
+    "@types/react": "0.14.46",
+    "@types/react-dom": "0.14.18",
+    "@types/react-addons-shallow-compare": "0.14.17",
+    "@types/react-addons-update": "0.14.14",
+    "@types/react-addons-test-utils": "0.14.15"
+  }
+}
+```
+
+**All templates**, for pnpm
+
+The build could not find packages such as `typescript`. The build tools of this SPFx version expect every package at the top level of `node_modules`, where npm puts them. An `.npmrc` file tells pnpm to do the same. npm ignores the setting.
+
+In `.npmrc`:
+```ini
+shamefully-flatten=true
+```
+
 ## How this was tested
 
-Every template was tested with npm and pnpm in December 2026, on Linux: created, installed, built and served. The templates that need an edit were tested with the edit made. Newer releases of a dependency can change the result, so commit the lock file you get.
+Every template was tested with npm and pnpm in December 2026, on Linux: created, installed, built and served. Newer releases of a dependency can change the result, so commit the lock file you get.
 
 How these templates were made, and where they differ from the generator's output, is in [MAINTAINERS.md](https://github.com/DonKirkham/spfx-cli-templates/blob/main/MAINTAINERS.md).
