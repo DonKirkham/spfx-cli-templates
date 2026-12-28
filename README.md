@@ -2,7 +2,7 @@
 
 Templates for creating SharePoint Framework 1.16.0 projects with [`@microsoft/spfx-cli`](https://www.npmjs.com/package/@microsoft/spfx-cli). For other versions, see the [main branch](https://github.com/DonKirkham/spfx-cli-templates).
 
-**Fixed templates:** [version/1.16.0-fix](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.16.0-fix) has these templates with the changes that make a plain `npm install` and `pnpm install` work. Use it with `--spfx-version 1.16.0-fix`. The templates here are unchanged, and need the install commands below.
+These templates are changed from what Microsoft's generator creates so that a plain `npm install` or `pnpm install` works. See [What was changed](#what-was-changed).
 
 ## Templates
 
@@ -56,30 +56,26 @@ Put the name of the template you want after `--template`. Leave out `--package-m
 
 Check with `node -v` that fnm has switched to the project's Node version.
 
-## Edit the project first
-
-Nothing needs to be changed in the created project.
-
 ## Install the dependencies
 
-Use npm or pnpm.
+Use npm or pnpm. No options are needed.
 
 ### npm
 
-Add a date, so that npm ignores packages published later. Newer ones break the build.
+Nothing extra is needed:
 
 ```bash
-npm install --before=2023-05-01
+npm install
 ```
 
 ### pnpm
 
 Install pnpm once, in a version that runs on the project's Node: `npm install -g pnpm@8`.
 
-Choose package versions by date, and make packages that the project uses without listing them available at the top level:
+Nothing extra is needed:
 
 ```bash
-pnpm install "--config.resolution-mode=time-based" "--config.public-hoist-pattern=@typescript-eslint/parser" "--config.public-hoist-pattern=office-ui-fabric-core" "--config.public-hoist-pattern=@microsoft/sp-component-base" "--config.public-hoist-pattern=@fluentui/react"
+pnpm install
 ```
 
 ## Build and run
@@ -88,6 +84,95 @@ pnpm install "--config.resolution-mode=time-based" "--config.public-hoist-patter
 npm run build
 npx gulp trust-dev-cert   # once per machine
 npx gulp serve
+```
+
+## What was changed
+
+Compared with what Microsoft's generator creates. A file that is not named here is unchanged. The changes are kept in [`fixes.js`](https://github.com/DonKirkham/spfx-cli-templates/blob/main/.claude/tools/fixes.js). The templates without these changes are in [commit 97d3131](https://github.com/DonKirkham/spfx-cli-templates/tree/97d3131417907c34cd5fa6de20efc0563553cf48/templates).
+
+**All templates**, for npm
+
+Lint crashed. A nested `@rushstack/eslint-config` asks for a newer TypeScript than the project has, so npm 7 and later installed the newest TypeScript for it, which the lint plugin cannot use. An `overrides` entry gives it the TypeScript of the project, as pnpm does.
+
+In `package.json`:
+```json
+{
+  "overrides": {
+    "@rushstack/eslint-config": {
+      "typescript": "4.5.5"
+    }
+  }
+}
+```
+
+**All templates**
+
+Lint crashed. The compiler package runs ESLint 8.7.0, but the project listed no `eslint`, so the newest 8.x was installed beside it, and its rules do not work in 8.7.0. The project now lists `eslint` 8.7.0, as the templates of 1.15.2 and 1.17 do.
+
+In `package.json`:
+```json
+{
+  "devDependencies": {
+    "eslint": "8.7.0"
+  }
+}
+```
+
+**All templates**
+
+`gulp` crashed before any task ran. `xml2js` accepts any `sax`, and `sax` 2 needs Node 22. Every package is given `sax` 1.8.1, which the other packages that use `sax` already had.
+
+In `package.json`:
+```json
+{
+  "overrides": {
+    "sax": "1.8.1"
+  },
+  "pnpm": {
+    "overrides": {
+      "sax": "1.8.1"
+    }
+  }
+}
+```
+
+**`webpart-noframework`**, for pnpm
+
+The sass step could not find `office-ui-fabric-core`. The style sheet imports it through `@microsoft/sp-office-ui-fabric-core`, and pnpm only puts listed packages at the top level. It is now listed, in the version that package uses.
+
+In `package.json`:
+```json
+{
+  "dependencies": {
+    "office-ui-fabric-core": "11.0.1"
+  }
+}
+```
+
+**`webpart-noframework`, `webpart-react`**, for pnpm
+
+The build could not find `@microsoft/sp-component-base`. The web part imports a type from it, and pnpm only puts listed packages at the top level. It is now listed, as the 1.17.2 generator does.
+
+In `package.json`:
+```json
+{
+  "dependencies": {
+    "@microsoft/sp-component-base": "<%= spfxVersion %>"
+  }
+}
+```
+
+**`webpart-react`**, for pnpm
+
+The sass step could not find `@fluentui/react`. The style sheet imports it, and pnpm only puts listed packages at the top level. It is now listed, as the 1.17.2 generator does.
+
+In `package.json`:
+```json
+{
+  "dependencies": {
+    "@fluentui/react": "^7.199.1"
+  }
+}
 ```
 
 ## How this was tested
