@@ -97,6 +97,19 @@ const FIXES = [
     package: { engines: { node: '>=6.9.1 <7.0.0' } }
   },
   {
+    id: 'framework-packages',
+    versions: '1.0.2',
+    templates: ['webpart-knockout', 'webpart-react'],
+    managers: ['npm', 'pnpm'],
+    why: 'The project did not list the packages of its framework. The generator adds them with a separate install, which was skipped when the templates were made. They are now listed, in the versions that the generator installs.',
+    package: (t) => ({
+      dependencies: t.name === 'webpart-knockout' ? { knockout: '3.4.0', '@types/knockout': '3.4.39' } : {
+        react: '15.4.2', 'react-dom': '15.4.2', '@types/react': '0.14.46', '@types/react-dom': '0.14.18',
+        '@types/react-addons-shallow-compare': '0.14.17', '@types/react-addons-update': '0.14.14', '@types/react-addons-test-utils': '0.14.15'
+      }
+    })
+  },
+  {
     id: 'search-typings',
     versions: '1.11.0 to 1.15.2',
     templates: ['extension-search-query-modifier'],
@@ -231,7 +244,7 @@ const FIXES = [
   },
   {
     id: 'pnpm-flat',
-    versions: '1.1.0 to 1.12.1',
+    versions: '1.0.2 to 1.12.1',
     templates: (t) => oldPnpm(t.pkg),
     managers: ['pnpm'],
     why: 'The build could not find packages such as `typescript`. The build tools of this SPFx version expect every package at the top level of `node_modules`, where npm puts them. An `.npmrc` file tells pnpm to do the same. npm ignores the setting.',
