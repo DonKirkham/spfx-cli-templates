@@ -18,7 +18,27 @@ const { spawnSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { compareDirs, files } = require('./verify-fix');
+
+// Every file under a folder, as paths with forward slashes.
+function files(root, dir = root, out = []) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) files(root, p, out); else out.push(path.relative(root, p).split(path.sep).join('/'));
+  }
+  return out.sort();
+}
+
+// What differs between two folders: [{ file, state: 'missing' | 'extra' | 'differs' }], seen from b.
+function compareDirs(a, b) {
+  const inA = new Set(files(a)), inB = new Set(files(b));
+  const out = [];
+  for (const f of inA) if (!inB.has(f)) out.push({ file: f, state: 'missing' });
+  for (const f of inB) {
+    if (!inA.has(f)) out.push({ file: f, state: 'extra' });
+    else if (!fs.readFileSync(path.join(a, f)).equals(fs.readFileSync(path.join(b, f)))) out.push({ file: f, state: 'differs' });
+  }
+  return out.sort((x, y) => x.file.localeCompare(y.file));
+}
 
 // --component-name, --component-alias and --component-description for each template: the values of
 // TEMPLATE_CONFIGS in Microsoft's templates.test.ts, so that an example here can be compared with the

@@ -1,29 +1,29 @@
 // Keeps this repo in step with Microsoft's templates in SharePoint/spfx (SPFx 1.24.1 and later).
 // Compares every version/* branch there with what holds the same SPFx version here: a branch for a
-// stable version, and a tag on the branch version/next for a prerelease. Keeps the tag version/latest
-// on the newest stable version, and version/next on the newest version of all. A version here holds
-// Microsoft's templates
-// with the fixes from fixes.js applied (see publish-version.js), so what is compared with Microsoft
-// is the original templates of the version, not the fixed ones.
+// stable version, and a tag on the branch version/next for a prerelease. Adds a version that is not
+// here yet, with its first README. Keeps the tag version/latest on the newest stable version, and
+// version/next on the newest version of all.
+// A version that is here belongs to its branch: its templates and its README are changed there, by
+// pull request, and this tool never writes them again. What it compares with Microsoft is the tag
+// version/X.Y.Z-original, which stays on the templates as Microsoft published them.
 // Usage: node .claude/tools/sync-microsoft.js [--push] [--accept-changed=<version>]... [--table]
 //   (none)                      report only; changes nothing but fetched refs
-//   --push                      publish new versions, fixes and READMEs that are out of date, and move
-//                               the tags version/latest, version/X.Y, version/X.Y.Z-original
-//                               and those for on-premises SharePoint
-//   --accept-changed=<version>  with --push, also replace templates Microsoft has changed since they
-//                               were copied. Without it they are reported and left alone.
+//   --push                      publish new versions, and move the tags version/latest, version/X.Y,
+//                               those for on-premises SharePoint and that of the newest prerelease
+//   --accept-changed=<version>  with --push, also take what Microsoft has changed in the templates of a
+//                               version since they were copied. The changes made here are kept: the two
+//                               are merged, and a conflict is reported and left alone.
 //   --table                     rewrite the version table in ./README.md (run on a branch off main)
 //   --coauthor=<name>           the model that runs the tool, for the commit messages
 //   --upstream=<url>, --remote=<name>   other repos, for testing
 // Exit code: 0 in step, 3 something to publish, 1 something needs a decision or failed.
-// Works on commits, never on the checkout, and only ever fast-forwards a branch. The tags are the
+// Works on commits, never on the checkout, and only ever adds commits to a branch. The tags are the
 // only refs that it moves by force: a tag has no history of its own to keep.
 'use strict';
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { originalOf, buildTree, exportTemplates, message: versionMessage, TRAILER } = require('./publish-version');
 
 const args = process.argv.slice(2);
 const values = (name) => args.filter((a) => a.startsWith(`--${name}=`)).map((a) => a.slice(name.length + 3));
@@ -79,13 +79,23 @@ function treeWith(base, entries) {
 const blob = (text) => line(['hash-object', '-w', '--no-filters', '--stdin'], { input: text });
 const commit = (tree, parents, message) => line(['commit-tree', tree, ...parents.flatMap((p) => ['-p', p])], { input: `${message}\n\n${COAUTHOR}\n` });
 
+// The templates of a tree, in a folder.
+let exported = 0;
+function exportTree(tree) {
+  const dir = path.join(tmp, `export-${++exported}`);
+  fs.mkdirSync(dir);
+  execFileSync('tar', ['x', '-C', dir], { input: execFileSync('git', ['archive', tree], { maxBuffer: 1 << 28 }) });
+  return dir;
+}
+
 function main() {
   let decisions = 0;
-  // What to push: 'heads/version/<name>' or 'tags/version/<name>' -> commit, or null to delete the ref.
+  // What to push: 'heads/version/<name>' or 'tags/version/<name>' -> commit.
   const todo = new Map();
-  const want = (kind, name, c) => todo.set(`${kind}/version/${name}`, c || null);
+  const want = (kind, name, c) => todo.set(`${kind}/version/${name}`, c);
   const isAncestor = (a, b) => { try { git(['merge-base', '--is-ancestor', a, b]); return true; } catch (e) { return false; } };
   const say = (state, what, detail) => console.log(`${state.padEnd(9)} ${what}${detail ? `  ${detail}` : ''}`);
+  const decide = (what, detail) => { say('DECIDE', what, detail); decisions++; };
 
   git(['fetch', '-q', '--prune', remote]);
   git(['fetch', '-q', '--no-tags', '--prune', upstream, '+refs/heads/version/*:refs/upstream-sync/version/*']);
@@ -101,14 +111,15 @@ function main() {
   // Only the newest version of all can still change on version/next; an older prerelease stays as tagged.
   const ours = (v) => (stable(v) ? branchOf(v) : tags.get(v));
   const branches = lines(['for-each-ref', '--format=%(refname)', `refs/remotes/${remote}/version`]).map((r) => r.split('/version/')[1]);
-  // Until December 2026 a prerelease had a branch of its own, and version/next was a tag on its tip.
-  for (const v of branches.filter((b) => isVersion(b) && !stable(b)).sort(compare)) {
-    say('MOVE', `version/${v}`, 'from a branch to a tag');
-    want('heads', v, null);
-    if (!tags.get(v)) { tags.set(v, branchOf(v)); want('tags', v, branchOf(v)); }
-  }
-  if (tags.get('next')) { say('MOVE', 'version/next', 'from a tag to a branch'); want('tags', 'next', null); tags.delete('next'); }
+  // The only branches are version/X.Y.Z and version/next. Any other name is that of a tag, and a branch
+  // and a tag of one name are ambiguous.
+  for (const b of branches.filter((b) => b !== 'next' && !(isVersion(b) && stable(b)))) decide(`version/${b}`, 'is a branch, but that name is for a tag');
+  if (tags.get('next')) decide('tag version/next', 'is a tag, but version/next is a branch');
   const nextTip = branchOf('next');
+
+  // The SPFx version that the templates of a commit are for.
+  const versionsAt = (ref) => [...new Set(lines(['ls-tree', '-r', '--name-only', ref, 'templates/']).filter((f) => /^templates\/[^/]+\/template\.json$/.test(f))
+    .map((f) => JSON.parse(git(['show', `${ref}:${f}`])).spfxVersion))];
 
   // What each of Microsoft's branches holds now. Their names move; the version in template.json does not.
   const held = new Map();
@@ -116,10 +127,9 @@ function main() {
   if (!upstreamRefs.length) throw new Error(`${upstream} has no version/* branches`);
   for (const ref of upstreamRefs) {
     const branch = ref.replace('refs/upstream-sync/', '');
-    const files = lines(['ls-tree', '-r', '--name-only', ref, 'templates/']).filter((f) => /^templates\/[^/]+\/template\.json$/.test(f));
-    const versions = [...new Set(files.map((f) => JSON.parse(git(['show', `${ref}:${f}`])).spfxVersion))];
+    const versions = versionsAt(ref);
     if (versions.length !== 1 || !/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(versions[0] || '')) {
-      say('DECIDE', `Microsoft ${branch}`, `its templates do not name one SPFx version: ${versions.join(', ') || 'none found'}`); decisions++; continue;
+      decide(`Microsoft ${branch}`, `its templates do not name one SPFx version: ${versions.join(', ') || 'none found'}`); continue;
     }
     const [version] = versions;
     const entry = { branch, sha: rev(ref), templates: rev(`${ref}:templates`), license: rev(`${ref}:LICENSE`) };
@@ -132,60 +142,86 @@ function main() {
   const newestOfAll = [...new Set([...known(), ...[...held.keys()].filter((v) => compare(v, FIRST) >= 0)])].sort(compare).pop();
 
   const result = new Map(); // version -> commit that its branch or tag has, or will have
+  const made = new Set();   // versions whose -original tag this run makes or moves
   for (const version of [...held.keys()].sort(compare)) {
     const [source, ...others] = held.get(version);
     const pre = !stable(version);
     const branch = `${pre ? 'tag ' : ''}version/${version}`;
     const current = ours(version);
     if (compare(version, FIRST) < 0) {
-      say('SKIPPED', branch, `held by Microsoft ${source.branch}, but versions before ${FIRST} are made from the generator here`); continue;
+      say('SKIPPED', branch, `held by Microsoft ${source.branch}, but versions before ${FIRST} were made from the generator here`); continue;
     }
     if (pre && version !== newestOfAll) {
       if (current) { say('same', branch, `stays as tagged: version/next has moved on to ${newestOfAll}`); result.set(version, current); }
-      else { say('DECIDE', branch, `Microsoft ${source.branch} holds it, but it is older than ${newestOfAll}, and version/next only takes a newer version`); decisions++; }
+      else decide(branch, `Microsoft ${source.branch} holds it, but it is older than ${newestOfAll}, and version/next only takes a newer version`);
       continue;
     }
-    if (others.some((o) => o.templates !== source.templates)) {
-      say('DECIDE', branch, `Microsoft has different templates for it on ${held.get(version).map((e) => e.branch).join(' and ')}`); decisions++;
-      if (current) result.set(version, current);
-      continue;
-    }
-    if (!source.license) { say('DECIDE', branch, `no LICENSE file on Microsoft ${source.branch}; its copyright notice must go with the copy`); decisions++; continue; }
+    if (current) result.set(version, current);
+    if (others.some((o) => o.templates !== source.templates)) { decide(branch, `Microsoft has different templates for it on ${held.get(version).map((e) => e.branch).join(' and ')}`); continue; }
+    if (!source.license) { decide(branch, `no LICENSE file on Microsoft ${source.branch}; its copyright notice must go with the copy`); continue; }
     // The copy is Microsoft's templates/ plus the licence, which upstream is in the root.
     const wanted = treeWith(source.templates, { LICENSE: { blob: source.license } });
     const origin = `Copied unchanged from templates/ in SharePoint/spfx, branch ${source.branch}, commit ${source.sha}.`;
-    // `original` is the commit with Microsoft's templates as they are; the fixes go on top of it.
-    let state = 'same', original = current && originalOf(current);
+    const originalName = `${version}-original`;
+
     if (!current) {
-      state = 'NEW';
-      // A new branch holds only the templates, its README and .gitattributes, which keeps line endings as they are.
-      // A new prerelease replaces all files on the tip of version/next with the same three.
+      // A new version holds only the templates, its README and .gitattributes, which keeps line endings
+      // as they are. A new prerelease replaces all files on the tip of version/next with the same three.
       const main = rev(`refs/remotes/${remote}/main`);
-      original = commit(treeWith(undefined, { '.gitattributes': { blob: rev(`${main}:.gitattributes`) }, templates: { tree: wanted } }), [pre ? nextTip || main : main], `Add templates for SPFx ${version}\n\n${origin}`);
-    } else if (rev(`${original}:templates`) !== wanted) {
-      const diff = lines(['diff', '--name-status', `${original}:templates`, wanted]);
-      const ok = accepted.includes(version);
-      say('CHANGED', branch, `${diff.length} files differ from Microsoft ${source.branch}${ok ? ', accepted' : ''}:`);
-      for (const d of diff.slice(0, 40)) console.log(`            ${d}`);
-      if (diff.length > 40) console.log(`            and ${diff.length - 40} more`);
-      console.log(`            git diff ${original.slice(0, 10)}:templates ${wanted.slice(0, 10)}`);
-      if (ok) { state = 'accepted'; original = commit(treeWith(current, { templates: { tree: wanted } }), [current], `Update templates for SPFx ${version}\n\n${origin}`); }
-      else { decisions++; state = 'left'; }
+      const templatesOnly = treeWith(undefined, { templates: { tree: wanted } });
+      const readme = execFileSync(process.execPath, [path.join(__dirname, 'branch-readme.js'), `--upstream-branch=${source.branch}`, `--upstream-commit=${source.sha}`,
+        version, path.join(exportTree(templatesOnly), 'templates')], { encoding: 'utf8' });
+      const tree = treeWith(templatesOnly, { '.gitattributes': { blob: rev(`${main}:.gitattributes`) }, 'README.md': { blob: blob(readme) } });
+      const c = commit(tree, [pre ? nextTip || main : main], `Add templates for SPFx ${version}\n\n${origin}`);
+      say('NEW', branch, `from Microsoft ${source.branch}; the tag version/${originalName} goes on the same commit`);
+      want(pre ? 'tags' : 'heads', version, c); want('tags', originalName, c);
+      if (pre) tags.set(version, c);
+      tags.set(originalName, c); made.add(version); result.set(version, c);
+      continue;
     }
-    const base = state === 'NEW' || state === 'accepted' ? original : current;
-    const built = buildTree(version, original, base);
-    if (current && built.tree === rev(`${current}^{tree}`)) {
-      if (state === 'same') say('same', branch, `original templates match Microsoft ${source.branch}`);
-      result.set(version, current); continue;
+
+    // The templates as Microsoft published them are at the tag version/X.Y.Z-original. The branch may
+    // have changes on top, which are its own.
+    const original = tags.get(originalName);
+    if (!original) continue; // reported with the other -original tags, below
+    if (rev(`${original}:templates`) === wanted) { say('same', branch, `original templates match Microsoft ${source.branch}`); continue; }
+
+    const diff = lines(['diff', '--name-status', `${original}:templates`, wanted]);
+    const ok = accepted.includes(version);
+    say('CHANGED', branch, `${diff.length} files differ from Microsoft ${source.branch}${ok ? ', accepted' : ''}:`);
+    for (const d of diff.slice(0, 40)) console.log(`            ${d}`);
+    if (diff.length > 40) console.log(`            and ${diff.length - 40} more`);
+    console.log(`            git diff ${original.slice(0, 10)}:templates ${wanted.slice(0, 10)}`);
+    if (!ok) { decisions++; continue; }
+    // Microsoft's new templates go on a commit of their own, on top of the old originals, and the tag
+    // -original moves to it. What the branch changed since the old originals is merged with it.
+    const tip = pre ? nextTip : current;
+    if (pre && tip !== current && !isAncestor(current, tip)) { decide(branch, `the tip of version/next, ${tip.slice(0, 7)}, is not in the history after the tag`); continue; }
+    const newOriginal = commit(treeWith(original, { templates: { tree: wanted } }), [original], `Update templates for SPFx ${version}\n\n${origin}`);
+    let c = newOriginal;
+    if (tip !== original) {
+      let merged;
+      try { merged = line(['merge-tree', '--write-tree', '--name-only', `--merge-base=${original}`, tip, newOriginal]); } catch (e) {
+        const conflicts = String(e.stdout || '').split('\n\n')[0].split('\n').slice(1).filter(Boolean);
+        if (e.status !== 1 || !conflicts.length) throw e;
+        decide(branch, `Microsoft's changes conflict with the changes made here, in: ${conflicts.join(', ')}. Make the change on the branch by pull request.`); continue;
+      }
+      c = commit(merged, [tip, newOriginal], `Take Microsoft's changes to the templates of SPFx ${version}\n\n${origin}\nThe changes that this branch made to the earlier templates are kept.`);
     }
-    if (state === 'NEW') say('NEW', branch, `from Microsoft ${source.branch}${built.ids.length ? `, with fixes ${built.ids.join(', ')}` : ''}`);
-    if (state === 'same') say('same', branch, `original templates match Microsoft ${source.branch}; its fixes or README are out of date`);
-    // On version/next every prerelease names its original templates, fixes or not: the branch has the
-    // history of the prereleases before it, and the newest such line is the one that counts.
-    const named = pre ? { ...built, trailer: `${TRAILER}: ${original}\n` } : built;
-    const c = line(['commit-tree', built.tree, '-p', base], { input: versionMessage(`Update the templates for SPFx ${version}`, version, original, named, COAUTHOR) });
-    if (pre) { want('tags', version, c); tags.set(version, c); } else want('heads', version, c);
-    result.set(version, c);
+    want(pre ? 'tags' : 'heads', version, c); want('tags', originalName, newOriginal);
+    if (pre) tags.set(version, c);
+    tags.set(originalName, newOriginal); made.add(version); result.set(version, c);
+  }
+
+  // The tag of the newest prerelease follows the tip of version/next: a pull request that changes the
+  // prerelease is merged into that branch, and the tag then has to name the new commit.
+  if (newestOfAll && !stable(newestOfAll) && nextTip && !todo.has(`tags/version/${newestOfAll}`)) {
+    const at = tags.get(newestOfAll);
+    if (at && at !== nextTip && isAncestor(at, nextTip)) {
+      const here = versionsAt(nextTip);
+      if (here.length === 1 && here[0] === newestOfAll) { say('MOVE', `tag version/${newestOfAll}`, `to the tip of version/next, ${nextTip.slice(0, 7)}`); want('tags', newestOfAll, nextTip); tags.set(newestOfAll, nextTip); result.set(newestOfAll, nextTip); }
+      else decide(`tag version/${newestOfAll}`, `version/next has commits after it, but its templates are for ${here.join(', ') || 'no version'}`);
+    }
   }
 
   const versions = [...new Set([...known(), ...result.keys()])].sort(compare);
@@ -196,8 +232,6 @@ function main() {
   // are the same. It moves when a newer version arrives or when the branch gets a commit.
   const latest = versions.filter(stable).pop();
   if (latest) {
-    // Until December 2026 version/latest was a branch with a copy. A branch and a tag of one name are ambiguous.
-    if (branchOf('latest')) { say('MOVE', 'version/latest', 'from a branch to a tag'); want('heads', 'latest', null); }
     if (tags.get('latest') === tipOf(latest)) say('same', 'tag version/latest', `is ${latest}`);
     else { say(tags.get('latest') ? 'MOVE' : 'NEW', 'tag version/latest', `to ${latest}`); want('tags', 'latest', tipOf(latest)); }
   }
@@ -210,7 +244,7 @@ function main() {
     const target = tipOf(newest);
     if (nextTip === target) say('same', 'version/next', `holds ${newest}`);
     else if (!nextTip || isAncestor(nextTip, target)) { say(nextTip ? 'MOVE' : 'NEW', 'version/next', `to ${newest}`); want('heads', 'next', target); }
-    else { say('DECIDE', 'version/next', `its tip ${nextTip.slice(0, 7)} is not in the history of the tag version/${newest}`); decisions++; }
+    else decide('version/next', `its tip ${nextTip.slice(0, 7)} is not in the history of the tag version/${newest}`);
   } else if (newest) {
     const tree = rev(`${tipOf(newest)}^{tree}`);
     if (nextTip && rev(`${nextTip}^{tree}`) === tree) say('same', 'version/next', `holds ${newest}: no prerelease is newer`);
@@ -236,50 +270,31 @@ function main() {
   // version/sp2016 and the like: a tag on the tip of the version that the product supports.
   for (const [name, version] of Object.entries(PRODUCTS)) {
     const target = tipOf(version), current = tags.get(name);
-    if (!target) { say('DECIDE', `tag version/${name}`, `there is no version/${version} for it`); decisions++; continue; }
+    if (!target) { decide(`tag version/${name}`, `there is no version/${version} for it`); continue; }
     if (current === target) { say('same', `tag version/${name}`, `is ${version}`); continue; }
     say(current ? 'MOVE' : 'NEW', `tag version/${name}`, `to ${version}`);
     want('tags', name, target);
   }
 
-  // version/X.Y.Z-original: a tag on the original templates of each version, as the generator made them
-  // or Microsoft published them.
-  // - A version without fixes: the tip of its branch.
-  // - A version with fixes: a commit of its own on top of the commit before the fixes, which a fix
-  //   commit names. It has the same files but for the README, which is the one for the original
-  //   templates. The README on the branch at that point is whatever the branch had then.
-  // It moves when the original templates are replaced, and when that README is out of date. The commit
-  // names the tools that wrote its README, so that a check need not write every README again.
-  const WRITER = 'Readme-Tools';
-  const writer = blob(['branch-readme.js', 'fixes.js'].map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n'));
+  // version/X.Y.Z-original: a tag on the templates of each version as the generator made them or
+  // Microsoft published them. It is made with the version and stays where it is, whatever the branch
+  // gets later. It only moves when Microsoft's changed templates are accepted, above.
   let inPlace = 0;
-  for (const version of versions) {
-    const tip = tipOf(version);
-    const original = originalOf(tip);
-    const name = `${version}-original`, current = tags.get(name);
-    let target = tip, detail = 'to the tip: the version has no fixes';
-    if (rev(`${original}:templates`) !== rev(`${tip}:templates`)) {
-      if (current && line(['log', '-1', '--format=%P', current]) === original && git(['log', '-1', '--format=%B', current]).includes(`${WRITER}: ${writer}`)) { inPlace++; continue; }
-      const readme = execFileSync(process.execPath, [path.join(__dirname, 'branch-readme.js'), '--unfixed', version, exportTemplates(original)], { encoding: 'utf8' });
-      const wanted = treeWith(original, { 'README.md': { blob: blob(readme) } });
-      target = commit(wanted, [original], `Add the README of the original templates of SPFx ${version}\n\nThe files of ${original.slice(0, 10)}, the commit before the fixes, with the README for them.\nThe tag version/${name} is on this commit. No branch has it.\n\n${WRITER}: ${writer}`);
-      detail = `to the templates of ${original.slice(0, 7)}, before the fixes, with their README`;
-    }
-    if (current === target) { inPlace++; continue; }
-    say(current ? 'MOVE' : 'NEW', `tag version/${name}`, detail);
-    want('tags', name, target);
+  for (const version of versions.filter((v) => !made.has(v))) {
+    if (tags.get(`${version}-original`)) inPlace++;
+    else decide(`tag version/${version}-original`, 'does not exist, so it is not known which templates are the original ones');
   }
-  if (inPlace) say('same', 'tags version/X.Y.Z-original', `${inPlace} are on the original templates`);
+  if (inPlace) say('same', 'tags version/X.Y.Z-original', `${inPlace} exist; they are not moved`);
 
   const names = [...new Set([...todo.keys()].map((ref) => ref.replace(/^(heads|tags)\//, '')))];
   if (todo.size && push) {
-    const refspec = ([ref, c]) => (!c ? `:refs/${ref}` : ref.startsWith('tags/') ? `+${c}:refs/${ref}` : `${c}:refs/${ref}`);
+    const refspec = ([ref, c]) => (ref.startsWith('tags/') ? `+${c}:refs/${ref}` : `${c}:refs/${ref}`);
     git(['push', '-q', '--atomic', remote, ...[...todo].map(refspec)]);
     git(['fetch', '-q', '--prune', remote]);
     const pushed = remoteTags();
     for (const [ref, c] of todo) {
       const now = ref.startsWith('tags/') ? pushed.get(ref.replace('tags/version/', '')) : rev(`refs/remotes/${remote}/${ref.replace('heads/', '')}`);
-      if ((now || null) !== c) throw new Error(`${ref} on ${remote} is not what was pushed`);
+      if (now !== c) throw new Error(`${ref} on ${remote} is not what was pushed`);
     }
     console.log(`\nPublished: ${names.join(', ')}`);
   } else if (todo.size) console.log(`\nTo publish with --push: ${names.join(', ')}`);
