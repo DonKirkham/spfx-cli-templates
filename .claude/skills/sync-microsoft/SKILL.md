@@ -11,7 +11,7 @@ the branch `version/next` with a tag on it for each prerelease, and the tag `ver
 `.claude/tools/fixes.js` applied. `.claude/tools/sync-microsoft.js` does the comparing and the publishing. You run
 it, judge what it cannot, and see that new versions are tested.
 
-Read "How templates are made: 1.24.1 and later" in `MAINTAINERS.md` first. Run the tools from a clean
+Read "Sync with Microsoft" and "How the refs work" in `MAINTAINERS.md` first. Run the tools from a clean
 checkout of an up-to-date `main`; use a git worktree in `.claude/worktrees/` if the user's checkout is
 on another branch or has changes.
 
@@ -97,12 +97,16 @@ When `version/latest` moves on from 1.24.2, ask the user whether 1.24.2 should n
 On the same branch:
 
 1. `node .claude/tools/sync-microsoft.js --table` rewrites the version table in `README.md`.
-2. If a version was added, update the table of copies in `MAINTAINERS.md`. If `version/latest` moved or a
-   version has no fixes, correct "Fixed templates" in `README.md` and "Fixes" in `MAINTAINERS.md`.
-3. Record the test results in `.claude/test-results.md`.
-4. Open a pull request and merge it.
-5. Publish the fixes, if step 5 made any, as its last point says.
-6. Run `node .claude/tools/sync-microsoft.js --push` once more from the updated `main`. This writes the
+2. `node .claude/tools/fixes-doc.js` rewrites `docs/fixes.md`, the list of every fix of every version. It
+   changes when a version was added, also when the version has no fixes.
+3. If a version was added, update the table of copies in "Sync with Microsoft" in `MAINTAINERS.md`. If
+   `version/latest` moved or a version has no fixes, correct "Fixed templates" in `README.md` and "Fixes"
+   in `MAINTAINERS.md`.
+4. Record the test results in `.claude/test-results.md`.
+5. Open a pull request. Merging it needs the admin bypass, `gh pr merge --admin`, because nobody can
+   approve their own pull request: ask the user to merge it, or for a yes to do so.
+6. Publish the fixes, if step 5 made any, as its last point says.
+7. Run `node .claude/tools/sync-microsoft.js --push` once more from the updated `main`. This writes the
    test results into the READMEs of the branches.
 
 ## 7. Prove it
@@ -117,6 +121,7 @@ On the same branch:
   The `SPFx Version` column shows the version that the check reported for `version/latest`.
 - For a version that got fixes: the same command with `--spfx-version X.Y.Z` lists as many templates as
   Microsoft has, and `node .claude/tools/publish-version.js X.Y.Z` says it is in step.
+- `node .claude/tools/fixes-doc.js --check` says that `docs/fixes.md` is up to date.
 
 Report: which versions were new, which were confirmed unchanged, what `version/latest` holds, the test
 results of each new version, which got fixes and for what, and anything still waiting for a decision.

@@ -284,5 +284,5 @@ if (tested) p(`Every template was tested with npm and pnpm in ${tested}, on Linu
   + ' Newer releases of a dependency can change the result, so commit the lock file you get.');
 if (microsoft && fix) p('Apart from the changes above, the templates are copies of the ones Microsoft publishes in [SharePoint/spfx](https://github.com/SharePoint/spfx).');
 else if (microsoft) p('The templates are unchanged copies of the ones Microsoft publishes in [SharePoint/spfx](https://github.com/SharePoint/spfx).');
-else p(`How these templates were made, and where they differ from the generator's output, is in [MAINTAINERS.md](${REPO}/blob/main/MAINTAINERS.md).`);
+else p(`The original templates were made from the output of Microsoft's Yeoman generator, \`@microsoft/generator-sharepoint@${version}\`. How, and where they differ from that output, is in [docs/HowWeBuiltThis.md](${REPO}/blob/main/docs/HowWeBuiltThis.md).`);
 process.stdout.write(out.join('\n').replace(/\n{3,}/g, '\n\n').trimEnd() + '\n');
