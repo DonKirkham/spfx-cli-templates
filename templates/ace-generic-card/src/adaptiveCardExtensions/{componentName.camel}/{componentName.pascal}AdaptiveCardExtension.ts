@@ -11,8 +11,8 @@ export interface I<%= componentName.pascal %>AdaptiveCardExtensionProps {
 export interface I<%= componentName.pascal %>AdaptiveCardExtensionState {
 }
 
-const CARD_VIEW_REGISTRY_ID: string = '<%= componentName.allCaps %>_CARD_VIEW';
-export const QUICK_VIEW_REGISTRY_ID: string = '<%= componentName.allCaps %>_QUICK_VIEW';
+const CARD_VIEW_REGISTRY_ID: string = '<%= componentName.pascal %>_CARD_VIEW';
+export const QUICK_VIEW_REGISTRY_ID: string = '<%= componentName.pascal %>_QUICK_VIEW';
 
 export default class <%= componentName.pascal %>AdaptiveCardExtension extends BaseAdaptiveCardExtension<
   I<%= componentName.pascal %>AdaptiveCardExtensionProps,
@@ -33,7 +33,7 @@ export default class <%= componentName.pascal %>AdaptiveCardExtension extends Ba
 
   protected loadPropertyPaneResources(): Promise<void> {
     return import(
-      /* webpackChunkName: '<%= componentName.hyphen %>-property-pane'*/
+      /* webpackChunkName: '<%= componentName.pascal %>-property-pane'*/
       './<%= componentName.pascal %>PropertyPane'
     )
       .then(
