@@ -247,7 +247,9 @@ and the local server work. It is made on the version's branch, by pull request.
    version move to the new commit.
 7. **Add the fix to [docs/fixes.md](docs/fixes.md)**, in a pull request to `main`: the version's row in
    "By version", and the fix under "The fixes", with the same text as in the branch README. A fix that an
-   earlier version already has only needs its version range widened.
+   earlier version already has only needs its version range widened. Name a new fix after what goes
+   wrong without it, such as `install-scripts-error`, and end the heading with the install that it is
+   for: `(npm)`, `(pnpm)` or `(both)`.
 
 - **The same fault in several versions is one pull request per version.** Make the first, test it, then
   carry the commit over: `git cherry-pick` onto a branch off each other version, and test there too.

@@ -7,44 +7,44 @@ The **original templates** of a version are what Microsoft's generator created f
 - **The originals are still there:** the tag `version/X.Y.Z-original` is on them, for `--spfx-version X.Y.Z-original`.
 - **A file that is not named here is unchanged.**
 - **The README of each version branch has the same list for that version**, under "What was changed".
-- **The names below** are those the first fixes had in `fixes.js`, the file that applied them until 29 December 2026. [HowWeBuiltThis.md](HowWeBuiltThis.md#how-the-fixes-were-applied) describes it, and [MAINTAINERS.md](../MAINTAINERS.md#fixes) explains how a fix is made now. A new fix gets a name of the same kind.
+- **Each fix is named after what goes wrong without it**, which is what you see when you install or build the original templates. The name ends with the install that it is for: `(npm)`, `(pnpm)`, or `(both)` when the fault shows with either.
 
 ## By version
 
 | SPFx | Fixes |
 |---|---|
-| 1.25.0-beta.0 | [`install-scripts-error`](#install-scripts-error) |
+| 1.25.0-beta.0 | [`install-scripts-error`](#install-scripts-error-pnpm) (pnpm) |
 | 1.24.2 | none |
-| 1.24.1 | [`install-scripts-error`](#install-scripts-error) |
-| 1.24.0 | [`one-react`](#one-react), [`install-scripts-error`](#install-scripts-error) |
-| 1.22.0 to 1.23.2 | [`install-scripts-error`](#install-scripts-error) |
-| 1.21.0 to 1.21.1 | [`declare-fabric-core`](#declare-fabric-core), [`declare-lint-parser`](#declare-lint-parser), [`install-scripts-error`](#install-scripts-error) |
-| 1.18.0 to 1.20.0 | [`declare-fabric-core`](#declare-fabric-core), [`declare-lint-parser`](#declare-lint-parser) |
-| 1.17.2 to 1.17.4 | [`lint-typescript`](#lint-typescript), [`sax-1`](#sax-1), [`declare-fabric-core`](#declare-fabric-core) |
-| 1.17.0 to 1.17.1 | [`lint-typescript`](#lint-typescript), [`sax-1`](#sax-1), [`declare-fabric-core`](#declare-fabric-core), [`declare-component-base`](#declare-component-base), [`declare-fluentui-react`](#declare-fluentui-react) |
-| 1.16.0 to 1.16.1 | [`lint-typescript`](#lint-typescript), [`lint-eslint`](#lint-eslint), [`sax-1`](#sax-1), [`declare-fabric-core`](#declare-fabric-core), [`declare-component-base`](#declare-component-base), [`declare-fluentui-react`](#declare-fluentui-react) |
-| 1.15.2 | [`search-typings`](#search-typings), [`sax-1`](#sax-1), [`declare-fabric-core`](#declare-fabric-core), [`declare-component-base`](#declare-component-base) |
-| 1.15.0 | [`search-typings`](#search-typings), [`lint-typescript-listed`](#lint-typescript-listed), [`lint-eslint`](#lint-eslint), [`sax-1`](#sax-1), [`declare-fabric-core`](#declare-fabric-core), [`declare-component-base`](#declare-component-base) |
-| 1.14.0 | [`search-typings`](#search-typings), [`sax-1-node-14`](#sax-1-node-14), [`declare-fabric-core`](#declare-fabric-core), [`declare-component-base`](#declare-component-base) |
-| 1.13.0 to 1.13.1 | [`search-typings`](#search-typings), [`sax-1-node-14`](#sax-1-node-14), [`declare-fabric-core`](#declare-fabric-core) |
-| 1.12.1 | [`search-typings`](#search-typings), [`sax-1-node-14`](#sax-1-node-14), [`declare-fabric-core`](#declare-fabric-core), [`pnpm-flat`](#pnpm-flat) |
-| 1.12.0 | [`search-typings`](#search-typings), [`azure-for-node-12`](#azure-for-node-12), [`sax-1-node-12`](#sax-1-node-12), [`declare-fabric-core`](#declare-fabric-core), [`pnpm-flat`](#pnpm-flat) |
-| 1.11.0 | [`search-typings`](#search-typings), [`prop-types-for-old-typescript`](#prop-types-for-old-typescript), [`declare-fabric-core`](#declare-fabric-core), [`pnpm-flat`](#pnpm-flat) |
-| 1.9.1 to 1.10.0 | [`prop-types-for-old-typescript`](#prop-types-for-old-typescript), [`declare-fabric-core`](#declare-fabric-core), [`pnpm-flat`](#pnpm-flat) |
-| 1.8.2 | [`prop-types-for-old-typescript`](#prop-types-for-old-typescript), [`pnpm-flat`](#pnpm-flat) |
-| 1.8.1 | [`pnpm-flat`](#pnpm-flat) |
-| 1.8.0 | [`onprem-web-part-base`](#onprem-web-part-base), [`pnpm-flat`](#pnpm-flat) |
-| 1.5.0 to 1.7.1 | [`pnpm-flat`](#pnpm-flat) |
-| 1.4.1 | [`onprem-node-6`](#onprem-node-6), [`pnpm-flat`](#pnpm-flat) |
-| 1.3.2 to 1.4.0 | [`pnpm-flat`](#pnpm-flat) |
-| 1.3.1 | [`sp2016-react-types`](#sp2016-react-types), [`pnpm-flat`](#pnpm-flat) |
-| 1.3.0 | [`sp2016-react-types`](#sp2016-react-types), [`knockout-props-import`](#knockout-props-import), [`pnpm-flat`](#pnpm-flat) |
-| 1.1.0 to 1.2.0 | [`pnpm-flat`](#pnpm-flat) |
-| 1.0.0 to 1.0.2 | [`framework-packages`](#framework-packages), [`pnpm-flat`](#pnpm-flat) |
+| 1.24.1 | [`install-scripts-error`](#install-scripts-error-pnpm) (pnpm) |
+| 1.24.0 | [`duplicate-react-types`](#duplicate-react-types-pnpm) (pnpm), [`install-scripts-error`](#install-scripts-error-pnpm) (pnpm) |
+| 1.22.0 to 1.23.2 | [`install-scripts-error`](#install-scripts-error-pnpm) (pnpm) |
+| 1.21.0 to 1.21.1 | [`fabric-core-not-found`](#fabric-core-not-found-pnpm) (pnpm), [`lint-parser-not-found`](#lint-parser-not-found-pnpm) (pnpm), [`install-scripts-error`](#install-scripts-error-pnpm) (pnpm) |
+| 1.18.0 to 1.20.0 | [`fabric-core-not-found`](#fabric-core-not-found-pnpm) (pnpm), [`lint-parser-not-found`](#lint-parser-not-found-pnpm) (pnpm) |
+| 1.17.2 to 1.17.4 | [`lint-crash-typescript`](#lint-crash-typescript-npm) (npm), [`gulp-crash-sax`](#gulp-crash-sax-both) (both), [`fabric-core-not-found`](#fabric-core-not-found-pnpm) (pnpm) |
+| 1.17.0 to 1.17.1 | [`lint-crash-typescript`](#lint-crash-typescript-npm) (npm), [`gulp-crash-sax`](#gulp-crash-sax-both) (both), [`fabric-core-not-found`](#fabric-core-not-found-pnpm) (pnpm), [`component-base-not-found`](#component-base-not-found-pnpm) (pnpm), [`fluentui-react-not-found`](#fluentui-react-not-found-pnpm) (pnpm) |
+| 1.16.0 to 1.16.1 | [`lint-crash-typescript`](#lint-crash-typescript-npm) (npm), [`lint-crash-eslint`](#lint-crash-eslint-both) (both), [`gulp-crash-sax`](#gulp-crash-sax-both) (both), [`fabric-core-not-found`](#fabric-core-not-found-pnpm) (pnpm), [`component-base-not-found`](#component-base-not-found-pnpm) (pnpm), [`fluentui-react-not-found`](#fluentui-react-not-found-pnpm) (pnpm) |
+| 1.15.2 | [`search-types-not-found`](#search-types-not-found-both) (both), [`gulp-crash-sax`](#gulp-crash-sax-both) (both), [`fabric-core-not-found`](#fabric-core-not-found-pnpm) (pnpm), [`component-base-not-found`](#component-base-not-found-pnpm) (pnpm) |
+| 1.15.0 | [`search-types-not-found`](#search-types-not-found-both) (both), [`lint-crash-no-typescript`](#lint-crash-no-typescript-both) (both), [`lint-crash-eslint`](#lint-crash-eslint-both) (both), [`gulp-crash-sax`](#gulp-crash-sax-both) (both), [`fabric-core-not-found`](#fabric-core-not-found-pnpm) (pnpm), [`component-base-not-found`](#component-base-not-found-pnpm) (pnpm) |
+| 1.14.0 | [`search-types-not-found`](#search-types-not-found-both) (both), [`gulp-crash-sax-node-14`](#gulp-crash-sax-node-14-pnpm) (pnpm), [`fabric-core-not-found`](#fabric-core-not-found-pnpm) (pnpm), [`component-base-not-found`](#component-base-not-found-pnpm) (pnpm) |
+| 1.13.0 to 1.13.1 | [`search-types-not-found`](#search-types-not-found-both) (both), [`gulp-crash-sax-node-14`](#gulp-crash-sax-node-14-pnpm) (pnpm), [`fabric-core-not-found`](#fabric-core-not-found-pnpm) (pnpm) |
+| 1.12.1 | [`search-types-not-found`](#search-types-not-found-both) (both), [`gulp-crash-sax-node-14`](#gulp-crash-sax-node-14-pnpm) (pnpm), [`fabric-core-not-found`](#fabric-core-not-found-pnpm) (pnpm), [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
+| 1.12.0 | [`search-types-not-found`](#search-types-not-found-both) (both), [`gulp-crash-azure`](#gulp-crash-azure-both) (both), [`gulp-crash-sax-node-12`](#gulp-crash-sax-node-12-pnpm) (pnpm), [`fabric-core-not-found`](#fabric-core-not-found-pnpm) (pnpm), [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
+| 1.11.0 | [`search-types-not-found`](#search-types-not-found-both) (both), [`prop-types-unreadable`](#prop-types-unreadable-both) (both), [`fabric-core-not-found`](#fabric-core-not-found-pnpm) (pnpm), [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
+| 1.9.1 to 1.10.0 | [`prop-types-unreadable`](#prop-types-unreadable-both) (both), [`fabric-core-not-found`](#fabric-core-not-found-pnpm) (pnpm), [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
+| 1.8.2 | [`prop-types-unreadable`](#prop-types-unreadable-both) (both), [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
+| 1.8.1 | [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
+| 1.8.0 | [`property-pane-not-found`](#property-pane-not-found-both) (both), [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
+| 1.5.0 to 1.7.1 | [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
+| 1.4.1 | [`local-server-no-answer`](#local-server-no-answer-both) (both), [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
+| 1.3.2 to 1.4.0 | [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
+| 1.3.1 | [`react-types-unreadable`](#react-types-unreadable-both) (both), [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
+| 1.3.0 | [`react-types-unreadable`](#react-types-unreadable-both) (both), [`missing-import-file`](#missing-import-file-both) (both), [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
+| 1.1.0 to 1.2.0 | [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
+| 1.0.0 to 1.0.2 | [`framework-not-found`](#framework-not-found-both) (both), [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
 
 ## The fixes
 
-### sp2016-react-types
+### react-types-unreadable (both)
 
 The TypeScript version for SharePoint 2016 cannot read the `@types/react` that the generator listed. The version that the 1.3.2 generator lists is used.
 
@@ -59,7 +59,7 @@ In `package.json`:
 }
 ```
 
-### knockout-props-import
+### missing-import-file (both)
 
 The view model imported a file that the generator does not create. It now imports from the web part, as in 1.3.1.
 
@@ -71,7 +71,7 @@ In `src/webparts/{componentName.camel}/{componentName.pascal}ViewModel.ts`:
 +import { I<%= componentName.pascal %>WebPartProps } from './<%= componentName.pascal %>WebPart';
 ```
 
-### onprem-web-part-base
+### property-pane-not-found (both)
 
 The code imported from `@microsoft/sp-property-pane`, which does not exist for on-premises SharePoint, and the manifest had a property that its schema does not allow. The imports now come from `@microsoft/sp-webpart-base` and the property is gone, as in 1.8.1.
 
@@ -98,7 +98,7 @@ In `src/webparts/{componentName.camel}/{componentName.pascal}WebPart.manifest.js
 +  "requiresCustomScript": false,
 ```
 
-### onprem-node-6
+### local-server-no-answer (both)
 
 The project allowed Node 8, where the local server for SharePoint 2016 starts but does not answer. It now allows Node 6 only, as on later versions.
 
@@ -113,7 +113,7 @@ In `package.json`:
 }
 ```
 
-### framework-packages
+### framework-not-found (both)
 
 The project did not list the packages of its framework. The generator adds them with a separate install, which was skipped when the templates were made. They are now listed, in the versions that the generator installs.
 
@@ -146,7 +146,7 @@ In `package.json`:
 }
 ```
 
-### search-typings
+### search-types-not-found (both)
 
 The build could not find `BaseSearchQueryModifier`, `IQuery` and `SearchQueryScenario`. The typings file that `@microsoft/sp-search-extensibility` names in its `package.json` leaves them out, but the package has a second typings file with them. `tsconfig.json` now points TypeScript at that file. The code that runs is the same.
 
@@ -182,7 +182,7 @@ In `tsconfig.json`:
 +
 ```
 
-### one-react
+### duplicate-react-types (pnpm)
 
 **For pnpm.** The build failed because pnpm installed two copies of `@microsoft/sp-core-library`: one for the React 18 of the project and one for the React 17 that `@microsoft/sp-webpart-base` lists. TypeScript treats their types as different. Every package now gets the React version of the project.
 
@@ -195,7 +195,7 @@ overrides:
   react-dom: 18.3.1
 ```
 
-### lint-typescript
+### lint-crash-typescript (npm)
 
 **For npm.** Lint crashed. A nested `@rushstack/eslint-config` asks for a newer TypeScript than the project has, so npm 7 and later installed the newest TypeScript for it, which the lint plugin cannot use. An `overrides` entry gives it the TypeScript of the project, as pnpm does.
 
@@ -225,7 +225,7 @@ In `package.json`:
 }
 ```
 
-### lint-typescript-listed
+### lint-crash-no-typescript (both)
 
 Lint crashed. `@rushstack/eslint-config` accepts any newer TypeScript, and the project listed none, so the newest was installed, which the lint plugin cannot use. The project now lists the TypeScript of its compiler package, as the 1.15.2 templates do.
 
@@ -240,7 +240,7 @@ In `package.json`:
 }
 ```
 
-### lint-eslint
+### lint-crash-eslint (both)
 
 Lint crashed. The compiler package runs ESLint 8.7.0, but the project listed no `eslint`, so the newest 8.x was installed beside it, and its rules do not work in 8.7.0. The project now lists `eslint` 8.7.0, as the templates of 1.15.2 and 1.17 do.
 
@@ -256,7 +256,7 @@ In `package.json`:
 }
 ```
 
-### sax-1
+### gulp-crash-sax (both)
 
 `gulp` crashed before any task ran. `xml2js` accepts any `sax`, and `sax` 2 needs Node 22. Every package is given `sax` 1.8.1, which the other packages that use `sax` already had.
 
@@ -276,7 +276,7 @@ In `package.json`:
 }
 ```
 
-### sax-1-node-14
+### gulp-crash-sax-node-14 (pnpm)
 
 **For pnpm.** `gulp` crashed before any task ran. `xml2js` accepts any `sax`, and Node 14 cannot read the code of `sax` 2. Every package is given `sax` 1.8.1, the version that npm chooses.
 
@@ -294,7 +294,7 @@ In `package.json`:
 }
 ```
 
-### azure-for-node-12
+### gulp-crash-azure (both)
 
 `gulp` crashed before any task ran. The build tools accept any 1.x of three Azure packages, and their newer releases do not run on Node 12. They are held at the versions from the time of this SPFx version. They are listed in `dependencies` because npm 6 has no `overrides`.
 
@@ -318,7 +318,7 @@ In `package.json`:
 }
 ```
 
-### sax-1-node-12
+### gulp-crash-sax-node-12 (pnpm)
 
 **For pnpm.** `gulp` crashed before any task ran. `xml2js` accepts any `sax`, and Node 12 cannot read the code of `sax` 2. Every package is given `sax` 1.8.1, the version that npm chooses.
 
@@ -335,7 +335,7 @@ In `package.json`:
 }
 ```
 
-### prop-types-for-old-typescript
+### prop-types-unreadable (both)
 
 The build failed in `@types/prop-types`. `@types/react` accepts any version of it, and from 15.7.11 on it uses syntax that the TypeScript of this SPFx version cannot read. It is held at 15.7.3. It is listed in `dependencies` because npm 6 has no `overrides`, and there it must not be in `devDependencies`.
 
@@ -357,7 +357,7 @@ In `package.json`:
 }
 ```
 
-### declare-fabric-core
+### fabric-core-not-found (pnpm)
 
 **For pnpm.** The sass step could not find `office-ui-fabric-core`. The style sheet imports it through `@microsoft/sp-office-ui-fabric-core`, and pnpm only puts listed packages at the top level. It is now listed, in the version that package uses.
 
@@ -384,7 +384,7 @@ In `package.json`:
 }
 ```
 
-### declare-component-base
+### component-base-not-found (pnpm)
 
 **For pnpm.** The build could not find `@microsoft/sp-component-base`. The web part imports a type from it, and pnpm only puts listed packages at the top level. It is now listed, as the 1.17.2 generator does.
 
@@ -399,7 +399,7 @@ In `package.json`:
 }
 ```
 
-### declare-fluentui-react
+### fluentui-react-not-found (pnpm)
 
 **For pnpm.** The sass step could not find `@fluentui/react`. The style sheet imports it, and pnpm only puts listed packages at the top level. It is now listed, as the 1.17.2 generator does.
 
@@ -414,7 +414,7 @@ In `package.json`:
 }
 ```
 
-### declare-lint-parser
+### lint-parser-not-found (pnpm)
 
 **For pnpm.** Lint could not check any file. `.eslintrc.js` names `@typescript-eslint/parser`, which the project did not list. pnpm does not put it at the top level, so `gulp serve` reported an error. It is now listed, in the version that `@microsoft/eslint-config-spfx` uses.
 
@@ -451,7 +451,7 @@ In `package.json`:
 }
 ```
 
-### install-scripts-error
+### install-scripts-error (pnpm)
 
 **For pnpm.** `pnpm install` ended with an error. pnpm 11 stops when a dependency has an install script that nobody has allowed or refused. The scripts of the packages below only print a message, so `pnpm-workspace.yaml` tells pnpm not to run them. Other packages are still checked.
 
@@ -482,7 +482,7 @@ allowBuilds:
   swiper: false
 ```
 
-### pnpm-flat
+### packages-not-found (pnpm)
 
 **For pnpm.** The build could not find packages such as `typescript`. The build tools of this SPFx version expect every package at the top level of `node_modules`, where npm puts them. An `.npmrc` file tells pnpm to do the same. npm ignores the setting.
 

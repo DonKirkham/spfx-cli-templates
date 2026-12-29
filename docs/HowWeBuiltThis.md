@@ -174,7 +174,8 @@ version, plus the fixes that a data file on `main` listed for it.
 
 - **`fixes.js` held every fix as data:** the versions and templates it applied to, the package managers
   it was for, the reason shown to users, and the change (keys in `package.json`, lines in a settings
-  file, or a text edit). One entry could cover many versions: `pnpm-flat` covered 26.
+  file, or a text edit). One entry could cover many versions: `pnpm-flat`, which [fixes.md](fixes.md#packages-not-found-pnpm) now calls
+  `packages-not-found`, covered 26.
 - **`apply-fixes.js`** applied them to a folder of original templates, and **`verify-fix.js`** proved that
   fixed templates were the originals plus the listed fixes, and nothing else.
 - **`publish-version.js`** built a branch from the two and pushed it, with a README whose "What was
