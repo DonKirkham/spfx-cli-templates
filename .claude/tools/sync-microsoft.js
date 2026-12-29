@@ -34,13 +34,13 @@ const accepted = values('accept-changed');
 const upstream = values('upstream')[0] || 'https://github.com/SharePoint/spfx';
 const remote = values('remote')[0] || 'origin';
 const REPO = 'https://github.com/DonKirkham/spfx-cli-templates';
-const FIRST = '1.24.1'; // older versions come from the Yeoman generator, not from Microsoft's repo
+const FIRST = '1.24.1'; // Microsoft's repo has no templates for an older version: those come from the Yeoman generator
 // Versions whose copy of Microsoft's templates is kept apart, under another prefix than version/: the
 // branch spfx/X.Y.Z and the tag spfx/X.Y.Z-original. The tool compares, adds and updates them there,
-// and leaves version/X.Y.Z alone, so that branch can hold other templates for the version: those
-// made from the Yeoman generator. No tag such as version/latest is ever put on a copy kept apart.
-// Temporary: when SPFx 1.25.0 is released, empty this list, set FIRST to '1.25.0' and delete the
-// spfx/ branches and tags. See "Microsoft's 1.24.1 and 1.24.2, kept apart" in MAINTAINERS.md.
+// and leaves version/X.Y.Z alone: that branch holds the templates made from the Yeoman generator, which
+// are the published ones for these versions. No tag such as version/latest is ever put on a copy kept
+// apart. Temporary: when SPFx 1.25.0 is released, empty this list, set FIRST to '1.25.0' and delete
+// the spfx/ branches and tags. See "Microsoft's 1.24.1 and 1.24.2, kept apart" in MAINTAINERS.md.
 const APART = { '1.24.1': 'spfx', '1.24.2': 'spfx' };
 const PREFIXES = ['version', ...new Set(Object.values(APART))];
 // A tag's name in the lists below: bare under version/, with its prefix under another.

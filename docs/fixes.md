@@ -2,7 +2,7 @@
 
 Every change that a version branch has made to its original templates, for all versions. It is kept by hand: when a fix is merged into a version branch, it is added here, on `main`. The README of the branch has the same text, under "What was changed".
 
-The **original templates** of a version are what Microsoft's generator created for it (before 1.24.1) or what Microsoft published (1.24.1 and later). A version branch holds them with the fixes below applied: the smallest changes that make a plain `npm install` or `pnpm install`, the build and the local server work.
+The **original templates** of a version are what Microsoft's generator created for it (1.24.2 and older) or what Microsoft published (1.25.0 and later, prereleases included). A version branch holds them with the fixes below applied: the smallest changes that make a plain `npm install` or `pnpm install`, the build and the local server work.
 
 - **The originals are still there:** the tag `version/X.Y.Z-original` is on them, for `--spfx-version X.Y.Z-original`.
 - **A file that is not named here is unchanged.**
@@ -14,9 +14,8 @@ The **original templates** of a version are what Microsoft's generator created f
 | SPFx | Fixes |
 |---|---|
 | 1.25.0-beta.0 | [`install-scripts-error`](#install-scripts-error-pnpm) (pnpm) |
-| 1.24.2 | none |
-| 1.24.1 | [`install-scripts-error`](#install-scripts-error-pnpm) (pnpm) |
-| 1.24.0 | [`duplicate-react-types`](#duplicate-react-types-pnpm) (pnpm), [`install-scripts-error`](#install-scripts-error-pnpm) (pnpm) |
+| 1.24.2 | [`install-scripts-error`](#install-scripts-error-pnpm) (pnpm) |
+| 1.24.0 to 1.24.1 | [`duplicate-react-types`](#duplicate-react-types-pnpm) (pnpm), [`install-scripts-error`](#install-scripts-error-pnpm) (pnpm) |
 | 1.22.0 to 1.23.2 | [`install-scripts-error`](#install-scripts-error-pnpm) (pnpm) |
 | 1.21.0 to 1.21.1 | [`fabric-core-not-found`](#fabric-core-not-found-pnpm) (pnpm), [`lint-parser-not-found`](#lint-parser-not-found-pnpm) (pnpm), [`install-scripts-error`](#install-scripts-error-pnpm) (pnpm) |
 | 1.18.0 to 1.20.0 | [`fabric-core-not-found`](#fabric-core-not-found-pnpm) (pnpm), [`lint-parser-not-found`](#lint-parser-not-found-pnpm) (pnpm) |
@@ -186,7 +185,9 @@ In `tsconfig.json`:
 
 **For pnpm.** The build failed because pnpm installed two copies of `@microsoft/sp-core-library`: one for the React 18 of the project and one for the React 17 that `@microsoft/sp-webpart-base` lists. TypeScript treats their types as different. Every package now gets the React version of the project.
 
-- **1.24.0:** `webpart-react`
+- **1.24.0 to 1.24.1:** `webpart-react`
+
+1.24.2 does not need it: its `webpart-react` builds with pnpm as the generator creates it.
 
 In `pnpm-workspace.yaml`:
 ```yaml
@@ -472,8 +473,7 @@ allowBuilds:
   es5-ext: false
 ```
 
-- **1.22.0 to 1.24.0:** `ace-data-visualization`, `ace-generic-card`, `ace-search-card`
-- **1.24.1:** `ace-data-visualization`, `ace-generic-card`, `ace-generic-image-card`, `ace-generic-primarytext-card`, `ace-search-card`
+- **1.22.0 to 1.24.2:** `ace-data-visualization`, `ace-generic-card`, `ace-search-card`
 - **1.25.0-beta.0:** `ace-data-visualization`, `ace-generic-card`, `ace-generic-image-card`, `ace-generic-primarytext-card`, `ace-search-card`
 
 In `pnpm-workspace.yaml`:

@@ -478,6 +478,40 @@ These have no fixes, by decision. `version/latest` holds the templates of 1.24.2
 | pnpm 11 on Node 26, `pnpm install "--config.strict-dep-builds=false"` | `ace-generic-card` | passes: install, build, serve |
 | pnpm 11 on Node 26, with the change that the other versions got (`pnpm-workspace.yaml` in the five `ace-` templates) | all 20 | 20/20; npm on the five changed templates: 5/5. Not published |
 
+## 1.24.1 and 1.24.2 from the generator
+
+On 29 December 2026 the templates of 1.24.1 and 1.24.2 were made from the Yeoman generator, and
+replaced the copies of Microsoft's CLI templates on `version/1.24.1` and `version/1.24.2`. The rows
+for 1.24.1 and 1.24.2 above are about Microsoft's copies, which are now on `spfx/1.24.1` and
+`spfx/1.24.2`. These are the results for the generator's templates, 18 per version, on Node 26 with
+npm 11.21.3 and pnpm 11.29.1, from empty caches. 1.24.0 was run again beside them: its templates are
+those of December, and the results are the same.
+
+| Test | 1.24.0 | 1.24.1 | 1.24.2 |
+|---|---|---|---|
+| Round 1: `spfx create` against the generator, two sets of inputs | 36/36 | 36/36 | 36/36 |
+| Original templates, npm, plain install | 18/18 | 18/18 | 18/18 |
+| Original templates, pnpm, plain install | 14/18 | 14/18 | 15/18 |
+| Fixed templates, pnpm, plain install | 18/18 | 18/18 | 18/18 |
+| Examples: the committed `examples/` are what the templates give | not on the branch | 18/18 | 18/18 |
+
+- **The failures with pnpm on the original templates:** the three `ace-` templates stop at install on
+  the install script of `swiper` (`ERR_PNPM_IGNORED_BUILDS`), on all three versions. `webpart-react`
+  fails to build on 1.24.0 and 1.24.1 (TS2416: two copies of `@microsoft/sp-core-library`, for React 17
+  and 18). On 1.24.2 it builds.
+- **The fixes:** `pnpm-workspace.yaml` with `allowBuilds: swiper: false` in the three `ace-` templates,
+  and with React 18.3.1 overrides in `webpart-react` on 1.24.0 and 1.24.1.
+- **npm was not run again on the fixed templates.** The fixes only add `pnpm-workspace.yaml`, which npm
+  does not read.
+- **The install options in the READMEs of the `-original` tags,** on the original templates with
+  pnpm 11: `--config.strict-dep-builds=false` on the three `ace-` templates passes on 1.24.1 (3/3) and
+  on 1.24.2 (3/3). The hoisted layout for `webpart-react` on 1.24.1
+  passes when it is used as the README says, `pnpm install "--config.node-linker=hoisted"` and then
+  `npm run build`. With `pnpm run build`, which `build-test.js` uses, it fails as without the option,
+  because pnpm installs again without it. The local server was not started in that check.
+- **The npm runs took 5 to 14 minutes per template to install**, because three ran side by side with
+  three pnpm runs. `build-test.js` now lets one run work at a time and installs without the audit.
+
 ## Other tests
 
 Smaller tests that decided how a fix was made, or that checked a README.

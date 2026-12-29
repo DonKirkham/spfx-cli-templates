@@ -1,6 +1,6 @@
 # How we built this
 
-How the templates for SPFx 1.0.0 to 1.24.0 were made from Microsoft's Yeoman generator, and how the first
+How the templates for SPFx 1.0.0 to 1.24.2 were made from Microsoft's Yeoman generator, and how the first
 fixes were put on every version, in December 2026. This is a record. The work is finished, and the tools
 that did it are no longer in the repo. For the work that goes on, see [MAINTAINERS.md](../MAINTAINERS.md).
 
@@ -15,12 +15,18 @@ that did it are no longer in the repo. For the work that goes on, see [MAINTAINE
 
 ## Why there were two ways to make templates
 
-- **1.24.1 and later:** Microsoft publishes templates for `@microsoft/spfx-cli` in
+- **1.25.0 and later:** Microsoft publishes templates for `@microsoft/spfx-cli` in
   [SharePoint/spfx](https://github.com/SharePoint/spfx). This repo copies them. That goes on, and
   [MAINTAINERS.md](../MAINTAINERS.md#sync-with-microsoft) describes it.
-- **Before 1.24.1:** Microsoft has no such templates. Its scaffolding tool for those versions is the
-  Yeoman generator, `@microsoft/generator-sharepoint`. The templates here were derived from what each
-  version of that generator creates, so that `spfx create` gives the same project.
+- **1.24.2 and older:** Microsoft's scaffolding tool for those versions is the Yeoman generator,
+  `@microsoft/generator-sharepoint`. The templates here were derived from what each version of that
+  generator creates, so that `spfx create` gives the same project.
+- **1.24.1 and 1.24.2 have both.** Microsoft's repo has CLI templates for them as well, and until
+  29 December 2026 this repo published those. They differ from what the generator creates: React 17
+  and ESLint 8 where the generator has React 18 and ESLint 9, and two more card templates. The CLI is
+  not released before 1.25.0, so the generator's are the ones published here, made in the last run of
+  the tools below. Microsoft's are kept on `spfx/` branches for a while:
+  [MAINTAINERS.md](../MAINTAINERS.md#microsofts-1241-and-1242-kept-apart).
 
 Either way, the result is the **original templates** of a version. The tag `version/X.Y.Z-original` is on
 them. The fixes that a version branch carries on top are a separate matter: see [fixes.md](fixes.md).
@@ -71,6 +77,10 @@ git show 2e1c1c6b:.claude/agents/yo-to-templates.md
 At that commit `inputs.js` had both sets of inputs and `lib.js` the helpers that the three tools shared.
 To make the templates of an old version again, check that commit out in a worktree and run the tools
 from there.
+
+**1.24.1 and 1.24.2 were made last**, on 29 December 2026, with those tools at that commit. `matrix.js`
+has no entry for them there: each was given a copy of the entry for 1.24.0, which has the same Node
+range, options and 18 templates. All 36 comparisons of each version matched the generator.
 
 The same commit has the tools that applied the fixes, which were removed with them: `fixes.js`,
 `apply-fixes.js`, `verify-fix.js` and `publish-version.js`. See
@@ -142,7 +152,7 @@ minimums there (6.9.1, 8.9.4, 10.13.0) were chosen here.
 
 **1.24.0** depends on the `1.24.0-rc.0` packages. That is what its generator wrote, not a change.
 
-**1.24.1 and later** have no such changes. They are exact copies of Microsoft's templates, plus
+**1.25.0 and later** have no such changes. They are exact copies of Microsoft's templates, plus
 Microsoft's `LICENSE` file in `templates/`.
 
 ## Faults in the original templates
