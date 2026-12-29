@@ -107,7 +107,8 @@ On a branch off `main`:
 2. If a version was added, update the table of copies in "Sync with Microsoft" in `MAINTAINERS.md`. If
    `version/latest` moved or a version has no fixes, correct "Fixed templates" in `README.md` and "Fixes"
    in `MAINTAINERS.md`.
-3. Record the test results in `.claude/test-results.md`.
+3. Record the test results in `.claude/test-results.md`, and add every fix that was merged to
+   `docs/fixes.md`: the version's row in "By version", and the fix under "The fixes".
 4. Open a pull request. It needs the admin bypass to merge, as in step 5.
 
 ## 7. Prove it

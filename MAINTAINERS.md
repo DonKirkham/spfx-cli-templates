@@ -142,8 +142,8 @@ version:
 6. **Move the tags.** After the pull request is merged, `sync-microsoft.js --push` puts `version/latest`
    and the other tags on the new tip of the branch.
 7. **Update `main`**, in one pull request: the results in
-   [.claude/test-results.md](.claude/test-results.md), the version table in `README.md`
-   (`sync-microsoft.js --table`), and the table of copies above.
+   [.claude/test-results.md](.claude/test-results.md), the fixes in [docs/fixes.md](docs/fixes.md), the
+   version table in `README.md` (`sync-microsoft.js --table`), and the table of copies above.
 8. **Prove it.** `sync-microsoft.js` ends with `In step with Microsoft.`, and
    `spfx list-templates --template-url https://github.com/DonKirkham/spfx-cli-templates` shows the
    version that `version/latest` is on.
@@ -208,8 +208,8 @@ A fix is the smallest change to a template that makes a plain `npm install` and 
 and the local server work. It is made on the version's branch, by pull request.
 
 - **The README of each branch lists the changes of that version**, under "What was changed".
-- **[docs/fixes.md](docs/fixes.md) lists the fixes made up to 29 December 2026**, for all versions. It
-  is a record: those fixes were applied by a tool that is no longer used, and later ones are not added.
+- **[docs/fixes.md](docs/fixes.md) lists the fixes of all versions in one place.** It is kept by hand:
+  every fix that is merged into a version branch is added to it, on `main`.
 - **The one exception is 1.24.2**, the version that `version/latest` is on. It has no fixes, by decision
   of the owner, so its README gives an install option for pnpm instead. Ask before fixing it, and
   before fixing any later version that `version/latest` is on.
@@ -241,6 +241,9 @@ and the local server work. It is made on the version's branch, by pull request.
    `gh pr create --base version/1.24.3`.
 6. **After it is merged, run `node .claude/tools/sync-microsoft.js --push`**, so that the tags on that
    version move to the new commit.
+7. **Add the fix to [docs/fixes.md](docs/fixes.md)**, in a pull request to `main`: the version's row in
+   "By version", and the fix under "The fixes", with the same text as in the branch README. A fix that an
+   earlier version already has only needs its version range widened.
 
 - **The same fault in several versions is one pull request per version.** Make the first, test it, then
   carry the commit over: `git cherry-pick` onto a branch off each other version, and test there too.
@@ -420,7 +423,7 @@ README's commands have `--spfx-version X.Y.Z`.
 | `README.md` on `main` | hand, but for the version table | editing it; `sync-microsoft.js --table` for the table |
 | `README.md` on a version branch | `branch-readme.js` once, when the version is added; then by hand | a pull request against the branch |
 | `MAINTAINERS.md` | hand | editing it |
-| [docs/fixes.md](docs/fixes.md) | a tool that is gone | It is a record: only to correct it. |
+| [docs/fixes.md](docs/fixes.md) | a tool at first; now by hand | adding each fix that is merged into a version branch |
 | [docs/HowWeBuiltThis.md](docs/HowWeBuiltThis.md) | hand | It is a record: only to correct it. |
 | [.claude/test-results.md](.claude/test-results.md) | hand | adding the results of each test |
 

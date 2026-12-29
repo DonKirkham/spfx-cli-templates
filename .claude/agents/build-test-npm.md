@@ -103,7 +103,7 @@ symptom: the package and version that broke, and the first error with its file a
 
 - **Compare with what is already known.** The version's `README.md` has the install
   command that worked and the known problems, and lists the changes that the version carries under "What was changed"
-  ([docs/fixes.md](../../docs/fixes.md) has those of every version up to December 2026). A failure
+  ([docs/fixes.md](../../docs/fixes.md) has those of every version). A failure
   that matches one is not new: say so.
 - **Same failure in every template** points at the toolchain or a shared dependency. Find it once
   and say that it applies to all.
