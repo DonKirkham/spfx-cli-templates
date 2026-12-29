@@ -32,6 +32,10 @@ spfx create --local-source spfx-cli-templates/templates --template webpart-react
 - `webpart-noframework`
 - `webpart-react`
 
+## Examples
+
+`examples/` has the project that each template gives, one folder per template, as Microsoft's repo has. They were created with the inputs of Microsoft's own template test, and with `SPFX_CI_MODE=1`, so that the GUIDs are the same on every run. A change to a template shows up there as a change to a project.
+
 ## Where they come from
 
 Each template was made from two runs of the generator with unrelated answers, and then checked: `spfx create` with the same answers gives the generator's files, byte for byte, but for the GUIDs and `.yo-rc.json`. [docs/HowWeBuiltThis.md](https://github.com/DonKirkham/spfx-cli-templates/blob/main/docs/HowWeBuiltThis.md) describes the method.
