@@ -13,12 +13,12 @@ The **original templates** of a version are what Microsoft's generator created f
 
 | SPFx | Fixes |
 |---|---|
-| 1.25.0-beta.0 | [`refuse-install-scripts`](#refuse-install-scripts) |
+| 1.25.0-beta.0 | [`install-scripts-error`](#install-scripts-error) |
 | 1.24.2 | none |
-| 1.24.1 | [`refuse-install-scripts`](#refuse-install-scripts) |
-| 1.24.0 | [`one-react`](#one-react), [`refuse-install-scripts`](#refuse-install-scripts) |
-| 1.22.0 to 1.23.2 | [`refuse-install-scripts`](#refuse-install-scripts) |
-| 1.21.0 to 1.21.1 | [`declare-fabric-core`](#declare-fabric-core), [`declare-lint-parser`](#declare-lint-parser), [`refuse-install-scripts`](#refuse-install-scripts) |
+| 1.24.1 | [`install-scripts-error`](#install-scripts-error) |
+| 1.24.0 | [`one-react`](#one-react), [`install-scripts-error`](#install-scripts-error) |
+| 1.22.0 to 1.23.2 | [`install-scripts-error`](#install-scripts-error) |
+| 1.21.0 to 1.21.1 | [`declare-fabric-core`](#declare-fabric-core), [`declare-lint-parser`](#declare-lint-parser), [`install-scripts-error`](#install-scripts-error) |
 | 1.18.0 to 1.20.0 | [`declare-fabric-core`](#declare-fabric-core), [`declare-lint-parser`](#declare-lint-parser) |
 | 1.17.2 to 1.17.4 | [`lint-typescript`](#lint-typescript), [`sax-1`](#sax-1), [`declare-fabric-core`](#declare-fabric-core) |
 | 1.17.0 to 1.17.1 | [`lint-typescript`](#lint-typescript), [`sax-1`](#sax-1), [`declare-fabric-core`](#declare-fabric-core), [`declare-component-base`](#declare-component-base), [`declare-fluentui-react`](#declare-fluentui-react) |
@@ -451,7 +451,7 @@ In `package.json`:
 }
 ```
 
-### refuse-install-scripts
+### install-scripts-error
 
 **For pnpm.** `pnpm install` ended with an error. pnpm 11 stops when a dependency has an install script that nobody has allowed or refused. The scripts of the packages below only print a message, so `pnpm-workspace.yaml` tells pnpm not to run them. Other packages are still checked.
 
