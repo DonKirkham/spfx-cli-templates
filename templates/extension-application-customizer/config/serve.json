@@ -14,7 +14,7 @@
         }
       }
     },
-    "<%= componentName.camel %>ApplicationCustomizer": {
+    "<%= componentName.camel %>": {
       "pageUrl": "https://{tenantDomain}/SitePages/myPage.aspx",
       "customActions": {
         "<%= componentId %>": {

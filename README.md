@@ -2,14 +2,12 @@
 
 Templates for creating SharePoint Framework 1.24.1 projects with [`@microsoft/spfx-cli`](https://www.npmjs.com/package/@microsoft/spfx-cli). For other versions, see the [main branch](https://github.com/DonKirkham/spfx-cli-templates).
 
-These templates are changed from Microsoft's templates so that a plain `npm install` or `pnpm install` works. See [What was changed](#what-was-changed).
+These templates are changed from what Microsoft's generator creates so that a plain `npm install` or `pnpm install` works. See [What was changed](#what-was-changed).
 
 ## Templates
 
 - `ace-data-visualization`
 - `ace-generic-card`
-- `ace-generic-image-card`
-- `ace-generic-primarytext-card`
 - `ace-search-card`
 - `copilot-component-minimal`
 - `copilot-component-noframework`
@@ -85,9 +83,20 @@ npm start
 
 ## What was changed
 
-Compared with Microsoft's templates. A file that is not named here is unchanged. The changes are kept in [`fixes.js`](https://github.com/DonKirkham/spfx-cli-templates/blob/main/.claude/tools/fixes.js). The templates without these changes are at the tag [version/1.24.1-original](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.24.1-original): use `--spfx-version 1.24.1-original`.
+Compared with what Microsoft's generator creates. A file that is not named here is unchanged. The templates without these changes are at the tag [version/1.24.1-original](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.24.1-original): use `--spfx-version 1.24.1-original`.
 
-**`ace-data-visualization`, `ace-generic-card`, `ace-generic-image-card`, `ace-generic-primarytext-card`, `ace-search-card`**, for pnpm
+**`webpart-react`**, for pnpm
+
+The build failed because pnpm installed two copies of `@microsoft/sp-core-library`: one for the React 18 of the project and one for the React 17 that `@microsoft/sp-webpart-base` lists. TypeScript treats their types as different. Every package now gets the React version of the project.
+
+In `pnpm-workspace.yaml`:
+```yaml
+overrides:
+  react: 18.3.1
+  react-dom: 18.3.1
+```
+
+**`ace-data-visualization`, `ace-generic-card`, `ace-search-card`**, for pnpm
 
 `pnpm install` ended with an error. pnpm 11 stops when a dependency has an install script that nobody has allowed or refused. The scripts of the packages below only print a message, so `pnpm-workspace.yaml` tells pnpm not to run them. Other packages are still checked.
 
@@ -97,10 +106,14 @@ allowBuilds:
   swiper: false
 ```
 
-Not changed: `copilot-component-minimal`, `copilot-component-noframework`, `copilot-component-react`, `extension-application-customizer`, `extension-fieldcustomizer-minimal`, `extension-fieldcustomizer-noframework`, `extension-fieldcustomizer-react`, `extension-formcustomizer-noframework`, `extension-formcustomizer-react`, `extension-listviewcommandset`, `extension-search-query-modifier`, `library`, `webpart-minimal`, `webpart-noframework`, `webpart-react`.
+Not changed: `copilot-component-minimal`, `copilot-component-noframework`, `copilot-component-react`, `extension-application-customizer`, `extension-fieldcustomizer-minimal`, `extension-fieldcustomizer-noframework`, `extension-fieldcustomizer-react`, `extension-formcustomizer-noframework`, `extension-formcustomizer-react`, `extension-listviewcommandset`, `extension-search-query-modifier`, `library`, `webpart-minimal`, `webpart-noframework`.
+
+## Examples
+
+`examples/` has the project that each template gives, one folder per template, as Microsoft's repo has. They were created with the inputs of Microsoft's own template test, and with `SPFX_CI_MODE=1`, so that the GUIDs are the same on every run. A change to a template shows up there as a change to a project.
 
 ## How this was tested
 
 Every template was tested with npm and pnpm in December 2026, on Linux: created, installed, built and served. Newer releases of a dependency can change the result, so commit the lock file you get.
 
-Apart from the changes above, the templates are copies of the ones Microsoft publishes in [SharePoint/spfx](https://github.com/SharePoint/spfx).
+How these templates were made, and where they differ from the generator's output, is in [MAINTAINERS.md](https://github.com/DonKirkham/spfx-cli-templates/blob/main/MAINTAINERS.md).

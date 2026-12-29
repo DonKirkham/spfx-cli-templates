@@ -1,5 +1,4 @@
 declare interface I<%= componentName.pascal %>FieldCustomizerStrings {
-  Title: string;
 }
 
 declare module '<%= componentName.pascal %>FieldCustomizerStrings' {

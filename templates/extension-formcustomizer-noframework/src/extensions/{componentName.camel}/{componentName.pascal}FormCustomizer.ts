@@ -16,6 +16,7 @@ export interface I<%= componentName.pascal %>FormCustomizerProperties {
 }
 
 const LOG_SOURCE: string = '<%= componentName.pascal %>FormCustomizer';
+
 export default class <%= componentName.pascal %>FormCustomizer
   extends BaseFormCustomizer<I<%= componentName.pascal %>FormCustomizerProperties> {
 
@@ -29,32 +30,19 @@ export default class <%= componentName.pascal %>FormCustomizer
 
   public render(): void {
     // Use this method to perform your custom rendering.
-    const container = this.domElement.appendChild(document.createElement('div'));
-    container.className = styles.<%= componentName.camel %>;
-
-    this._saveButton = container.appendChild(document.createElement('button'));
-    this._saveButton.textContent = 'Save';
-    this._saveButton.addEventListener('click', this._onSave);
-
-    this._closeButton = container.appendChild(document.createElement('button'));
-    this._closeButton.textContent = 'Close';
-    this._closeButton.addEventListener('click', this._onClose);
+    this.domElement.innerHTML = `<div class="${ styles.<%= componentName.camel %> }"></div>`;
   }
 
   public onDispose(): void {
     // This method should be used to free any resources that were allocated during rendering.
-    this._saveButton?.removeEventListener('click', this._onSave);
-    this._closeButton?.removeEventListener('click', this._onClose);
     super.onDispose();
   }
 
-  private _saveButton: HTMLButtonElement | undefined;
-  private _closeButton: HTMLButtonElement | undefined;
-
   /**
-   * Use the methods below to handle the save and close events.
-   * Please note that formSaved() MUST be called when a form is saved, and formClosed() when it is closed.
+   * The commented code below is an example of how to handle the save and close events.
+   * Please note that formSaved method MUST be called when a form is saved or closed.
    */
+  /*
   private _onSave = (): void => {
     // TODO: Add your custom save logic here.
 
@@ -68,4 +56,5 @@ export default class <%= componentName.pascal %>FormCustomizer
     // You MUST call this.formClosed() after you close the form.
     this.formClosed();
   }
+  */
 }

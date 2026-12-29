@@ -6,18 +6,13 @@
 !/dist/**
 !/EULA/**
 !/lib/**
-!/lib-*/**
 !ThirdPartyNotice.txt
 
 # Ignore certain files in the above folders
 /dist/*.stats.*
-/dist/**/*.map
-/lib/**/*.map
-/lib/**/*.test.*
+/dist/**/*.js.map
+/lib/**/*.js.map
 /lib/**/test/**
-/lib-*/**/*.map
-/lib-*/**/*.test.*
-/lib-*/**/test/**
 
 # NOTE: These don't need to be specified, because NPM includes them automatically.
 #
@@ -25,8 +20,3 @@
 # README (and its variants)
 # CHANGELOG (and its variants)
 # LICENSE / LICENCE
-
-## Project specific definitions
-# -----------------------------
-/lib/**/integration-test/**
-/lib/scripts/**

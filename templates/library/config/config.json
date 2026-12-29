@@ -5,7 +5,7 @@
     "<%= componentName.hyphen %>-library": {
       "components": [
         {
-          "entrypoint": "./lib/libraries/<%= componentName.camel %>/<%= componentName.pascal %>Library.js",
+          "entrypoint": "./lib/index.js",
           "manifest": "./src/libraries/<%= componentName.camel %>/<%= componentName.pascal %>Library.manifest.json"
         }
       ]

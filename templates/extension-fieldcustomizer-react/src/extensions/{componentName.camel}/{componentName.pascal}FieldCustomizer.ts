@@ -1,5 +1,5 @@
 import * as React from 'react';
-import * as ReactDOM from 'react-dom';
+import { createRoot, type Root } from 'react-dom/client';
 
 import { Log } from '@microsoft/sp-core-library';
 import {
@@ -25,6 +25,8 @@ const LOG_SOURCE: string = '<%= componentName.pascal %>FieldCustomizer';
 export default class <%= componentName.pascal %>FieldCustomizer
   extends BaseFieldCustomizer<I<%= componentName.pascal %>FieldCustomizerProperties> {
 
+  private _roots: WeakMap<HTMLElement, Root> = new WeakMap();
+
   public onInit(): Promise<void> {
     // Add your custom initialization to this method.  The framework will wait
     // for the returned promise to resolve before firing any BaseFieldCustomizer events.
@@ -41,14 +43,24 @@ export default class <%= componentName.pascal %>FieldCustomizer
     const <%= componentName.camel %>: React.ReactElement<I<%= componentName.pascal %>Props> =
       React.createElement(<%= componentName.pascal %>, { text } as I<%= componentName.pascal %>Props);
 
-    ReactDOM.render(<%= componentName.camel %>, event.domElement);
+    let root: Root | undefined = this._roots.get(event.domElement);
+    if (!root) {
+      root = createRoot(event.domElement);
+      this._roots.set(event.domElement, root);
+    }
+
+    root.render(<%= componentName.camel %>);
   }
 
   public onDisposeCell(event: IFieldCustomizerCellEventParameters): void {
     // This method should be used to free any resources that were allocated during rendering.
-    // For example, if your onRenderCell() called ReactDOM.render(), then you should
-    // call ReactDOM.unmountComponentAtNode() here.
-    ReactDOM.unmountComponentAtNode(event.domElement);
+    // For example, if your onRenderCell() called createRoot(), then you should
+    // call root.unmount() here.
+    const root: Root | undefined = this._roots.get(event.domElement);
+    if (root) {
+      root.unmount();
+      this._roots.delete(event.domElement);
+    }
     super.onDisposeCell(event);
   }
 }
