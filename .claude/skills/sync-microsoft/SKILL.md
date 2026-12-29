@@ -13,6 +13,11 @@ which the tag `version/X.Y.Z-original` stays on. Fixes are made on the version's
 `.claude/tools/sync-microsoft.js` does the comparing, adds new versions and moves the tags. You run it,
 judge what it cannot, and see that new versions are tested and fixed.
 
+For 1.24.1 and 1.24.2 the tool works on the branches `spfx/1.24.1` and `spfx/1.24.2` and their
+`spfx/X.Y.Z-original` tags, not on `version/1.24.1` and `version/1.24.2`: those copies of Microsoft's
+templates are kept apart until SPFx 1.25.0 is released. A fix for one of them is a pull request against
+the `spfx/` branch. Never put a `version/` tag on them.
+
 Read "Sync with Microsoft", "Fixes" and "How the refs work" in `MAINTAINERS.md` first. Run the tools from
 a clean checkout of an up-to-date `main`; use a git worktree in `.claude/worktrees/` if the user's
 checkout is on another branch or has changes.

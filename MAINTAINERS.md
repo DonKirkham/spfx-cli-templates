@@ -41,9 +41,11 @@ version branch carries the [fixes](#fixes) that make a plain install, build and 
 | `version/X.Y` | tag | The commit at the tip of the newest stable version of a minor, such as `version/1.24` on 1.24.2. For `--spfx-version 1.24`. |
 | `version/sp2016`, `version/sp2019`, `version/spse` | tag | The commit at the tip of the version that an on-premises SharePoint supports: 1.1.0, 1.4.1 and 1.4.1. For `--spfx-version sp2019`. |
 | `version/X.Y.Z-original` | tag | The original templates of a version. It does not move. For `--spfx-version X.Y.Z-original`. |
+| `spfx/1.24.1`, `spfx/1.24.2`, `spfx/X.Y.Z-original` | branch, tag | Temporary: the copies of Microsoft's templates for 1.24.1 and 1.24.2 that the sync works on. See [below](#microsofts-1241-and-1242-kept-apart). |
 
-There are no other branches, and no other tags. [How the refs work](#how-the-refs-work) has the details
-of each.
+There are no other branches, and no other tags, but for `version2/1.24.1` and `version2/1.24.2` until
+they are moved (see [below](#microsofts-1241-and-1242-kept-apart)). [How the refs work](#how-the-refs-work)
+has the details of each.
 
 ### What a version branch holds
 
@@ -147,6 +149,32 @@ version:
 8. **Prove it.** `sync-microsoft.js` ends with `In step with Microsoft.`, and
    `spfx list-templates --template-url https://github.com/DonKirkham/spfx-cli-templates` shows the
    version that `version/latest` is on.
+
+### Microsoft's 1.24.1 and 1.24.2, kept apart
+
+For 1.24.1 and 1.24.2 the sync does not work on `version/1.24.1` and `version/1.24.2`. It works on
+`spfx/1.24.1` and `spfx/1.24.2`, with the tags `spfx/1.24.1-original` and `spfx/1.24.2-original`: it
+compares those with Microsoft, makes them again when they are missing, and merges an accepted change
+into them. The list `APART` in `sync-microsoft.js` names the two versions.
+
+- **Why:** the official templates of 1.24.x are those of the Yeoman generator, because the CLI is not
+  released before 1.25.0. Microsoft's CLI templates for 1.24.1 and 1.24.2 are still the only stable
+  versions that the sync can be tried on, so a copy of them is kept under another name.
+- **`version/1.24.1` and `version/1.24.2` are left alone by the sync.** Today they still hold Microsoft's
+  templates. The templates made from the generator, with their fixes and examples, wait on
+  `version2/1.24.1` and `version2/1.24.2`.
+- **No tag such as `version/latest` goes on an `spfx/` branch**, and `--spfx-version` cannot reach one:
+  the CLI only looks under `version/`. No ruleset covers `spfx/`.
+
+When SPFx 1.25.0 is released:
+
+1. Put the templates of `version2/1.24.1` and `version2/1.24.2` on `version/1.24.1` and `version/1.24.2`,
+   each as one commit on top (a `version/` branch cannot be deleted), with the README's commands changed
+   to `--spfx-version`. Move the two `version/X.Y.Z-original` tags to the generator's original templates.
+2. In `sync-microsoft.js`, empty `APART` and set `FIRST` to `1.25.0`. Then
+   `sync-microsoft.js --push` moves `version/1.24` to the new tip.
+3. Delete the `spfx/` and `version2/` branches and tags, and this section. Change "1.24.1 and later" to
+   "1.25.0 and later" in the documents, and add the two versions to [docs/fixes.md](docs/fixes.md).
 
 ## Test with npm and pnpm
 
