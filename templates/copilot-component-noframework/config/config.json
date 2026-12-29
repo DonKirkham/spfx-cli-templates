@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/config.2.0.schema.json",
+  "version": "2.0",
+  "bundles": {
+    "<%= componentName.hyphen %>-copilot-component": {
+      "components": [
+        {
+          "entrypoint": "./lib/copilotComponents/<%= componentName.camel %>/<%= componentName.pascal %>CopilotComponent.js",
+          "manifest": "./src/copilotComponents/<%= componentName.camel %>/<%= componentName.pascal %>CopilotComponent.manifest.json"
+        }
+      ]
+    }
+  },
+  "externals": {},
+  "localizedResources": {
+    "<%= componentName.pascal %>CopilotComponentStrings": "lib/copilotComponents/<%= componentName.camel %>/loc/{locale}.js"
+  }
+}
