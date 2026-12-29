@@ -1,15 +1,8 @@
-# SPFx 1.24.2 original templates, from the Yeoman generator
+# SPFx 1.24.2 original templates
 
-Templates for [`@microsoft/spfx-cli`](https://www.npmjs.com/package/@microsoft/spfx-cli), made from the output of Microsoft's Yeoman generator, `@microsoft/generator-sharepoint@1.24.2`. A project created from one of them has the files that the generator creates for the same answers.
+**These are the templates without the fixes**, as Microsoft's generator created them. Some need an install option or an edit, which are given below. For templates where a plain `npm install` or `pnpm install` works, use [version/1.24.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.24.2): `--spfx-version 1.24.2`.
 
-- **These are the original templates.** Nothing was changed to make an install or a build work.
-- **They have not been tested** with npm or pnpm.
-- **`--spfx-version` does not reach this branch**, because the CLI only looks under `version/`. Use a clone with `--local-source`:
-
-```bash
-git clone --branch version2/1.24.2 https://github.com/DonKirkham/spfx-cli-templates
-spfx create --local-source spfx-cli-templates/templates --template webpart-react --library-name my-solution --component-name "Hello World"
-```
+Templates for creating SharePoint Framework 1.24.2 projects with [`@microsoft/spfx-cli`](https://www.npmjs.com/package/@microsoft/spfx-cli). For other versions, see the [main branch](https://github.com/DonKirkham/spfx-cli-templates).
 
 ## Templates
 
@@ -32,10 +25,82 @@ spfx create --local-source spfx-cli-templates/templates --template webpart-react
 - `webpart-noframework`
 - `webpart-react`
 
+## Set up once
+
+The CLI and these projects run on the same Node version. The CLI needs Node 22.14, 24.12 or 26, or a later release of one of those three; these projects are tested on Node 26. These steps use [fnm](https://github.com/Schniz/fnm); other version managers work too.
+
+1. Install fnm and [set up your shell](https://github.com/Schniz/fnm#shell-setup) with `--use-on-cd`, so that fnm selects the Node version a project asks for.
+
+2. Install Node, and the CLI:
+
+```bash
+fnm install 26
+fnm default 26
+fnm use 26
+npm install -g @microsoft/spfx-cli
+```
+
+## Create a project
+
+Run this in a folder that is not inside another project:
+
+```bash
+spfx create --template-url https://github.com/DonKirkham/spfx-cli-templates --spfx-version 1.24.2-original --template webpart-react --component-name "Hello World"
+cd hello-world
+```
+
+Put the name of the template you want after `--template`.
+
+## Edit the project first
+
+Nothing needs to be changed in the created project.
+
+## Install the dependencies
+
+Use npm or pnpm.
+
+### npm
+
+Nothing extra is needed:
+
+```bash
+npm install
+```
+
+### pnpm
+
+Install pnpm once, in a version that runs on the project's Node: `npm install -g pnpm@11`.
+
+**For `ace-data-visualization`, `ace-generic-card`, `ace-search-card`**
+
+pnpm stops because the `swiper` package has an install script that was not approved; the script only prints a message. Let the install go on without it:
+
+```bash
+pnpm install "--config.strict-dep-builds=false"
+```
+
+**For the other templates**
+
+Nothing extra is needed:
+
+```bash
+pnpm install
+```
+
+## Build and run
+
+```bash
+npm run build
+npx heft trust-dev-cert   # once per machine
+npm start
+```
+
 ## Examples
 
-`examples/` has the project that each template gives, one folder per template, as Microsoft's repo has. They were created with the inputs of Microsoft's own template test, and with `SPFX_CI_MODE=1`, so that the GUIDs are the same on every run. A change to a template shows up there as a change to a project.
+`examples/` has the project that each template gives, one folder per template, as Microsoft's repo has. They were created with the inputs of Microsoft's own template test, and with `SPFX_CI_MODE=1`, so that the GUIDs are the same on every run. These are the projects of the original templates.
 
-## Where they come from
+## How this was tested
 
-Each template was made from two runs of the generator with unrelated answers, and then checked: `spfx create` with the same answers gives the generator's files, byte for byte, but for the GUIDs and `.yo-rc.json`. [docs/HowWeBuiltThis.md](https://github.com/DonKirkham/spfx-cli-templates/blob/main/docs/HowWeBuiltThis.md) describes the method.
+Every template was tested with npm and pnpm in December 2026, on Linux: created, installed, built and served. Newer releases of a dependency can change the result, so commit the lock file you get.
+
+How these templates were made, and where they differ from the generator's output, is in [MAINTAINERS.md](https://github.com/DonKirkham/spfx-cli-templates/blob/main/MAINTAINERS.md).
