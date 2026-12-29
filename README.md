@@ -1,9 +1,9 @@
-# SPFx 1.24.1 original templates, from the Yeoman generator
+# SPFx 1.24.1 templates, from the Yeoman generator
 
 Templates for [`@microsoft/spfx-cli`](https://www.npmjs.com/package/@microsoft/spfx-cli), made from the output of Microsoft's Yeoman generator, `@microsoft/generator-sharepoint@1.24.1`. A project created from one of them has the files that the generator creates for the same answers.
 
-- **These are the original templates.** Nothing was changed to make an install or a build work.
-- **They have not been tested** with npm or pnpm.
+- **A plain `npm install` or `pnpm install` works**, and so do the build and the local server. Four templates were changed for that: see [What was changed](#what-was-changed).
+- **The original templates**, without those changes, are at the tag [version2/1.24.1-original](https://github.com/DonKirkham/spfx-cli-templates/tree/version2/1.24.1-original).
 - **`--spfx-version` does not reach this branch**, because the CLI only looks under `version/`. Use a clone with `--local-source`:
 
 ```bash
@@ -31,6 +31,59 @@ spfx create --local-source spfx-cli-templates/templates --template webpart-react
 - `webpart-minimal`
 - `webpart-noframework`
 - `webpart-react`
+
+## Install the dependencies
+
+The templates need Node 22, 24 or 26. Use npm or pnpm. No options are needed.
+
+```bash
+npm install
+```
+
+or, with pnpm 11 (`npm install -g pnpm@11`):
+
+```bash
+pnpm install
+```
+
+## Build and run
+
+```bash
+npm run build
+npx heft trust-dev-cert   # once per machine
+npm start
+```
+
+## What was changed
+
+Compared with what Microsoft's generator creates. A file that is not named here is unchanged.
+
+**`webpart-react`**, for pnpm
+
+The build failed because pnpm installed two copies of `@microsoft/sp-core-library`: one for the React 18 of the project and one for the React 17 that `@microsoft/sp-webpart-base` lists. TypeScript treats their types as different. Every package now gets the React version of the project.
+
+In `pnpm-workspace.yaml`:
+```yaml
+overrides:
+  react: 18.3.1
+  react-dom: 18.3.1
+```
+
+**`ace-data-visualization`, `ace-generic-card`, `ace-search-card`**, for pnpm
+
+`pnpm install` ended with an error. pnpm 11 stops when a dependency has an install script that nobody has allowed or refused. The script of `swiper` only prints a message, so `pnpm-workspace.yaml` tells pnpm not to run it. Other packages are still checked.
+
+In `pnpm-workspace.yaml`:
+```yaml
+allowBuilds:
+  swiper: false
+```
+
+Not changed: the other 14 templates.
+
+## How this was tested
+
+Every template was tested with npm and pnpm in December 2026, on Linux, under Node 26: created, installed, built and served. Newer releases of a dependency can change the result, so commit the lock file you get.
 
 ## Examples
 
