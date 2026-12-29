@@ -34,14 +34,16 @@ export default class <%= componentName.pascal %>FieldCustomizer
   public onRenderCell(event: IFieldCustomizerCellEventParameters): void {
     // Use this method to perform your custom cell rendering.
     const text: string = `${this.properties.sampleText}: ${event.fieldValue}`;
+
     event.domElement.innerText = text;
+
     event.domElement.classList.add(styles.<%= componentName.camel %>);
   }
 
   public onDisposeCell(event: IFieldCustomizerCellEventParameters): void {
     // This method should be used to free any resources that were allocated during rendering.
-    // For example, if your onRenderCell() called ReactDOM.render(), then you should
-    // call ReactDOM.unmountComponentAtNode() here.
+    // For example, if your onRenderCell() called createRoot(), then you should
+    // call root.unmount() here.
     super.onDisposeCell(event);
   }
 }

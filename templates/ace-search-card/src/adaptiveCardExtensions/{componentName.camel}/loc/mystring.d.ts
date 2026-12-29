@@ -4,8 +4,9 @@ declare interface I<%= componentName.pascal %>AdaptiveCardExtensionStrings {
   Title: string;
   SubTitle: string;
   PrimaryText: string;
-  Description: string;
-  QuickViewButton: string;
+  Suggested: string;
+  SearchAction: string;
+  Placeholder: string;
 }
 
 declare module '<%= componentName.pascal %>AdaptiveCardExtensionStrings' {

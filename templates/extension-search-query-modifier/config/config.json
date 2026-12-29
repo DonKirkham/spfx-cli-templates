@@ -5,14 +5,14 @@
     "<%= componentName.hyphen %>-search-query-modifier": {
       "components": [
         {
-          "entrypoint": "./lib/extensions/<%= componentName.camel %>SearchQueryModifier/<%= componentName.pascal %>SearchQueryModifier.js",
-          "manifest": "./src/extensions/<%= componentName.camel %>SearchQueryModifier/<%= componentName.pascal %>SearchQueryModifier.manifest.json"
+          "entrypoint": "./lib/extensions/<%= componentName.camel %>/<%= componentName.pascal %>SearchQueryModifier.js",
+          "manifest": "./src/extensions/<%= componentName.camel %>/<%= componentName.pascal %>SearchQueryModifier.manifest.json"
         }
       ]
     }
   },
   "externals": {},
   "localizedResources": {
-    "<%= componentName.pascal %>SearchQueryModifierStrings": "lib/extensions/<%= componentName.camel %>SearchQueryModifier/loc/{locale}.js"
+    "<%= componentName.pascal %>SearchQueryModifierStrings": "lib/extensions/<%= componentName.camel %>/loc/{locale}.js"
   }
 }

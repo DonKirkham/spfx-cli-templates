@@ -1,6 +1,6 @@
 import {
   BaseComponentsCardView,
-  ComponentsCardViewParameters,
+  ISearchCardViewParameters,
   SearchCardView,
   IExternalLinkCardAction,
   IQuickViewCardAction
@@ -9,15 +9,17 @@ import * as strings from '<%= componentName.pascal %>AdaptiveCardExtensionString
 import {
   I<%= componentName.pascal %>AdaptiveCardExtensionProps,
   I<%= componentName.pascal %>AdaptiveCardExtensionState,
-  QUICK_VIEW_REGISTRY_ID
+  SEARCH_RESULTS_QUICK_VIEW_REGISTRY_ID,
+  ITEM_QUICK_VIEW_REGISTRY_ID,
+  SEARCH_BOX_ID
 } from '../<%= componentName.pascal %>AdaptiveCardExtension';
 
 export class CardView extends BaseComponentsCardView<
   I<%= componentName.pascal %>AdaptiveCardExtensionProps,
   I<%= componentName.pascal %>AdaptiveCardExtensionState,
-  ComponentsCardViewParameters
+  ISearchCardViewParameters
 > {
-  public get cardViewParameters(): ComponentsCardViewParameters {
+  public get cardViewParameters(): ISearchCardViewParameters {
     return SearchCardView({
       cardBar: {
         componentName: 'cardBar',
@@ -29,31 +31,33 @@ export class CardView extends BaseComponentsCardView<
       },
       body: {
         componentName: 'searchBox',
-        placeholder: 'Search...',
-        id: 'searchBox',
+        placeholder: strings.Placeholder,
+        id: SEARCH_BOX_ID,
         button: {
           action: {
             type: 'QuickView',
             parameters: {
-              view: QUICK_VIEW_REGISTRY_ID
+              view: SEARCH_RESULTS_QUICK_VIEW_REGISTRY_ID
             }
           }
         }
       },
       footer: {
         componentName: 'searchFooter',
-        title: strings.QuickViewButton,
-        text: strings.QuickViewButton
+        title: strings.Suggested,
+        imageInitials: 'MB',
+        text: strings.Title,
+        onSelection: {
+          type: 'QuickView',
+          parameters: {
+            view: ITEM_QUICK_VIEW_REGISTRY_ID
+          }
+        }
       }
     });
   }
 
   public get onCardSelection(): IQuickViewCardAction | IExternalLinkCardAction | undefined {
-    return {
-      type: 'ExternalLink',
-      parameters: {
-        target: 'https://www.bing.com'
-      }
-    };
+    return undefined;
   }
 }

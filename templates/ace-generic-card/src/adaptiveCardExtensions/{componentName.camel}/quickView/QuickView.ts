@@ -1,5 +1,6 @@
 import { ISPFxAdaptiveCard, BaseAdaptiveCardQuickView } from '@microsoft/sp-adaptive-card-extension-base';
 import * as strings from '<%= componentName.pascal %>AdaptiveCardExtensionStrings';
+import template from './template/QuickViewTemplate.json';
 import {
   I<%= componentName.pascal %>AdaptiveCardExtensionProps,
   I<%= componentName.pascal %>AdaptiveCardExtensionState
@@ -23,7 +24,6 @@ export class QuickView extends BaseAdaptiveCardQuickView<
   }
 
   public get template(): ISPFxAdaptiveCard {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    return require('./template/QuickViewTemplate.json');
+    return template as ISPFxAdaptiveCard;
   }
 }

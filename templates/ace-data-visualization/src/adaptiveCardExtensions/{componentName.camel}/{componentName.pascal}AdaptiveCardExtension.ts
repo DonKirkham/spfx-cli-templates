@@ -1,8 +1,8 @@
-import type { IPropertyPaneConfiguration } from '@microsoft/sp-property-pane';
+import { IPropertyPaneConfiguration } from '@microsoft/sp-property-pane';
 import { BaseAdaptiveCardExtension } from '@microsoft/sp-adaptive-card-extension-base';
 import { CardView } from './cardView/CardView';
-import { QuickView } from './quickView/QuickView';
 import { <%= componentName.pascal %>PropertyPane } from './<%= componentName.pascal %>PropertyPane';
+import { QuickView } from './quickView/QuickView';
 
 export interface I<%= componentName.pascal %>AdaptiveCardExtensionProps {
   title: string;
@@ -11,8 +11,9 @@ export interface I<%= componentName.pascal %>AdaptiveCardExtensionProps {
 export interface I<%= componentName.pascal %>AdaptiveCardExtensionState {
 }
 
-const CARD_VIEW_REGISTRY_ID: string = '<%= componentName.allCaps %>_CARD_VIEW';
-export const QUICK_VIEW_REGISTRY_ID: string = '<%= componentName.allCaps %>_QUICK_VIEW';
+const CARD_VIEW_REGISTRY_ID: string = '<%= componentName.pascal %>_CARD_VIEW';
+export const QUICK_VIEW_REGISTRY_ID: string = '<%= componentName.pascal %>_QUICK_VIEW';
+
 
 export default class <%= componentName.pascal %>AdaptiveCardExtension extends BaseAdaptiveCardExtension<
   I<%= componentName.pascal %>AdaptiveCardExtensionProps,
@@ -33,7 +34,7 @@ export default class <%= componentName.pascal %>AdaptiveCardExtension extends Ba
 
   protected loadPropertyPaneResources(): Promise<void> {
     return import(
-      /* webpackChunkName: '<%= componentName.hyphen %>-property-pane'*/
+      /* webpackChunkName: '<%= componentName.pascal %>-property-pane'*/
       './<%= componentName.pascal %>PropertyPane'
     )
       .then(

@@ -15,11 +15,9 @@ lib-esm
 jest-output
 release
 solution
-teams
 temp
 *.sppkg
 .heft
-.spfx-scaffold.jsonl
 
 # Coverage directory used by tools like istanbul
 coverage
@@ -32,3 +30,9 @@ coverage
 .vs
 bin
 obj
+
+# Resx Generated Code
+*.resx.ts
+
+# Styles Generated Code
+*.scss.ts

@@ -14,7 +14,7 @@
         }
       }
     },
-    "<%= componentName.camel %>SearchQueryModifier": {
+    "<%= componentName.camel %>": {
       "pageUrl": "https://{tenantDomain}/SitePages/myPage.aspx",
       "customActions": {
         "<%= componentId %>": {

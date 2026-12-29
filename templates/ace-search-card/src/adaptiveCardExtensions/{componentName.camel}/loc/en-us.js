@@ -1,11 +1,12 @@
-define([], function () {
+define([], function() {
   return {
-    PropertyPaneDescription: '<%= componentDescription %>',
-    TitleFieldLabel: 'Card title',
-    Title: 'Adaptive Card Extension',
-    SubTitle: 'Quick view',
-    PrimaryText: 'SPFx Adaptive Card Extension',
-    Description: 'Create your SPFx Adaptive Card Extension solution!',
-    QuickViewButton: 'Quick view'
-  };
+    "PropertyPaneDescription": "Write 1-3 sentences describing the functionality of this component.",
+    "TitleFieldLabel": "Card title",
+    "Title": "Megan Bowen",
+    "SubTitle": "Marketing Manager",
+    "PrimaryText": "Look for people within the company",
+    "Suggested": "Suggested",
+    "SearchAction": "Search",
+    "Placeholder": "Search"
+  }
 });
