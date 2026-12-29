@@ -10,9 +10,10 @@ the same with the other package manager; stay with npm.
 
 ## The situation
 
-- `yo-to-templates` already proved that each template reproduces what the Yeoman generator
-  created. That says nothing about whether the result still works: the packages a template depends
-  on keep moving. You test that.
+- The templates are already known to be true copies: of Microsoft's templates for 1.24.1 and later,
+  which `sync-microsoft.js` checks, and of what the Yeoman generator created before that. That says
+  nothing about whether the result still works: the packages a template depends on keep moving. You
+  test that.
 - **You test and report. You do not fix.** Never edit a template, `.claude/tools/`, or the
   scaffolded project to make a step pass. A failure with its cause is the result the caller wants.
 - You are done with a template when `.claude/tools/build-test.js` has printed `ok` or `FAIL` for
@@ -101,8 +102,8 @@ Read the log for the failed step before you say anything about it. Report the ca
 symptom: the package and version that broke, and the first error with its file and line.
 
 - **Compare with what is already known.** The version's `README.md` has the install
-  command that worked and the known problems, and `.claude/tools/fixes.js` the changes that the versions carry. The `pins` entries in `.claude/tools/matrix.js` name packages that are
-  held back because the generator's own set no longer builds. A failure that matches one is not
+  command that worked and the known problems, and `.claude/tools/fixes.js` the changes that the versions carry
+  ([docs/fixes.md](../../docs/fixes.md) lists them by version). A failure that matches one is not
   new: say so.
 - **Same failure in every template** points at the toolchain or a shared dependency. Find it once
   and say that it applies to all.
@@ -121,8 +122,8 @@ symptom: the package and version that broke, and the first error with its file a
   got.
 
 When a failure looks fixable by holding a dependency at an older version, name the package and the
-version you would try, and stop there. Adding a `pins` entry is a change to the templates, which
-belongs to the caller and to `yo-to-templates`.
+version you would try, and stop there. A fix is an entry in `.claude/tools/fixes.js`, which belongs
+to the caller.
 
 ## Report
 

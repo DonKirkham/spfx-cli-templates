@@ -50,9 +50,9 @@ A template here is meant to give the project that Microsoft's own tool gives. Ro
 anything was installed.
 
 **1.0.0 to 1.24.0: 52 versions, 667 templates, compared with the Yeoman generator.**
-For each template, [`run-yo.js`](tools/run-yo.js) ran `@microsoft/generator-sharepoint` of that version twice,
+For each template, `run-yo.js` ran `@microsoft/generator-sharepoint` of that version twice,
 with two unrelated sets of answers (solution name, component name, description). The template was made
-from the first run. Then [`verify.js`](tools/verify.js) created a project from the template with
+from the first run. Then `verify.js` created a project from the template with
 `spfx create`, once with each set of answers, and compared every file with the generator's project.
 
 - **Result:** a `version/X.Y.Z` branch was published only when `verify.js` found no difference in any file of
@@ -62,7 +62,8 @@ from the first run. Then [`verify.js`](tools/verify.js) created a project from t
 - **Differences that are intended**, and that `verify.js` expects: `engines.node` in `package.json`, which is
   set to the Node range of the SPFx version; `eslint` pinned to 8.7.0 on 1.15.2; `.yo-rc.json` left out; and
   the values of GUIDs, which are random in both tools (their positions are compared).
-  [MAINTAINERS.md](../MAINTAINERS.md) lists them version by version.
+  [docs/HowWeBuiltThis.md](../docs/HowWeBuiltThis.md) lists them version by version. The two tools
+  are no longer in the repo; that document says where they are in the history.
 - **One gap this round did not catch:** on 1.0.0 to 1.0.2 the generator adds the Knockout and React packages
   in a separate install step, which was skipped when the generator was run. The template and the output it
   was compared with had the same gap. Round 2 found it, and a fix corrects it.
@@ -540,9 +541,8 @@ The logs of the runs were not kept. This page and the README of each branch are 
 [MAINTAINERS.md](../MAINTAINERS.md) describes the tools. In short, from a checkout of `main`:
 
 ```bash
-# Round 1: compare the templates of a version with the generator (1.24.0 and older)
-node .claude/tools/run-yo.js 1.21.1 <work folder>
-node .claude/tools/verify.js 1.21.1 <work folder> <templates folder> <path to the spfx CLI>
+# Round 1, 1.24.0 and older: the tools that compared with the generator were removed once every
+# version was made. docs/HowWeBuiltThis.md says how to get them back.
 
 # Round 1: compare with Microsoft's template repo (1.24.1 and later)
 node .claude/tools/sync-microsoft.js
