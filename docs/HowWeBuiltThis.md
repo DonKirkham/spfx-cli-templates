@@ -1,8 +1,8 @@
 # How we built this
 
-How the templates for SPFx 1.0.0 to 1.24.0 were made from Microsoft's Yeoman generator, in December 2026.
-This is a record. The work is finished, and the tools that did it are no longer in the repo. For the work
-that goes on, see [MAINTAINERS.md](../MAINTAINERS.md).
+How the templates for SPFx 1.0.0 to 1.24.0 were made from Microsoft's Yeoman generator, and how the first
+fixes were put on every version, in December 2026. This is a record. The work is finished, and the tools
+that did it are no longer in the repo. For the work that goes on, see [MAINTAINERS.md](../MAINTAINERS.md).
 
 - [Why there were two ways to make templates](#why-there-were-two-ways-to-make-templates)
 - [How the templates were made](#how-the-templates-were-made)
@@ -10,6 +10,7 @@ that goes on, see [MAINTAINERS.md](../MAINTAINERS.md).
 - [What the generators could create](#what-the-generators-could-create)
 - [Changes to the generator's output](#changes-to-the-generators-output)
 - [Faults in the original templates](#faults-in-the-original-templates)
+- [How the fixes were applied](#how-the-fixes-were-applied)
 - [Earlier layouts of the repo](#earlier-layouts-of-the-repo)
 
 ## Why there were two ways to make templates
@@ -70,6 +71,10 @@ git show 2e1c1c6b:.claude/agents/yo-to-templates.md
 At that commit `inputs.js` had both sets of inputs and `lib.js` the helpers that the three tools shared.
 To make the templates of an old version again, check that commit out in a worktree and run the tools
 from there.
+
+The same commit has the tools that applied the fixes, which were removed with them: `fixes.js`,
+`apply-fixes.js`, `verify-fix.js` and `publish-version.js`. See
+[How the fixes were applied](#how-the-fixes-were-applied).
 
 ## What the generators could create
 
@@ -145,7 +150,7 @@ Microsoft's `LICENSE` file in `templates/`.
 These are faults in what the generator creates, or in how it was run here. The fixes correct them on
 the version branches; [fixes.md](fixes.md) has each change.
 
-| Versions | Templates | Fault | Entry in `fixes.js` |
+| Versions | Templates | Fault | Fix, in [fixes.md](fixes.md) |
 |---|---|---|---|
 | 1.0.0 to 1.0.2 | `webpart-knockout`, `webpart-react` | The framework packages are missing. | `framework-packages` |
 | 1.3.0, 1.3.1 | `webpart-react-onprem` | The TypeScript for SharePoint 2016 cannot read `@types/react` 15.0.38. | `sp2016-react-types` |
@@ -162,6 +167,30 @@ the version branches; [fixes.md](fixes.md) has each change.
 - **The 1.8.1 `webpart-react-onprem19`** also moves from React 16.7.0 to 15.6.2, which is not needed to
   build and serve. Whether React 16.7.0 works on a SharePoint 2019 page has not been tested.
 
+## How the fixes were applied
+
+Until 29 December 2026 a version branch was not edited. It was built: the original templates of the
+version, plus the fixes that a data file on `main` listed for it.
+
+- **`fixes.js` held every fix as data:** the versions and templates it applied to, the package managers
+  it was for, the reason shown to users, and the change (keys in `package.json`, lines in a settings
+  file, or a text edit). One entry could cover many versions: `pnpm-flat` covered 26.
+- **`apply-fixes.js`** applied them to a folder of original templates, and **`verify-fix.js`** proved that
+  fixed templates were the originals plus the listed fixes, and nothing else.
+- **`publish-version.js`** built a branch from the two and pushed it, with a README whose "What was
+  changed" section was written from the same data. It put back any edit made to a branch by hand.
+- **A commit that applied fixes named the commit with the original templates** in an
+  `Original-Templates:` line of its message. Those lines are still in the history of the branches. The
+  tag `version/X.Y.Z-original` is on the same templates, and is what the tools use now.
+
+This suited the first round, when one cause broke many versions at once and all 54 fixed versions were
+made in a few days. [fixes.md](fixes.md) is the list of what it applied.
+
+It was dropped because nothing builds a branch any more. The generator is not run again, the old
+versions do not change, and a new version gets its fixes when it is tested. So a version branch is now
+the place where its templates and its README are changed, by pull request, as
+[MAINTAINERS.md](../MAINTAINERS.md#fixes) describes.
+
 ## Earlier layouts of the repo
 
 The repo was arranged differently for a few days in December 2026.
@@ -173,8 +202,12 @@ The repo was arranged differently for a few days in December 2026.
   one branch for all prereleases, and each prerelease is a tag on one of its commits.
 - **`version/latest` was a branch** with its own commit and README. Now it is a tag on the tip of the
   newest stable version's branch.
-- **`sync-microsoft.js` still has the code that converts the last two** when it finds one. It converts by
-  deleting a branch, which the ruleset "Protect branches" now refuses, so such a find needs a decision.
+- **`sync-microsoft.js` used to convert the last two** when it found one, by deleting a branch. The
+  ruleset "Protect branches" now refuses that, so the tool only reports a branch that has the name of a
+  tag.
+- **The tags `version/X.Y.Z-original` used to move.** While the READMEs were written by a tool, each
+  change to that tool moved every such tag to a new commit with a new README. They now stay where they
+  are.
 - **Yarn was tested at first.** The first tests ran every version with yarn as well as npm and pnpm. With
   yarn, most templates did not install, build and serve until they were fixed. Yarn was then taken out of
   the tests of all templates, and the fixes that existed only for it were removed.

@@ -106,9 +106,9 @@ Read the log for the failed step before you say anything about it. Report the ca
 symptom: the package and version that broke, and the first error with its file and line.
 
 - **Compare with what is already known.** The version's `README.md` has the install
-  command that worked and the known problems, and `.claude/tools/fixes.js` the changes that the versions carry
-  ([docs/fixes.md](../../docs/fixes.md) lists them by version). A failure that matches one is not
-  new: say so.
+  command that worked and the known problems, and lists the changes that the version carries under "What was changed"
+  ([docs/fixes.md](../../docs/fixes.md) has those of every version up to December 2026). A failure
+  that matches one is not new: say so.
 - **Same failure in every template** points at the toolchain or a shared dependency. Find it once
   and say that it applies to all.
 - **A warning is not a failure.** The tool counts build warnings; mention them only when they are
@@ -129,8 +129,8 @@ symptom: the package and version that broke, and the first error with its file a
   got.
 
 When a failure that is not about pnpm looks fixable by holding a dependency at an older version,
-name the package and the version you would try, and stop there. A fix is an entry in
-`.claude/tools/fixes.js`, which belongs to the caller.
+name the package and the version you would try, and stop there. A fix is a pull request against the
+version's branch, which belongs to the caller.
 
 ## Step 4: when pnpm fails, find what makes it work
 

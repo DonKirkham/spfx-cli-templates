@@ -86,7 +86,8 @@ smallest changes that make them work: a plain `npm install` or `pnpm install`, t
 server, with nothing to edit.
 
 - The README of each version branch lists what was changed, and why, and links to the templates
-  without the changes. [docs/fixes.md](docs/fixes.md) has the changes of all versions in one place.
+  without the changes. [docs/fixes.md](docs/fixes.md) has the changes of all versions in one place, as
+  they were in December 2026.
 - For the templates without the changes, add `-original` to the version: `--spfx-version 1.23.2-original`.
 - They are tested on the newest Node that the version allows, so use that one; the branch README names it.
 - They are tested with the npm that comes with that Node, and with the newest pnpm that runs on it:
@@ -135,11 +136,12 @@ What was tested, and every result, is in [.claude/test-results.md](.claude/test-
 
 ## Maintaining this repo
 
-- [MAINTAINERS.md](MAINTAINERS.md) explains how the repo is organized, and how new versions are taken
-  from Microsoft, tested and published.
-- [docs/fixes.md](docs/fixes.md) lists every change made to the original templates, for all versions.
+- [MAINTAINERS.md](MAINTAINERS.md) explains how the repo is organized, how new versions are taken from
+  Microsoft and tested, and how to fix a template: by pull request against its version branch.
+- [docs/fixes.md](docs/fixes.md) lists every change made to the original templates up to December 2026,
+  for all versions.
 - [docs/HowWeBuiltThis.md](docs/HowWeBuiltThis.md) records how the templates for 1.0.0 to 1.24.0 were made
-  from Microsoft's Yeoman generator.
+  from Microsoft's Yeoman generator, and how those first fixes were applied.
 
 ## License
 

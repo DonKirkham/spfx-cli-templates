@@ -1,13 +1,13 @@
 # Fixes: what was changed in the original templates
 
-<!-- Written by .claude/tools/fixes-doc.js from .claude/tools/fixes.js and the version branches. Do not edit it: change fixes.js and run the tool. -->
+**This is a record, as of 29 December 2026.** It lists every change that the version branches had made to their original templates on that day, for SPFx 1.0.0 to 1.25.0-beta.0. A change made later is a pull request against the version's branch, and is listed in the README of that branch, under "What was changed". This file is not updated for it.
 
 The **original templates** of a version are what Microsoft's generator created for it (before 1.24.1) or what Microsoft published (1.24.1 and later). A version branch holds them with the fixes below applied: the smallest changes that make a plain `npm install` or `pnpm install`, the build and the local server work.
 
 - **The originals are still there:** the tag `version/X.Y.Z-original` is on them, for `--spfx-version X.Y.Z-original`.
 - **A file that is not named here is unchanged.**
 - **The README of each version branch has the same list for that version**, under "What was changed".
-- **The fixes are data** in [`fixes.js`](../.claude/tools/fixes.js). [MAINTAINERS.md](../MAINTAINERS.md#fixes) explains how to add one.
+- **The names below** are those the fixes had in `fixes.js`, the file that applied them until that day. [HowWeBuiltThis.md](HowWeBuiltThis.md#how-the-fixes-were-applied) describes it, and [MAINTAINERS.md](../MAINTAINERS.md#fixes) explains how a fix is made now.
 
 ## By version
 

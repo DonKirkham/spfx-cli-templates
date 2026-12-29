@@ -395,7 +395,7 @@ Read the pnpm lines with one thing in mind: this round used pnpm 10 on Node 20 a
 The templates with the fixes applied, as they are on each version branch, tested from 26 to 28 December 2026. The numbers are templates that
 passed all four steps, of all templates of the version. Every row is the final run on the templates as
 published, unless the npm column says otherwise. The README of each branch lists every change and its reason;
-the changes themselves are in [`.claude/tools/fixes.js`](tools/fixes.js).
+all of them are in [docs/fixes.md](../docs/fixes.md).
 
 | SPFx | Branch | Tested on | npm | pnpm | How npm was run | What was fixed |
 |---|---|---|---|---|---|---|
@@ -461,7 +461,8 @@ Where a version is tested on more than one Node, its templates target different 
 
 After the last change, every branch was checked again without running the builds: it has the same
 number of templates as before the fixes, `spfx list-templates --spfx-version X.Y.Z` lists them all,
-and its content equals the original templates plus the changes in `fixes.js`. When the fixes were merged
+and its content equals the original templates plus the changes in `fixes.js`, the file that held the
+fixes then (see [docs/HowWeBuiltThis.md](../docs/HowWeBuiltThis.md#how-the-fixes-were-applied)). When the fixes were merged
 into the version branches, the templates of each were confirmed to be identical to the tested ones.
 
 ## 1.24.2 and latest
