@@ -171,8 +171,12 @@ the fix branch instead.
 - **A version passes** when every template installs, builds and serves with npm and with pnpm, with no
   `--install-arg` and no `--pm-version`.
 - **The agents do the same and explain failures.** `build-test-npm` and `build-test-pnpm`, in
-  `.claude/agents/`, run the tool for a version and report the cause of each failure. Run them at the
-  same time.
+  `.claude/agents/`, run the tool for a version and report the cause of each failure.
+- **One run at a time.** A second `build-test.js` on the same machine waits until the first has finished,
+  so both agents can be started together and take their turns. Installs that run side by side slow each
+  other down: with npm a template then takes 5 to 14 minutes to install.
+- **npm installs with `--no-audit`.** The audit asks the registry about every package after the install
+  and changes nothing in `node_modules`.
 - **Start each run with empty caches.** The maintainer's `lane.sh`, kept outside this repo in
   `../fix-plan/`, runs `build-test.js` with a home folder of its own: empty npm cache and pnpm store, no
   user `.npmrc`, and a copy of the development certificate, without which `gulp serve` fails.

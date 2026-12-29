@@ -67,7 +67,8 @@ A new version's README says that it has not been tested yet. Step 5 changes that
 
 ## 4. Test each new or accepted version
 
-Run the `build-test-npm` and `build-test-pnpm` agents for the version, at the same time.
+Run the `build-test-npm` and `build-test-pnpm` agents for the version. Start both: `build-test.js` lets only
+one run work at a time on a machine, so the second waits for the first.
 
 Report a failure as it is. Do not edit a template to make it pass: step 5 is for that.
 

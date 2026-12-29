@@ -3,6 +3,8 @@
 // Run this under a current Node; each project's commands run under the Node that fnm selects from
 // the project's own engines.node, as they would for a user.
 // Usage: node .claude/tools/build-test.js <npm|pnpm> <workDir> <templatesDir> <path-to-spfx-bin> [templateName...]
+// Only one run works at a time on a machine: a second one waits until the first has finished.
+// npm installs with --no-audit, which leaves node_modules as a plain install makes it.
 'use strict';
 const { spawn, spawnSync } = require('child_process');
 const fs = require('fs');
@@ -39,6 +41,12 @@ const SERVE_PORT = 4321;
 const SERVE_PATHS = ['/temp/manifests.js', '/temp/build/manifests.js'];
 // Every SPFx project serves on the same port, so only one may be serving on this machine at a time.
 const SERVE_LOCK = path.join(os.tmpdir(), 'spfx-build-test-serve.lock');
+// Only one run of this tool works at a time on a machine: a second one waits for the first. Installs
+// that run side by side slow each other down so much that a whole version takes longer than in turn.
+const RUN_LOCK = path.join(os.tmpdir(), 'spfx-build-test-run.lock');
+// npm's audit asks the registry about every package after the install. It changes nothing in
+// node_modules, so the test leaves it out.
+const PLAIN_INSTALL_ARGS = pm === 'npm' ? ['--no-audit'] : [];
 const inputs = INPUT_SETS.a;
 const NETWORK_ERROR = /\b(ETIMEDOUT|ECONNRESET|ECONNREFUSED|EAI_AGAIN|ENOTFOUND|ERR_SOCKET_TIMEOUT|ESOCKETTIMEDOUT)\b/;
 
@@ -117,6 +125,29 @@ async function withServeLock(fn) {
     }
   }
   try { return await fn(); } finally { fs.rmSync(SERVE_LOCK, { recursive: true, force: true }); }
+}
+
+// Holds the run lock while fn works. The lock is a folder with the id of the process that made it; one
+// whose process is gone was left behind by a run that was killed.
+async function withRunLock(fn) {
+  const owner = path.join(RUN_LOCK, 'pid');
+  const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+  let said = false;
+  for (;;) {
+    try { fs.mkdirSync(RUN_LOCK); fs.writeFileSync(owner, String(process.pid)); break; } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+      let pid = 0, age = 0;
+      try { pid = Number(fs.readFileSync(owner, 'utf8')); } catch (e2) { /* being made, or half removed */ }
+      try { age = Date.now() - fs.statSync(RUN_LOCK).mtimeMs; } catch (e2) { continue; }
+      if (pid ? !alive(pid) : age > 60000) { fs.rmSync(RUN_LOCK, { recursive: true, force: true }); continue; }
+      if (!said) { console.log(`Waiting for another build test to finish${pid ? ` (process ${pid})` : ''}`); said = true; }
+      await sleep(5000);
+    }
+  }
+  const release = () => { try { if (Number(fs.readFileSync(owner, 'utf8')) === process.pid) fs.rmSync(RUN_LOCK, { recursive: true, force: true }); } catch (e) { /* already gone */ } };
+  process.on('exit', release);
+  for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => process.exit(130));
+  return fn();
 }
 
 // Starts the local server the way the project's own scripts do, waits until it serves the
@@ -222,14 +253,14 @@ async function main() {
       const { bin, version } = packageManagerBin(dir, Number(node.slice(1).split('.')[0]));
       result.packageManagerVersion = version;
 
-      let install = run(dir, [...bin, 'install', ...installArgs], path.join(logs, 'install.log'), INSTALL_TIMEOUT);
+      let install = run(dir, [...bin, 'install', ...PLAIN_INSTALL_ARGS, ...installArgs], path.join(logs, 'install.log'), INSTALL_TIMEOUT);
       // A registry that could not be reached says nothing about the template: try once more.
       if (!install.ok && !install.timedOut && NETWORK_ERROR.test(install.text)) {
         fs.renameSync(path.join(logs, 'install.log'), path.join(logs, 'install-first-attempt.log'));
         // From scratch: npm accepts a half-filled node_modules, reports success, and leaves packages
         // without their files, which then looks like a template that does not build.
         for (const f of ['node_modules', 'package-lock.json', 'pnpm-lock.yaml']) fs.rmSync(path.join(dir, f), { recursive: true, force: true });
-        install = run(dir, [...bin, 'install', ...installArgs], path.join(logs, 'install.log'), INSTALL_TIMEOUT);
+        install = run(dir, [...bin, 'install', ...PLAIN_INSTALL_ARGS, ...installArgs], path.join(logs, 'install.log'), INSTALL_TIMEOUT);
         result.installRetried = true;
       }
       result.steps.install = { ok: install.ok, seconds: install.seconds };
@@ -270,4 +301,4 @@ async function main() {
   process.exit(failed ? 1 : 0);
 }
 
-main().catch((e) => { console.error(e); process.exit(2); });
+withRunLock(main).catch((e) => { console.error(e); process.exit(2); });
