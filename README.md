@@ -2,14 +2,12 @@
 
 Templates for creating SharePoint Framework 1.24.2 projects with [`@microsoft/spfx-cli`](https://www.npmjs.com/package/@microsoft/spfx-cli). For other versions, see the [main branch](https://github.com/DonKirkham/spfx-cli-templates).
 
-These templates are not changed from Microsoft's templates: no change is needed for this version. See [What was changed](#what-was-changed).
+These templates are changed from what Microsoft's generator creates so that a plain `npm install` or `pnpm install` works. See [What was changed](#what-was-changed).
 
 ## Templates
 
 - `ace-data-visualization`
 - `ace-generic-card`
-- `ace-generic-image-card`
-- `ace-generic-primarytext-card`
 - `ace-search-card`
 - `copilot-component-minimal`
 - `copilot-component-noframework`
@@ -53,13 +51,9 @@ cd hello-world
 
 Put the name of the template you want after `--template`.
 
-## Edit the project first
-
-Nothing needs to be changed in the created project.
-
 ## Install the dependencies
 
-Use npm or pnpm.
+Use npm or pnpm. No options are needed.
 
 ### npm
 
@@ -72,16 +66,6 @@ npm install
 ### pnpm
 
 Install pnpm once, in a version that runs on the project's Node: `npm install -g pnpm@11`.
-
-**For `ace-data-visualization`, `ace-generic-card`, `ace-generic-image-card`, `ace-generic-primarytext-card`, `ace-search-card`**
-
-pnpm stops because the `swiper` package has an install script that was not approved; the script only prints a message. Let the install go on without it:
-
-```bash
-pnpm install "--config.strict-dep-builds=false"
-```
-
-**For the other templates**
 
 Nothing extra is needed:
 
@@ -99,10 +83,26 @@ npm start
 
 ## What was changed
 
-Nothing. These are Microsoft's templates as they are, and no change to them is needed: every template installs, builds and serves with the commands above. The tag [version/1.24.2-original](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.24.2-original) is on the same templates.
+Compared with what Microsoft's generator creates. A file that is not named here is unchanged. The templates without these changes are at the tag [version/1.24.2-original](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.24.2-original): use `--spfx-version 1.24.2-original`.
+
+**`ace-data-visualization`, `ace-generic-card`, `ace-search-card`**, for pnpm
+
+`pnpm install` ended with an error. pnpm 11 stops when a dependency has an install script that nobody has allowed or refused. The scripts of the packages below only print a message, so `pnpm-workspace.yaml` tells pnpm not to run them. Other packages are still checked.
+
+In `pnpm-workspace.yaml`:
+```yaml
+allowBuilds:
+  swiper: false
+```
+
+Not changed: `copilot-component-minimal`, `copilot-component-noframework`, `copilot-component-react`, `extension-application-customizer`, `extension-fieldcustomizer-minimal`, `extension-fieldcustomizer-noframework`, `extension-fieldcustomizer-react`, `extension-formcustomizer-noframework`, `extension-formcustomizer-react`, `extension-listviewcommandset`, `extension-search-query-modifier`, `library`, `webpart-minimal`, `webpart-noframework`, `webpart-react`.
+
+## Examples
+
+`examples/` has the project that each template gives, one folder per template, as Microsoft's repo has. They were created with the inputs of Microsoft's own template test, and with `SPFX_CI_MODE=1`, so that the GUIDs are the same on every run. A change to a template shows up there as a change to a project.
 
 ## How this was tested
 
 Every template was tested with npm and pnpm in December 2026, on Linux: created, installed, built and served. Newer releases of a dependency can change the result, so commit the lock file you get.
 
-The templates are unchanged copies of the ones Microsoft publishes in [SharePoint/spfx](https://github.com/SharePoint/spfx).
+How these templates were made, and where they differ from the generator's output, is in [MAINTAINERS.md](https://github.com/DonKirkham/spfx-cli-templates/blob/main/MAINTAINERS.md).

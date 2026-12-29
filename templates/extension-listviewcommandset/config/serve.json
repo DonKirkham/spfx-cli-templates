@@ -15,7 +15,7 @@
         }
       }
     },
-    "<%= componentName.camel %>CommandSet": {
+    "<%= componentName.camel %>": {
       "pageUrl": "https://{tenantDomain}/SitePages/myPage.aspx",
       "customActions": {
         "<%= componentId %>": {

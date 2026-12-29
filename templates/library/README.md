@@ -2,13 +2,13 @@
 
 ## Summary
 
-<%= componentDescription %>
+Short summary on functionality and used technologies.
 
 [picture of the solution in action, if possible]
 
 ## Used SharePoint Framework Version
 
-[![version](https://img.shields.io/badge/version-<%= spfxVersionForBadgeUrl %>-green.svg)](https://img.shields.io/badge/version-<%= spfxVersionForBadgeUrl %>-green.svg)
+![version](https://img.shields.io/badge/version-<%= spfxVersionForBadgeUrl %>-green.svg)
 
 ## Applies to
 
@@ -55,17 +55,17 @@ Other build commands can be listed using `heft --help`.
 
 ## Features
 
-Description of the library that expands upon high-level summary above.
+Description of the extension that expands upon high-level summary above.
 
-This library illustrates the following concepts:
+This extension illustrates the following concepts:
 
 - topic 1
 - topic 2
 - topic 3
 
-> Notice that better pictures and documentation will increase the sample usage and the value you are providing for others. Thanks for your submissions in advance.
+> Notice that better pictures and documentation will increase the sample usage and the value you are providing for others. Thanks for your submissions advance.
 
-> Share your library with others through Microsoft 365 Patterns and Practices program to get visibility and exposure. More details on the community, open-source projects and other activities from http://aka.ms/m365pnp.
+> Share your web part with others through Microsoft 365 Patterns and Practices program to get visibility and exposure. More details on the community, open-source projects and other activities from http://aka.ms/m365pnp.
 
 ## References
 

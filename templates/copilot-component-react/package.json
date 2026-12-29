@@ -1,46 +1,50 @@
 {
-  "name": "<%= libraryName %>",
+  "name": "<%- escapeJsonString(libraryName) %>",
   "version": "0.0.1",
   "private": true,
   "engines": {
-    "node": ">=22.14.0 <23.0.0 || >=24.12.0 <25.0.0 || >=26.0.0 <27.0.0"
+    "node": ">=18.17.1 <19.0.0 || >=22.14.0 <23.0.0 || >=24.0.0 <25.0.0 || >=26.0.0 <27.0.0"
   },
   "scripts": {
     "build": "heft test --clean --production && heft package-solution --production",
-    "start": "heft start --clean",
     "clean": "heft clean",
-    "_phase:build": "heft run --only build -- --clean",
-    "_phase:test": "heft run --only test -- --clean",
-    "_phase:package-solution": "heft run --only package-solution -- --clean"
+    "eject-webpack": "heft eject-webpack",
+    "start": "heft start --clean"
   },
   "dependencies": {
+    "tslib": "2.3.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "@fluentui/react": "^8.106.4",
+    "@microsoft/sp-copilot-component": "<%= spfxVersion %>",
+    "@microsoft/sp-lodash-subset": "<%= spfxVersion %>",
+    "zod": "4.6.7",
     "@fluentui/react-components": "^9.70.0",
     "@fluentui/react-icons": "2.0.314",
-    "@microsoft/sp-copilot-component": "<%= spfxVersion %>",
-    "@microsoft/sp-http": "<%= spfxVersion %>",
-    "react": "17.0.1",
-    "react-dom": "17.0.1",
-    "tslib": "2.3.1",
-    "zod": "^4.4.3"
+    "@microsoft/sp-http": "<%= spfxVersion %>"
   },
   "devDependencies": {
-    "@microsoft/eslint-config-spfx": "<%= spfxVersion %>",
     "@microsoft/eslint-plugin-spfx": "<%= spfxVersion %>",
-    "@microsoft/sp-module-interfaces": "<%= spfxVersion %>",
+    "@microsoft/eslint-config-spfx": "<%= spfxVersion %>",
     "@microsoft/spfx-web-build-rig": "<%= spfxVersion %>",
-    "@rushstack/eslint-config": "4.8.0",
-    "@rushstack/heft": "^1.3.2",
-    "@types/jest": "~30.0.0",
-    "@types/react": "17.0.45",
-    "@types/react-dom": "17.0.17",
+    "@microsoft/spfx-heft-plugins": "<%= spfxVersion %>",
+    "@rushstack/heft": "1.3.2",
+    "@types/jest": "30.0.0",
     "@types/webpack-env": "~1.15.2",
-    "@typescript-eslint/parser": "8.48.1",
-    "eslint": "8.57.1",
-    "eslint-plugin-react": "^7.35.0",
-    "eslint-plugin-react-hooks": "^4.6.2",
-    "typescript": "~5.8.3"
+    "css-loader": "~7.1.2",
+    "eslint": "9.37.0",
+    "typescript": "~5.8.0",
+    "@types/react": "18.2.79",
+    "@types/react-dom": "18.2.25",
+    "eslint-plugin-react-hooks": "5.2.0"
+  },
+  "overrides": {
+    "@rushstack/heft": "1.3.2",
+    "qs": ">=6.15.2",
+    "serialize-javascript": "^7.1.3",
+    "uuid": ">=11.1.1"
   },
   "resolutions": {
-    "@types/react": "17.0.45"
+    "@types/react": "18.2.79"
   }
 }

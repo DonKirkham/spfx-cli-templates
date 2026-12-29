@@ -3,9 +3,6 @@ declare interface I<%= componentName.pascal %>AdaptiveCardExtensionStrings {
   TitleFieldLabel: string;
   Title: string;
   SubTitle: string;
-  PrimaryText: string;
-  Description: string;
-  QuickViewButton: string;
 }
 
 declare module '<%= componentName.pascal %>AdaptiveCardExtensionStrings' {

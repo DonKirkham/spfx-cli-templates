@@ -5,14 +5,14 @@
     "<%= componentName.hyphen %>-copilot-component": {
       "components": [
         {
-          "entrypoint": "./lib/<%= componentName.pascal %>CopilotComponent.js",
-          "manifest": "./src/<%= componentName.hyphen %>-copilot-component.manifest.json"
+          "entrypoint": "./lib/copilotComponents/<%= componentName.camel %>/<%= componentName.pascal %>CopilotComponent.js",
+          "manifest": "./src/copilotComponents/<%= componentName.camel %>/<%= componentName.pascal %>CopilotComponent.manifest.json"
         }
       ]
     }
   },
   "externals": {},
   "localizedResources": {
-    "<%= componentName.pascal %>CopilotComponentStrings": "lib/loc/{locale}.js"
+    "<%= componentName.pascal %>CopilotComponentStrings": "lib/copilotComponents/<%= componentName.camel %>/loc/{locale}.js"
   }
 }
