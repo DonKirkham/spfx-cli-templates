@@ -137,3 +137,5 @@ shamefully-flatten=true
 Every template was tested with npm and pnpm in December 2026, on Linux: created, installed, built and served. Newer releases of a dependency can change the result, so commit the lock file you get.
 
 How these templates were made, and where they differ from the generator's output, is in [docs/generator-conversion.md](https://github.com/DonKirkham/spfx-cli-templates/blob/main/docs/generator-conversion.md).
+
+<!-- trial pull request from a fork: to be reverted -->
