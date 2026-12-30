@@ -5,7 +5,7 @@ How the repo is organized, in full, is in [MAINTAINERS.md](MAINTAINERS.md).
 
 ## Report a problem
 
-[Open an issue](https://github.com/DonKirkham/spfx-cli-templates/issues/new) and give:
+[Open an issue](https://github.com/DonKirkham/spfx-cli-templates/issues/new/choose). The form asks for:
 
 - The SPFx version and the template, such as 1.21.1 and `webpart-react`.
 - The command you ran, and the full error.

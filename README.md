@@ -143,7 +143,7 @@ Look there to see what a template creates before you run it, or to compare two v
 
 ## Report a problem or contribute
 
-A template that does not install, build or run is a bug here: [open an issue](https://github.com/DonKirkham/spfx-cli-templates/issues/new)
+A template that does not install, build or run is a bug here: [open an issue](https://github.com/DonKirkham/spfx-cli-templates/issues/new/choose)
 with the SPFx version, the template, and the error. To fix one yourself, see
 [CONTRIBUTING.md](CONTRIBUTING.md): a fix is a pull request against the branch of its version, not
 against `main`.
