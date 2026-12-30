@@ -6,7 +6,7 @@ Every SPFx version from 1.0.0 on has its templates here, so the work that is lef
 each new version from Microsoft, test it with npm and pnpm, and fix what a plain install breaks. This
 file describes that. How the templates for 1.0.0 to 1.24.2 were made from the Yeoman generator, and how
 the first fixes were applied, is a finished job, recorded in
-[docs/HowWeBuiltThis.md](docs/HowWeBuiltThis.md).
+[docs/generator-conversion.md](docs/generator-conversion.md).
 
 - [Where the templates come from](#where-the-templates-come-from)
 - [Branches and tags](#branches-and-tags)
@@ -24,7 +24,7 @@ the first fixes were applied, is a finished job, recorded in
   [SharePoint/spfx](https://github.com/SharePoint/spfx). Every new version arrives this way.
 - **1.24.2 and older:** derived here from the output of the Yeoman generator
   (`@microsoft/generator-sharepoint`), so that `spfx create` reproduces what the generator created. See
-  [docs/HowWeBuiltThis.md](docs/HowWeBuiltThis.md).
+  [docs/generator-conversion.md](docs/generator-conversion.md).
 
 These are the **original templates**, and the tag `version/X.Y.Z-original` is on them. On top of them, a
 version branch carries the [fixes](#fixes) that make a plain install, build and local server work.
@@ -423,7 +423,7 @@ fixes.
   a merge of that commit and its own changes.
 - **For the versions fixed in December 2026** the tag is on a commit that no branch has: the original
   templates with a README of their own, which has the install options and edits that the unfixed
-  templates need. [docs/HowWeBuiltThis.md](docs/HowWeBuiltThis.md#how-the-fixes-were-applied) says why.
+  templates need. [docs/generator-conversion.md](docs/generator-conversion.md#how-the-fixes-were-applied) says why.
 - The name has the form of a prerelease, such as `1.25.0-beta.0`, and a prerelease is a tag too. The
   tools leave out a name that ends in `-original` when they list versions.
 
@@ -451,7 +451,7 @@ README's commands have `--spfx-version X.Y.Z`.
 | `README.md` on a version branch | `branch-readme.js` once, when the version is added; then by hand | a pull request against the branch |
 | `MAINTAINERS.md` | hand | editing it |
 | [docs/fixes.md](docs/fixes.md) | a tool at first; now by hand | adding each fix that is merged into a version branch |
-| [docs/HowWeBuiltThis.md](docs/HowWeBuiltThis.md) | hand | It is a record: only to correct it. |
+| [docs/generator-conversion.md](docs/generator-conversion.md) | hand | It is a record: only to correct it. |
 | [.claude/test-results.md](.claude/test-results.md) | hand | adding the results of each test |
 
 To see the README that a new version would get:

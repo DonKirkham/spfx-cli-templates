@@ -1,4 +1,4 @@
-# How we built this
+# Generator conversion
 
 How the templates for SPFx 1.0.0 to 1.24.2 were made from Microsoft's Yeoman generator, and how the first
 fixes were put on every version, in December 2026. This is a record. The work is finished, and the tools
