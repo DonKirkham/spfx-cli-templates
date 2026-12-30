@@ -95,10 +95,6 @@ npx heft trust-dev-cert   # once per machine
 npm start
 ```
 
-## Examples
-
-`examples/` has the project that each template gives, one folder per template, as Microsoft's repo has. They were created with the inputs of Microsoft's own template test, and with `SPFX_CI_MODE=1`, so that the GUIDs are the same on every run. These are the projects of the original templates.
-
 ## How this was tested
 
 Every template was tested with npm and pnpm in December 2026, on Linux: created, installed, built and served. Newer releases of a dependency can change the result, so commit the lock file you get.
