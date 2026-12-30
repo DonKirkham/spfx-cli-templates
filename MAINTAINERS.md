@@ -356,8 +356,8 @@ node .claude/tools/examples.js          templates examples "$SPFX"   # check the
   into LF, and the check then fails. Before adding a new example file to one of these branches, put
   `* -text` in `.git/info/attributes` of your clone, which git reads first. A file that is already in
   the branch keeps its line endings without that.
-- **The tags `version/X.Y.Z-original`** of 1.24.1 and 1.24.2 have the examples of the original
-  templates. The other `-original` tags have none.
+- **The tags `version/X.Y.Z-original` have no examples.** The examples are on the version branch, for the
+  templates as they are there. What a fix changed is the difference between the tag and the branch.
 
 ## How the refs work
 
