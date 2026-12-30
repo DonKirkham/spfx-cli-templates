@@ -25,8 +25,8 @@ that did it are no longer in the repo. For the work that goes on, see [MAINTAINE
   29 December 2026 this repo published those. They differ from what the generator creates: React 17
   and ESLint 8 where the generator has React 18 and ESLint 9, and two more card templates. The CLI is
   not released before 1.25.0, so the generator's are the ones published here, made in the last run of
-  the tools below. Microsoft's are kept on `spfx/` branches for a while:
-  [MAINTAINERS.md](../MAINTAINERS.md#microsofts-1241-and-1242-kept-apart).
+  the tools below. Microsoft's are no longer kept here; the history of
+  `version/1.24.1` and `version/1.24.2` still has them, from before that date.
 
 Either way, the result is the **original templates** of a version. The tag `version/X.Y.Z-original` is on
 them. The fixes that a version branch carries on top are a separate matter: see [fixes.md](fixes.md).

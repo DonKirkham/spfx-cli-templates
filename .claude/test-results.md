@@ -482,8 +482,8 @@ These have no fixes, by decision. `version/latest` holds the templates of 1.24.2
 
 On 29 December 2026 the templates of 1.24.1 and 1.24.2 were made from the Yeoman generator, and
 replaced the copies of Microsoft's CLI templates on `version/1.24.1` and `version/1.24.2`. The rows
-for 1.24.1 and 1.24.2 above are about Microsoft's copies, which are now on `spfx/1.24.1` and
-`spfx/1.24.2`. These are the results for the generator's templates, 18 per version, on Node 26 with
+for 1.24.1 and 1.24.2 above are about Microsoft's copies, which are no longer published here. These
+are the results for the generator's templates, 18 per version, on Node 26 with
 npm 11.21.3 and pnpm 11.29.1, from empty caches. 1.24.0 was run again beside them: its templates are
 those of December, and the results are the same.
 
