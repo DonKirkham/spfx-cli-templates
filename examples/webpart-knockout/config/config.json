@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "entry": "./lib/webparts/knockout/KnockoutWebPart.js",
+      "manifest": "./src/webparts/knockout/KnockoutWebPart.manifest.json",
+      "outputPath": "./dist/knockout.bundle.js"
+    }
+  ],
+  "externals": {},
+  "localizedResources": {
+    "knockoutStrings": "webparts/knockout/loc/{locale}.js"
+  }
+}
