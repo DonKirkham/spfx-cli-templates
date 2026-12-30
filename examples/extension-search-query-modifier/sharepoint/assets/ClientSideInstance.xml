@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Elements xmlns="http://schemas.microsoft.com/sharepoint/">
+    <ClientSideComponentInstance
+        Title="Minimal"
+        Location="ClientSideExtension.SearchQueryModifier"
+        ComponentId="838638c8-36e9-53b5-a8c3-37a22b55fa22"
+        Properties="{&quot;testMessage&quot;:&quot;Test message&quot;}"/>
+</Elements>
