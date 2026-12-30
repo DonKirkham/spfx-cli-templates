@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../node_modules/@microsoft/sp-module-interfaces/lib/manifestSchemas/jsonSchemas/clientSideComponentManifestSchema.json",
+
+  "id": "883e8d4f-7073-52ba-a991-5970ff009391",
+  "alias": "NoFrameworkWebPart",
+  "componentType": "WebPart",
+  "version": "0.0.1",
+  "manifestVersion": 2,
+
+  "preconfiguredEntries": [{
+    "groupId": "883e8d4f-7073-52ba-a991-5970ff009391",
+    "group": { "default": "Under Development" },
+    "title": { "default": "NoFramework" },
+    "description": { "default": "No Framework Web Part Description" },
+    "officeFabricIconFontName": "Page",
+    "properties": {
+      "description": "NoFramework"
+    }
+  }]
+}

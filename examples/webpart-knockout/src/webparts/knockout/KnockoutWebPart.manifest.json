@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../node_modules/@microsoft/sp-module-interfaces/lib/manifestSchemas/jsonSchemas/clientSideComponentManifestSchema.json",
+
+  "id": "013489f7-8f3e-5567-86f8-0442084a53e3",
+  "alias": "KnockoutWebPart",
+  "componentType": "WebPart",
+  "version": "0.0.1",
+  "manifestVersion": 2,
+
+  "preconfiguredEntries": [{
+    "groupId": "013489f7-8f3e-5567-86f8-0442084a53e3",
+    "group": { "default": "Under Development" },
+    "title": { "default": "Knockout" },
+    "description": { "default": "Knockout Web Part Description" },
+    "officeFabricIconFontName": "Page",
+    "properties": {
+      "description": "Knockout"
+    }
+  }]
+}

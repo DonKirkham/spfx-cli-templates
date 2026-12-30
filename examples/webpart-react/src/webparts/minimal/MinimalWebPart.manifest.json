@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../node_modules/@microsoft/sp-module-interfaces/lib/manifestSchemas/jsonSchemas/clientSideComponentManifestSchema.json",
+
+  "id": "838638c8-36e9-53b5-a8c3-37a22b55fa22",
+  "alias": "MinimalWebPart",
+  "componentType": "WebPart",
+  "version": "0.0.1",
+  "manifestVersion": 2,
+
+  "preconfiguredEntries": [{
+    "groupId": "838638c8-36e9-53b5-a8c3-37a22b55fa22",
+    "group": { "default": "Under Development" },
+    "title": { "default": "Minimal" },
+    "description": { "default": "Minimal Web Part Description" },
+    "officeFabricIconFontName": "Page",
+    "properties": {
+      "description": "Minimal"
+    }
+  }]
+}
