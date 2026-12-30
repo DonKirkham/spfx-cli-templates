@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "entry": "./lib/webparts/minimal/MinimalWebPart.js",
+      "manifest": "./src/webparts/minimal/MinimalWebPart.manifest.json",
+      "outputPath": "./dist/minimal.bundle.js"
+    }
+  ],
+  "externals": {},
+  "localizedResources": {
+    "minimalStrings": "webparts/minimal/loc/{locale}.js"
+  }
+}

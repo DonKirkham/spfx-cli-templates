@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "entry": "./lib/extensions/noFramework/NoFrameworkFieldCustomizer.js",
+      "manifest": "./src/extensions/noFramework/NoFrameworkFieldCustomizer.manifest.json",
+      "outputPath": "./dist/no-framework.bundle.js"
+    }
+  ],
+  "externals": {},
+  "localizedResources": {
+    "noFrameworkStrings": "extensions/noFramework/loc/{locale}.js"
+  }
+}
