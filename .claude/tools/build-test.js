@@ -4,6 +4,9 @@
 // the project's own engines.node, as they would for a user.
 // Usage: node .claude/tools/build-test.js <npm|pnpm> <workDir> <templatesDir> <path-to-spfx-bin> [templateName...]
 // Only one run works at a time on a machine: a second one waits until the first has finished.
+// When an examples/ folder lies beside the templates, each template's example is checked first: the
+// project that the template gives with the inputs of examples.js must be the stored example. A
+// template whose example does not match fails, and is still installed, built and served.
 // npm installs with --no-audit, which leaves node_modules as a plain install makes it.
 'use strict';
 const { spawn, spawnSync } = require('child_process');
@@ -12,20 +15,25 @@ const https = require('https');
 const os = require('os');
 const path = require('path');
 const { INPUT_SETS } = require('./inputs');
+const examples = require('./examples');
 
 // Options, for finding out what makes a failing package manager work:
 //   --pm-version=<version>  use this version of pnpm, not the newest that suits the Node
 //   --install-arg=<arg>     add an argument to the install command; repeat it for several
 //   --label=<name>          keep this run apart from the plain one, in build/<pm>-<name>/
+//   --examples=<dir>        the examples to check against, when they are not in ../examples
+//   --no-examples           leave the examples check out
 //   --keep-node-modules     leave each project's node_modules in place; by default it is deleted
 //                           after the template's test, because a version's worth fills the disk
-const USAGE = 'Usage: node .claude/tools/build-test.js [--pm-version=<v>] [--install-arg=<arg>]... [--label=<name>] [--keep-node-modules] <npm|pnpm> <workDir> <templatesDir> <path-to-spfx-bin> [templateName...]';
+const USAGE = 'Usage: node .claude/tools/build-test.js [--pm-version=<v>] [--install-arg=<arg>]... [--label=<name>] [--examples=<dir>] [--no-examples] [--keep-node-modules] <npm|pnpm> <workDir> <templatesDir> <path-to-spfx-bin> [templateName...]';
 const optionValues = (name) => process.argv.slice(2).filter((a) => a.startsWith(`--${name}=`)).map((a) => a.slice(name.length + 3));
-const [pm, workDir, templatesDir, spfxBin, ...only] = process.argv.slice(2).filter((a) => a !== '--keep-node-modules' && !/^--(pm-version|install-arg|label)=/.test(a));
+const [pm, workDir, templatesDir, spfxBin, ...only] = process.argv.slice(2).filter((a) => a !== '--keep-node-modules' && a !== '--no-examples' && !/^--(pm-version|install-arg|label|examples)=/.test(a));
 const pmVersionWanted = optionValues('pm-version')[0];
 const installArgs = optionValues('install-arg');
 const label = optionValues('label')[0];
 const keepNodeModules = process.argv.includes('--keep-node-modules');
+const examplesWanted = optionValues('examples')[0];
+const noExamples = process.argv.includes('--no-examples');
 if (!['npm', 'pnpm'].includes(pm) || !spfxBin || (pmVersionWanted && pm === 'npm') || (label && !/^[\w.-]+$/.test(label))) {
   console.error(USAGE);
   process.exit(2);
@@ -218,6 +226,18 @@ async function main() {
   const unknown = only.filter((n) => !names.includes(n));
   if (unknown.length || !names.length) { console.error(`No such template in ${root}: ${unknown.join(', ') || '(none found)'}`); process.exit(2); }
 
+  // The examples to check each template against: the folder named, or the one beside the templates.
+  let examplesDir = null;
+  if (!noExamples) {
+    examplesDir = path.resolve(examplesWanted || path.join(root, '..', 'examples'));
+    if (!fs.existsSync(examplesDir)) {
+      if (examplesWanted) { console.error(`No such folder: ${examplesDir}`); process.exit(2); }
+      console.log(`No examples folder beside the templates: the examples check is left out\n`);
+      examplesDir = null;
+    }
+  }
+  const isFailed = (r) => Boolean(r.failed || (r.steps.example && !r.steps.example.ok));
+
   const results = [];
   for (const name of names) {
     const dir = path.join(path.resolve(workDir), 'build', runName, name);
@@ -234,6 +254,14 @@ async function main() {
     results.push(result);
     const fail = (step, reason) => { result.steps[step] = { ok: false, reason }; result.failed = step; };
     try {
+      if (examplesDir) {
+        const [e] = examples.run({ templatesDir: root, examplesDir, spfxBin: path.resolve(spfxBin), only: [name] });
+        const lines = e.error ? [e.error] : e.diffs.map((d) => `${d.file}: ${{ missing: 'the template no longer gives it', extra: 'not in the example', differs: 'differs' }[d.state]}`);
+        fs.writeFileSync(path.join(logs, 'example.log'), lines.length ? lines.join('\n') + '\n' : 'The example is what the template gives.\n');
+        result.steps.example = lines.length
+          ? { ok: false, reason: e.error || `${lines.length} file${lines.length > 1 ? 's' : ''} not as in the example: ${e.diffs.slice(0, 3).map((d) => d.file).join(', ')}${lines.length > 3 ? ', ...' : ''}` }
+          : { ok: true };
+      }
       const c = spawnSync(process.execPath, [spfxBin, 'create', '--template', name, '--local-source', root, '--target-dir', dir,
         '--library-name', inputs.solutionName, '--component-name', inputs.componentName,
         '--component-description', inputs.componentDescription, '--package-manager', 'none'], { encoding: 'utf8' });
@@ -282,9 +310,11 @@ async function main() {
       if (!keepNodeModules) fs.rmSync(path.join(dir, 'node_modules'), { recursive: true, force: true });
       const st = result.steps;
       const cell = (k) => (st[k] ? (st[k].ok ? `${k} ok${st[k].seconds !== undefined ? ` ${st[k].seconds}s` : ''}` : `${k} FAILED`) : `${k} -`);
-      console.log(`${result.failed ? 'FAIL' : 'ok  '} ${name}  [node ${result.node || '?'}, ${pm} ${result.packageManagerVersion || '?'}]  ${['install', 'build', 'serve'].map(cell).join(', ')}`
+      console.log(`${isFailed(result) ? 'FAIL' : 'ok  '} ${name}  [node ${result.node || '?'}, ${pm} ${result.packageManagerVersion || '?'}]  ${[...(st.example ? ['example'] : []), 'install', 'build', 'serve'].map(cell).join(', ')}`
         + (st.build && st.build.warnings ? `  (${st.build.warnings} build warnings)` : ''));
-      if (result.failed) console.log(`       ${result.failed}: ${st[result.failed].reason}\n       logs: ${logs}`);
+      if (st.example && !st.example.ok) console.log(`       example: ${st.example.reason}`);
+      if (result.failed) console.log(`       ${result.failed}: ${st[result.failed].reason}`);
+      if (isFailed(result)) console.log(`       logs: ${logs}`);
     }
   }
   // results.json holds the latest result of every template tested under this name, so a rerun of
@@ -296,8 +326,8 @@ async function main() {
   if (replaced.length) fs.appendFileSync(path.join(path.dirname(resultsFile), 'results.history.jsonl'), replaced.map((r) => JSON.stringify(r)).join('\n') + '\n');
   const merged = [...earlier.filter((r) => !names.includes(r.template)), ...results].sort((x, y) => x.template.localeCompare(y.template));
   fs.writeFileSync(resultsFile, JSON.stringify(merged, null, 2) + '\n');
-  const failed = results.filter((r) => r.failed).length;
-  console.log(failed ? `\n${failed} of ${results.length} templates failed with ${runName}` : `\nAll ${results.length} templates install, build and serve with ${runName}`);
+  const failed = results.filter(isFailed).length;
+  console.log(failed ? `\n${failed} of ${results.length} templates failed with ${runName}` : `\nAll ${results.length} templates ${examplesDir ? 'match their examples, ' : ''}install, build and serve with ${runName}`);
   process.exit(failed ? 1 : 0);
 }
 
