@@ -95,6 +95,17 @@ server, with nothing to edit.
 
 What was tested, and every result, is in [.claude/test-results.md](.claude/test-results.md).
 
+### Examples
+
+Each version branch has an `examples/` folder beside `templates/`, with the project that each template
+gives: [the examples of the latest version](https://github.com/DonKirkham/spfx-cli-templates/tree/version/latest/examples).
+Look there to see what a template creates before you run it, or to compare two versions.
+
+- They are created with the inputs of the template test in Microsoft's repo,
+  [SharePoint/spfx](https://github.com/SharePoint/spfx), which keeps its examples the same way.
+- A change to a template changes its example in the same pull request, so the two always match.
+- The `-original` tags have the templates only.
+
 ## SPFx versions
 
 <!-- versions:start (written by .claude/tools/sync-microsoft.js --table) -->
@@ -129,6 +140,13 @@ What was tested, and every result, is in [.claude/test-results.md](.claude/test-
 | 1.1 | [1.1.3](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.1.3), [1.1.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.1.1), [1.1.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.1.0) |
 | 1.0 | [1.0.2](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.0.2), [1.0.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.0.1), [1.0.0](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.0.0) |
 <!-- versions:end -->
+
+## Report a problem or contribute
+
+A template that does not install, build or run is a bug here: [open an issue](https://github.com/DonKirkham/spfx-cli-templates/issues/new)
+with the SPFx version, the template, and the error. To fix one yourself, see
+[CONTRIBUTING.md](CONTRIBUTING.md): a fix is a pull request against the branch of its version, not
+against `main`.
 
 ## Maintaining this repo
 
