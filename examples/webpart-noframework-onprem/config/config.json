@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "entry": "./lib/webparts/noFramework/NoFrameworkWebPart.js",
+      "manifest": "./src/webparts/noFramework/NoFrameworkWebPart.manifest.json",
+      "outputPath": "./dist/no-framework-web-part.js"
+    }
+  ],
+  "externals": {},
+  "localizedResources": {
+    "NoFrameworkWebPartStrings": "webparts/noFramework/loc/{locale}.js"
+  }
+}
