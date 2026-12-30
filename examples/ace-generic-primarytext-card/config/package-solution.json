@@ -1,0 +1,40 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/package-solution.schema.json",
+  "solution": {
+    "name": "@spfx-template/ace-generic-primarytext-card-client-side-solution",
+    "id": "22222222-2222-2222-2222-222222222222",
+    "version": "1.0.0.0",
+    "includeClientSideAssets": true,
+    "skipFeatureDeployment": true,
+    "isDomainIsolated": false,
+    "developer": {
+      "name": "",
+      "websiteUrl": "",
+      "privacyUrl": "",
+      "termsOfUseUrl": "",
+      "mpnId": "Undefined-1.16.0"
+    },
+    "metadata": {
+      "shortDescription": {
+        "default": "@spfx-template/ace-generic-primarytext-card description"
+      },
+      "longDescription": {
+        "default": "@spfx-template/ace-generic-primarytext-card description"
+      },
+      "screenshotPaths": [],
+      "videoUrl": "",
+      "categories": []
+    },
+    "features": [
+      {
+        "title": "@spfx-template/ace-generic-primarytext-card Feature",
+        "description": "The feature that activates elements of the @spfx-template/ace-generic-primarytext-card solution.",
+        "id": "a8f24449-120d-5af6-b419-ca7a216e523b",
+        "version": "1.0.0.0"
+      }
+    ]
+  },
+  "paths": {
+    "zippedPackage": "solution/@spfx-template/ace-generic-primarytext-card.sppkg"
+  }
+}
