@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/config.2.0.schema.json",
+  "version": "2.0",
+  "bundles": {
+    "minimal-search-query-modifier": {
+      "components": [
+        {
+          "entrypoint": "./lib/extensions/minimal/MinimalSearchQueryModifier.js",
+          "manifest": "./src/extensions/minimal/MinimalSearchQueryModifier.manifest.json"
+        }
+      ]
+    }
+  },
+  "externals": {},
+  "localizedResources": {
+    "MinimalSearchQueryModifierStrings": "lib/extensions/minimal/loc/{locale}.js"
+  }
+}
