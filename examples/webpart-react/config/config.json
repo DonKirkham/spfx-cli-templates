@@ -1,0 +1,18 @@
+{
+  "$schema": "https://dev.office.com/json-schemas/spfx-build/config.2.0.schema.json",
+  "version": "2.0",
+  "bundles": {
+    "minimal-web-part": {
+      "components": [
+        {
+          "entrypoint": "./lib/webparts/minimal/MinimalWebPart.js",
+          "manifest": "./src/webparts/minimal/MinimalWebPart.manifest.json"
+        }
+      ]
+    }
+  },
+  "externals": {},
+  "localizedResources": {
+    "MinimalWebPartStrings": "lib/webparts/minimal/loc/{locale}.js"
+  }
+}
