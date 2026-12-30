@@ -41,7 +41,6 @@ version branch carries the [fixes](#fixes) that make a plain install, build and 
 | `version/X.Y` | tag | The commit at the tip of the newest stable version of a minor, such as `version/1.24` on 1.24.2. For `--spfx-version 1.24`. |
 | `version/sp2016`, `version/sp2019`, `version/spse` | tag | The commit at the tip of the version that an on-premises SharePoint supports: 1.1.0, 1.4.1 and 1.4.1. For `--spfx-version sp2019`. |
 | `version/X.Y.Z-original` | tag | The original templates of a version. It does not move. For `--spfx-version X.Y.Z-original`. |
-| `spfx/1.24.1`, `spfx/1.24.2`, `spfx/X.Y.Z-original` | branch, tag | Temporary: the copies of Microsoft's templates for 1.24.1 and 1.24.2 that the sync works on. See [below](#microsofts-1241-and-1242-kept-apart). |
 
 There are no other branches, and no other tags. [How the refs work](#how-the-refs-work) has the details
 of each.
@@ -103,8 +102,8 @@ version:
 
 | Upstream branch | Holds | Copied here as |
 |---|---|---|
-| `version/latest` | The current stable release. | `spfx/1.24.1`, kept apart: see [below](#microsofts-1241-and-1242-kept-apart) |
-| `version/1.24` | The newest patch of 1.24. | `spfx/1.24.2`, kept apart |
+| `version/latest` | The current stable release, 1.24.1 today. | Not copied: see [below](#what-the-sync-covers-today) |
+| `version/1.24` | The newest patch of 1.24, 1.24.2 today. | Not copied |
 | `version/next` | The next prerelease. | the tag `version/1.25.0-beta.0`, on the branch `version/next` |
 
 - **Only `templates/` is copied.** The CLI reads nothing else from a template repository, and the rest of
@@ -126,6 +125,7 @@ version:
    | `same` | The original templates here match Microsoft's, or a tag is where it belongs. |
    | `NEW` | Microsoft has a version that is not here, or a tag does not exist yet. |
    | `MOVE` | A tag or `version/next` is not where it belongs. |
+   | `SKIPPED` | Microsoft has templates for a version that was made from the generator here. Nothing is done. |
    | `CHANGED` | Microsoft changed the templates of a version after they were copied. The files are listed. |
    | `DECIDE` | The tool cannot tell what is right, and says why. |
 
@@ -153,25 +153,15 @@ version:
    `spfx list-templates --template-url https://github.com/DonKirkham/spfx-cli-templates` shows the
    version that `version/latest` is on.
 
-### Microsoft's 1.24.1 and 1.24.2, kept apart
+### What the sync covers today
 
-Microsoft has CLI templates for 1.24.1 and 1.24.2 too, but the CLI is not released before SPFx 1.25.0, so
-the templates of those versions here are the generator's, like every version before them. Microsoft's are
-kept apart, on the branches `spfx/1.24.1` and `spfx/1.24.2` with the tags `spfx/1.24.1-original` and
-`spfx/1.24.2-original`, because they are the only stable versions that the sync can be tried on.
-
-- **The sync works on the `spfx/` copies for these two versions.** It compares them with Microsoft, makes
-  them again when they are missing, and merges an accepted change into them. The list `APART` in
-  `sync-microsoft.js` names the two versions.
-- **It leaves `version/1.24.1` and `version/1.24.2` alone**, as it does every version made from the
-  generator. Their history still has Microsoft's templates, from before 29 December 2026.
-- **No tag such as `version/latest` goes on an `spfx/` branch**, and `--spfx-version` cannot reach one:
-  the CLI only looks under `version/`. No ruleset covers `spfx/`.
-
-When SPFx 1.25.0 is released, the sync has a stable version of its own, and these go:
-
-1. In `sync-microsoft.js`, empty `APART` and set `FIRST` to `1.25.0`.
-2. Delete the `spfx/` branches and tags, and this section.
+- **Only the prerelease on `version/next` is compared with Microsoft's.** Microsoft's repo has CLI
+  templates for 1.24.1 and 1.24.2 too, but here every version before 1.25.0 comes from the generator, so
+  the tool reports those two as `SKIPPED` and leaves `version/1.24.1` and `version/1.24.2` alone. The
+  constant `FIRST` in `sync-microsoft.js` is where that line is drawn.
+- **1.25.0 will be the first stable version that the sync adds.** Use it to confirm the whole job: a new
+  branch `version/1.25.0` with its first README, the tag `version/1.25.0-original` on the same commit,
+  `version/latest` and `version/1.25` on the branch, and the version table in `README.md`.
 
 ## Test with npm and pnpm
 
@@ -339,7 +329,7 @@ node .claude/tools/examples.js          templates examples "$SPFX"   # check the
   with `crypto.randomUUID()`, such as the ID of a field, and that differs on every run. The tool creates
   such a project twice and writes `00000000-0000-0000-0000-000000000001`, and so on, where the two differ.
 - **Files are compared byte for byte.** Only `.spfx-scaffold.jsonl`, the CLI's own log, is left out.
-- **Checked against Microsoft's:** for Microsoft's templates of 1.24.2, now on `spfx/1.24.2`, the tool gives, for all 20 templates, exactly the files in
+- **Checked against Microsoft's:** for Microsoft's own templates of 1.24.2 the tool gives, for all 20 templates, exactly the files in
   `examples/` on Microsoft's `version/1.24` branch.
 
 - **Checked against Microsoft's again, on `version/next`:** for the templates of 1.25.0-beta.0 the

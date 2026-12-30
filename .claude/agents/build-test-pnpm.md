@@ -10,7 +10,7 @@ the same with the other package manager; stay with pnpm.
 
 ## The situation
 
-- The templates are already known to be true copies: of Microsoft's templates for 1.24.1 and later,
+- The templates are already known to be true copies: of Microsoft's templates for 1.25.0 and later,
   which `sync-microsoft.js` checks, and of what the Yeoman generator created before that. That says
   nothing about whether the result still works: the packages a template depends on keep moving. You
   test that.

@@ -13,10 +13,9 @@ which the tag `version/X.Y.Z-original` stays on. Fixes are made on the version's
 `.claude/tools/sync-microsoft.js` does the comparing, adds new versions and moves the tags. You run it,
 judge what it cannot, and see that new versions are tested and fixed.
 
-For 1.24.1 and 1.24.2 the tool works on the branches `spfx/1.24.1` and `spfx/1.24.2` and their
-`spfx/X.Y.Z-original` tags, not on `version/1.24.1` and `version/1.24.2`, which hold templates made from
-the Yeoman generator. Those copies of Microsoft's templates are kept apart until SPFx 1.25.0 is released.
-A fix for one of them is a pull request against the `spfx/` branch. Never put a `version/` tag on them.
+Versions before 1.25.0 were made from the Yeoman generator. The tool reports what Microsoft holds for
+them, 1.24.1 and 1.24.2, as `SKIPPED` and leaves their branches alone. So until SPFx 1.25.0 is released,
+only the prerelease on `version/next` is compared with Microsoft's.
 
 Read "Sync with Microsoft", "Fixes" and "How the refs work" in `MAINTAINERS.md` first. Run the tools from
 a clean checkout of an up-to-date `main`; use a git worktree in `.claude/worktrees/` if the user's
@@ -85,7 +84,7 @@ has to say that the version was tested. Read "Fixes" in `MAINTAINERS.md`, and:
 1. **If this is the version that `version/latest` is on, ask the user before you change a template.**
    The owner had the fixes for Microsoft's 1.24.2 removed twice while it was the latest, so do not take
    them as wanted. Without a yes, leave the templates as they are and put the install option that works
-   in the README, as the README of `spfx/1.24.2` does.
+   in the README, as the README at the tag `version/1.24.2-original` does.
 2. Branch off the version: `git fetch origin version/X.Y.Z`, then `git switch -c fix-X.Y.Z FETCH_HEAD`, in
    a worktree. For a prerelease, branch off `version/next`.
 3. Make the smallest change that works, in every template that has the fault. For 1.24.1 and later the
