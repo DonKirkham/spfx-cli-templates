@@ -40,14 +40,16 @@ function compareDirs(a, b) {
   return out.sort((x, y) => x.file.localeCompare(y.file));
 }
 
-// --component-name, --component-alias and --component-description for each template: the values of
-// TEMPLATE_CONFIGS in Microsoft's templates.test.ts, so that an example here can be compared with the
-// example of the same template there.
+// --component-name, --component-alias and --component-description for each template, and
+// --solution-name where Microsoft's test gives one: the values of TEMPLATE_CONFIGS in Microsoft's
+// templates.test.ts, so that an example here can be compared with the example of the same template there.
 const MICROSOFT = {
   'library': ['Example', 'ExampleLibrary', 'Library Description'],
   'webpart-minimal': ['Minimal', 'Minimal', 'Minimal Web Part Description'],
   'webpart-noframework': ['NoFramework', 'NoFramework', 'No Framework Web Part Description'],
   'webpart-react': ['Minimal', 'Minimal', 'Minimal Web Part Description'],
+  'single-page-application-generic-react': ['Generic React', 'GenericReact', 'A generic React single-page application', 'single-page-application-generic-react'],
+  'single-page-application-generic-noframework': ['Generic No Framework', 'GenericNoFramework', 'A generic HTML/CSS single-page application', 'single-page-application-generic-noframework'],
   'ace-data-visualization': ['DataVisualization', 'DataVisualizationCard', 'DataVisualizationCard Description'],
   'ace-generic-card': ['GenericCard', 'GenericCard', 'GenericCard Description'],
   'ace-generic-image-card': ['GenericImage', 'GenericImageCard', 'GenericImageCard Description'],
@@ -75,8 +77,8 @@ const OWN = {
 function inputsFor(templateName) {
   const values = { ...MICROSOFT, ...OWN }[templateName.replace(/-onprem(19)?$/, '')];
   if (!values) throw new Error(`examples.js has no inputs for the template "${templateName}": add it to MICROSOFT if Microsoft's templates.test.ts has it, or to OWN`);
-  const [componentName, componentAlias, componentDescription] = values;
-  return { libraryName: `@spfx-template/${templateName}`, componentName, componentAlias, componentDescription };
+  const [componentName, componentAlias, componentDescription, solutionName] = values;
+  return { libraryName: `@spfx-template/${templateName}`, componentName, componentAlias, componentDescription, solutionName };
 }
 
 // Files of a new project that are not part of the example.
@@ -90,7 +92,8 @@ function create(spfxBin, templatesDir, templateName, targetDir) {
   const i = inputsFor(templateName);
   const r = spawnSync(process.execPath, [spfxBin, 'create', '--template', templateName, '--target-dir', targetDir,
     '--local-source', templatesDir, '--library-name', i.libraryName, '--component-name', i.componentName,
-    '--package-manager', 'none', '--component-alias', i.componentAlias, '--component-description', i.componentDescription],
+    '--package-manager', 'none', '--component-alias', i.componentAlias, '--component-description', i.componentDescription,
+    ...(i.solutionName ? ['--solution-name', i.solutionName] : [])],
   { encoding: 'utf8', env: { ...process.env, SPFX_CI_MODE: '1' } });
   if (r.status !== 0) throw new Error(`spfx create failed: ${(r.stderr || r.stdout || '').trim().split('\n').slice(-3).join(' | ')}`);
   for (const f of LEFT_OUT) fs.rmSync(path.join(targetDir, f), { force: true });

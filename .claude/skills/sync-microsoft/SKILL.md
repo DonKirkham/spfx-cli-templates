@@ -95,7 +95,9 @@ has to say that the version was tested. Read "Fixes" in `MAINTAINERS.md`, and:
 4. Test all templates of the branch again with npm and pnpm, from empty caches, by giving `build-test.js`
    the `templates/` folder of the worktree. Use the newest pnpm that runs on the version's Node, which
    `build-test.js` picks: an older one is not a fix.
-5. Edit `README.md` on the same branch: "What was changed" (which templates, why, and the change),
+5. Write the examples on the same branch, also when no template was changed and the branch has none yet:
+   `node .claude/tools/examples.js --update <worktree>/templates <worktree>/examples "$SPFX"`. Then edit
+   `README.md` there: "Examples" (the section a version such as 1.24.2 has, if it is missing), "What was changed" (which templates, why, and the change),
    "Install the dependencies" (plain commands where the fix makes an option unnecessary) and "How this
    was tested" (the month and year). Follow the README of a version that has fixes.
 6. Open the pull request with `gh pr create --base version/X.Y.Z` (`--base version/next` for a
