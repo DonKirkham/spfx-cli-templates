@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "entry": "./lib/extensions/reactFieldCustomizer/ReactFieldCustomizerFieldCustomizer.js",
+      "manifest": "./src/extensions/reactFieldCustomizer/ReactFieldCustomizerFieldCustomizer.manifest.json",
+      "outputPath": "./dist/react-field-customizer.bundle.js"
+    }
+  ],
+  "externals": {},
+  "localizedResources": {
+    "reactFieldCustomizerStrings": "extensions/reactFieldCustomizer/loc/{locale}.js"
+  }
+}

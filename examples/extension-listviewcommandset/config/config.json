@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "entry": "./lib/extensions/minimal/MinimalCommandSet.js",
+      "manifest": "./src/extensions/minimal/MinimalCommandSet.manifest.json",
+      "outputPath": "./dist/minimal.bundle.js"
+    }
+  ],
+  "externals": {},
+  "localizedResources": {
+    "minimalStrings": "extensions/minimal/loc/{locale}.js"
+  }
+}
