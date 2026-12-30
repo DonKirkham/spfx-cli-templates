@@ -48,8 +48,8 @@ of each.
 
 ### What a version branch holds
 
-Only the `templates/` folder, its own `README.md`, `.gitattributes`, and a license notice. The tools and
-the other documents are on `main`.
+The `templates/` folder, the `examples/` folder with the project that each template gives, its own
+`README.md`, `.gitattributes`, and a license notice. The tools and the other documents are on `main`.
 
 - **A version branch is the place where its templates are changed.** A fix is a pull request against
   the branch, like any other change to a repo. No tool builds a branch or writes it again.
@@ -137,9 +137,10 @@ version:
 4. **Test every new or accepted version with npm and pnpm.** See
    [Test with npm and pnpm](#test-with-npm-and-pnpm). A version is not finished until all its templates
    install, build and serve with both.
-5. **Fix what a plain install breaks**, and record the test: one pull request against the version's
-   branch. See [Fixes](#fixes). Open it also when nothing needs a fix, because the README still has to
-   say that the version was tested.
+5. **Fix what a plain install breaks**, add the examples, and record the test: one pull request against
+   the version's branch. See [Fixes](#fixes) and [Examples](#examples). Open it also when nothing needs
+   a fix, because the branch still needs its examples and the README has to say that the version was
+   tested.
 6. **Move the tags.** After the pull request is merged, `sync-microsoft.js --push` puts `version/latest`
    and the other tags on the new tip of the branch.
 7. **Update `main`**, in one pull request: the results in
@@ -255,18 +256,20 @@ and the local server work. It is made on the version's branch, by pull request.
    else: no reformatting, and the line endings as they are.
 3. **Test** the templates of your branch with npm and pnpm, as above. All templates of the version, not
    only the changed ones.
-4. **Edit `README.md` on the same branch:**
+4. **Update the examples on the same branch:** `node .claude/tools/examples.js --update templates
+   examples "$SPFX"`, from a checkout of `main` beside the branch. See [Examples](#examples).
+5. **Edit `README.md` on the same branch:**
    - "What was changed": which templates, why, and the change itself, as the README of a fixed version
      such as [1.24.1](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.24.1#what-was-changed)
      shows it. Replace the line that says nothing was changed.
    - "Install the dependencies": take out the install option or the warning that the fix makes
      unnecessary.
    - "How this was tested": the month and year of the test.
-5. **Open a pull request against the version's branch**, not against `main`:
+6. **Open a pull request against the version's branch**, not against `main`:
    `gh pr create --base version/1.24.3`.
-6. **After it is merged, run `node .claude/tools/sync-microsoft.js --push`**, so that the tags on that
+7. **After it is merged, run `node .claude/tools/sync-microsoft.js --push`**, so that the tags on that
    version move to the new commit.
-7. **Add the fix to [docs/fixes.md](docs/fixes.md)**, in a pull request to `main`: the version's row in
+8. **Add the fix to [docs/fixes.md](docs/fixes.md)**, in a pull request to `main`: the version's row in
    "By version", and the fix under "The fixes", with the same text as in the branch README. A fix that an
    earlier version already has only needs its version range widened. Name a new fix after what goes
    wrong without it, such as `install-scripts-error`, and end the heading with the install that it is
@@ -299,14 +302,13 @@ and the local server work. It is made on the version's branch, by pull request.
 
 ## Examples
 
-**Not in place yet.** The tool is here; the version branches have no `examples/` folder until a later
-change adds them.
-
-The plan follows Microsoft's repo, which keeps the output of each template beside it: `templates/` holds
-the templates and `examples/` the project that each one gives. A check fails when the two no longer
-match, so a change to a template always shows up as a change to a project that a person can read. Here
-that suits a fix well: the pull request shows what the fix does to the project, and the check proves
-that the example was updated with the template.
+Every version branch has an `examples/` folder, and so does `version/next`. It follows Microsoft's repo,
+which keeps the output of each template beside it: `templates/` holds the templates and `examples/` the
+project that each one gives. A check fails when the two no longer match, so a change to a template always
+shows up as a change to a project that a person can read. Here that suits a fix well: the pull request
+shows what the fix does to the project, and the check proves that the example was updated with the
+template. It is also what Microsoft's repo asks of a change to its templates, so templates from here can
+be offered there with their examples.
 
 [`examples.js`](.claude/tools/examples.js) does both halves:
 
@@ -323,6 +325,7 @@ node .claude/tools/examples.js          templates examples "$SPFX"   # check the
   |---|---|
   | `--library-name` | `@spfx-template/<template name>` |
   | `--component-name`, `--component-alias`, `--component-description` | One set per template, such as `Minimal`, `Minimal` and `Minimal Web Part Description` for `webpart-minimal`. The table is at the top of `examples.js`. |
+  | `--solution-name` | Only for the templates that Microsoft's test gives one, the two `single-page-application-` templates. |
   | `--package-manager` | `none` |
   | `SPFX_CI_MODE=1` in the environment | Makes the CLI give the same GUIDs on every run. |
 
@@ -336,8 +339,25 @@ node .claude/tools/examples.js          templates examples "$SPFX"   # check the
 - **Checked against Microsoft's:** for Microsoft's templates of 1.24.2, now on `spfx/1.24.2`, the tool gives, for all 20 templates, exactly the files in
   `examples/` on Microsoft's `version/1.24` branch.
 
-Still to decide when the examples are added: whether `sync-microsoft.js` copies Microsoft's `examples/`
-with a new version or writes them with this tool, and whether the old versions get them.
+- **Checked against Microsoft's again, on `version/next`:** for the templates of 1.25.0-beta.0 the
+  examples here are exactly the files in `examples/` on Microsoft's `version/next` branch, apart from the
+  `pnpm-workspace.yaml` that a fix here adds to the five `ace-` templates. Microsoft's folder also has
+  `test`, the example of its test's own template, and an `AGENTS.md`; neither belongs to a template.
+- **When the examples change:**
+  - **A new version from Microsoft** gets its examples in the pull request that records its test, step 5
+    of [the steps](#the-steps). `sync-microsoft.js` does not copy Microsoft's `examples/`; they are
+    written here with `examples.js --update`, so that they also match a fixed template.
+  - **A fix** changes the examples in the same pull request as the template: run `examples.js --update`
+    on the branch and commit what it changes.
+  - **Microsoft adds a template:** `examples.js` stops with "no inputs for the template". Add the
+    template's values from `TEMPLATE_CONFIGS` in Microsoft's test to the table in `examples.js`.
+- **Line endings in 1.0.0 to 1.1.3.** A project of these versions has a `.gitattributes` of its own that
+  says `* text=auto`, and in `examples/` git obeys it: a plain `git add` of a new file there turns CRLF
+  into LF, and the check then fails. Before adding a new example file to one of these branches, put
+  `* -text` in `.git/info/attributes` of your clone, which git reads first. A file that is already in
+  the branch keeps its line endings without that.
+- **The tags `version/X.Y.Z-original`** of 1.24.1 and 1.24.2 have the examples of the original
+  templates. The other `-original` tags have none.
 
 ## How the refs work
 
