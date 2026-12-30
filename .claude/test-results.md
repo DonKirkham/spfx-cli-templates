@@ -62,7 +62,7 @@ from the first run. Then `verify.js` created a project from the template with
 - **Differences that are intended**, and that `verify.js` expects: `engines.node` in `package.json`, which is
   set to the Node range of the SPFx version; `eslint` pinned to 8.7.0 on 1.15.2; `.yo-rc.json` left out; and
   the values of GUIDs, which are random in both tools (their positions are compared).
-  [docs/HowWeBuiltThis.md](../docs/HowWeBuiltThis.md) lists them version by version. The two tools
+  [docs/generator-conversion.md](../docs/generator-conversion.md) lists them version by version. The two tools
   are no longer in the repo; that document says where they are in the history.
 - **One gap this round did not catch:** on 1.0.0 to 1.0.2 the generator adds the Knockout and React packages
   in a separate install step, which was skipped when the generator was run. The template and the output it
@@ -462,7 +462,7 @@ Where a version is tested on more than one Node, its templates target different 
 After the last change, every branch was checked again without running the builds: it has the same
 number of templates as before the fixes, `spfx list-templates --spfx-version X.Y.Z` lists them all,
 and its content equals the original templates plus the changes in `fixes.js`, the file that held the
-fixes then (see [docs/HowWeBuiltThis.md](../docs/HowWeBuiltThis.md#how-the-fixes-were-applied)). When the fixes were merged
+fixes then (see [docs/generator-conversion.md](../docs/generator-conversion.md#how-the-fixes-were-applied)). When the fixes were merged
 into the version branches, the templates of each were confirmed to be identical to the tested ones.
 
 ## 1.24.2 and latest
@@ -577,7 +577,7 @@ The logs of the runs were not kept. This page and the README of each branch are 
 
 ```bash
 # Round 1, 1.24.0 and older: the tools that compared with the generator were removed once every
-# version was made. docs/HowWeBuiltThis.md says how to get them back.
+# version was made. docs/generator-conversion.md says how to get them back.
 
 # Round 1: compare with Microsoft's template repo (1.24.1 and later)
 node .claude/tools/sync-microsoft.js

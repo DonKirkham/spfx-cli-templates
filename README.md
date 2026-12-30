@@ -135,7 +135,7 @@ What was tested, and every result, is in [.claude/test-results.md](.claude/test-
 - [MAINTAINERS.md](MAINTAINERS.md) explains how the repo is organized, how new versions are taken from
   Microsoft and tested, and how to fix a template: by pull request against its version branch.
 - [docs/fixes.md](docs/fixes.md) lists every change made to the original templates, for all versions.
-- [docs/HowWeBuiltThis.md](docs/HowWeBuiltThis.md) records how the templates for 1.0.0 to 1.24.2 were made
+- [docs/generator-conversion.md](docs/generator-conversion.md) records how the templates for 1.0.0 to 1.24.2 were made
   from Microsoft's Yeoman generator, and how those first fixes were applied.
 
 ## License
