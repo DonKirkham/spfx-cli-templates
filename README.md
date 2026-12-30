@@ -86,15 +86,12 @@ smallest changes that make them work: a plain `npm install` or `pnpm install`, t
 server, with nothing to edit.
 
 - The README of each version branch lists what was changed, and why, and links to the templates
-  without the changes.
+  without the changes. [docs/fixes.md](docs/fixes.md) has the changes of all versions in one place.
 - For the templates without the changes, add `-original` to the version: `--spfx-version 1.23.2-original`.
 - They are tested on the newest Node that the version allows, so use that one; the branch README names it.
 - They are tested with the npm that comes with that Node, and with the newest pnpm that runs on it:
   pnpm 11 on Node 22 and later, pnpm 10 on Node 18. The one exception is Node 6, for SharePoint 2016:
   its npm 3 cannot unpack some of the packages, so npm 6 was installed in its place.
-- The one version without changes is 1.24.2, which is also the latest. Its templates work with
-  a plain `npm install`. With pnpm 11, the `ace-` templates need
-  `pnpm install "--config.strict-dep-builds=false"`; the others need nothing.
 
 What was tested, and every result, is in [.claude/test-results.md](.claude/test-results.md).
 
@@ -135,17 +132,20 @@ What was tested, and every result, is in [.claude/test-results.md](.claude/test-
 
 ## Maintaining this repo
 
-[MAINTAINERS.md](MAINTAINERS.md) explains how the repo is organized, how the templates are made and
-tested, and where they differ from Microsoft's originals.
+- [MAINTAINERS.md](MAINTAINERS.md) explains how the repo is organized, how new versions are taken from
+  Microsoft and tested, and how to fix a template: by pull request against its version branch.
+- [docs/fixes.md](docs/fixes.md) lists every change made to the original templates, for all versions.
+- [docs/HowWeBuiltThis.md](docs/HowWeBuiltThis.md) records how the templates for 1.0.0 to 1.24.2 were made
+  from Microsoft's Yeoman generator, and how those first fixes were applied.
 
 ## License
 
 - **The tools, the documentation and the fixes to the templates** are under the MIT license: see
   [LICENSE](LICENSE).
 - **The templates are Microsoft's work**, not this repo's:
-  - **1.24.1 and later** start as copies of the templates in [SharePoint/spfx](https://github.com/SharePoint/spfx),
+  - **1.25.0 and later, prereleases included,** start as copies of the templates in [SharePoint/spfx](https://github.com/SharePoint/spfx),
     which are under the MIT license. Each of those branches has Microsoft's license in `templates/LICENSE`.
-  - **1.24.0 and older** were made from the output of Microsoft's Yeoman generator,
+  - **1.24.2 and older** were made from the output of Microsoft's Yeoman generator,
     `@microsoft/generator-sharepoint`, which Microsoft distributes under the
     [SharePoint Framework license terms](https://aka.ms/spfx/license). Each of those branches says so in
     `NOTICE.md`.

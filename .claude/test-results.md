@@ -50,9 +50,9 @@ A template here is meant to give the project that Microsoft's own tool gives. Ro
 anything was installed.
 
 **1.0.0 to 1.24.0: 52 versions, 667 templates, compared with the Yeoman generator.**
-For each template, [`run-yo.js`](tools/run-yo.js) ran `@microsoft/generator-sharepoint` of that version twice,
+For each template, `run-yo.js` ran `@microsoft/generator-sharepoint` of that version twice,
 with two unrelated sets of answers (solution name, component name, description). The template was made
-from the first run. Then [`verify.js`](tools/verify.js) created a project from the template with
+from the first run. Then `verify.js` created a project from the template with
 `spfx create`, once with each set of answers, and compared every file with the generator's project.
 
 - **Result:** a `version/X.Y.Z` branch was published only when `verify.js` found no difference in any file of
@@ -62,7 +62,8 @@ from the first run. Then [`verify.js`](tools/verify.js) created a project from t
 - **Differences that are intended**, and that `verify.js` expects: `engines.node` in `package.json`, which is
   set to the Node range of the SPFx version; `eslint` pinned to 8.7.0 on 1.15.2; `.yo-rc.json` left out; and
   the values of GUIDs, which are random in both tools (their positions are compared).
-  [MAINTAINERS.md](../MAINTAINERS.md) lists them version by version.
+  [docs/HowWeBuiltThis.md](../docs/HowWeBuiltThis.md) lists them version by version. The two tools
+  are no longer in the repo; that document says where they are in the history.
 - **One gap this round did not catch:** on 1.0.0 to 1.0.2 the generator adds the Knockout and React packages
   in a separate install step, which was skipped when the generator was run. The template and the output it
   was compared with had the same gap. Round 2 found it, and a fix corrects it.
@@ -394,7 +395,7 @@ Read the pnpm lines with one thing in mind: this round used pnpm 10 on Node 20 a
 The templates with the fixes applied, as they are on each version branch, tested from 26 to 28 December 2026. The numbers are templates that
 passed all four steps, of all templates of the version. Every row is the final run on the templates as
 published, unless the npm column says otherwise. The README of each branch lists every change and its reason;
-the changes themselves are in [`.claude/tools/fixes.js`](tools/fixes.js).
+all of them are in [docs/fixes.md](../docs/fixes.md).
 
 | SPFx | Branch | Tested on | npm | pnpm | How npm was run | What was fixed |
 |---|---|---|---|---|---|---|
@@ -460,7 +461,8 @@ Where a version is tested on more than one Node, its templates target different 
 
 After the last change, every branch was checked again without running the builds: it has the same
 number of templates as before the fixes, `spfx list-templates --spfx-version X.Y.Z` lists them all,
-and its content equals the original templates plus the changes in `fixes.js`. When the fixes were merged
+and its content equals the original templates plus the changes in `fixes.js`, the file that held the
+fixes then (see [docs/HowWeBuiltThis.md](../docs/HowWeBuiltThis.md#how-the-fixes-were-applied)). When the fixes were merged
 into the version branches, the templates of each were confirmed to be identical to the tested ones.
 
 ## 1.24.2 and latest
@@ -475,6 +477,40 @@ These have no fixes, by decision. `version/latest` holds the templates of 1.24.2
 | pnpm 11 on Node 26, plain install | `ace-generic-card` | fails at install: `ERR_PNPM_IGNORED_BUILDS`, install script of `swiper` |
 | pnpm 11 on Node 26, `pnpm install "--config.strict-dep-builds=false"` | `ace-generic-card` | passes: install, build, serve |
 | pnpm 11 on Node 26, with the change that the other versions got (`pnpm-workspace.yaml` in the five `ace-` templates) | all 20 | 20/20; npm on the five changed templates: 5/5. Not published |
+
+## 1.24.1 and 1.24.2 from the generator
+
+On 29 December 2026 the templates of 1.24.1 and 1.24.2 were made from the Yeoman generator, and
+replaced the copies of Microsoft's CLI templates on `version/1.24.1` and `version/1.24.2`. The rows
+for 1.24.1 and 1.24.2 above are about Microsoft's copies, which are now on `spfx/1.24.1` and
+`spfx/1.24.2`. These are the results for the generator's templates, 18 per version, on Node 26 with
+npm 11.21.3 and pnpm 11.29.1, from empty caches. 1.24.0 was run again beside them: its templates are
+those of December, and the results are the same.
+
+| Test | 1.24.0 | 1.24.1 | 1.24.2 |
+|---|---|---|---|
+| Round 1: `spfx create` against the generator, two sets of inputs | 36/36 | 36/36 | 36/36 |
+| Original templates, npm, plain install | 18/18 | 18/18 | 18/18 |
+| Original templates, pnpm, plain install | 14/18 | 14/18 | 15/18 |
+| Fixed templates, pnpm, plain install | 18/18 | 18/18 | 18/18 |
+| Examples: the committed `examples/` are what the templates give | not on the branch | 18/18 | 18/18 |
+
+- **The failures with pnpm on the original templates:** the three `ace-` templates stop at install on
+  the install script of `swiper` (`ERR_PNPM_IGNORED_BUILDS`), on all three versions. `webpart-react`
+  fails to build on 1.24.0 and 1.24.1 (TS2416: two copies of `@microsoft/sp-core-library`, for React 17
+  and 18). On 1.24.2 it builds.
+- **The fixes:** `pnpm-workspace.yaml` with `allowBuilds: swiper: false` in the three `ace-` templates,
+  and with React 18.3.1 overrides in `webpart-react` on 1.24.0 and 1.24.1.
+- **npm was not run again on the fixed templates.** The fixes only add `pnpm-workspace.yaml`, which npm
+  does not read.
+- **The install options in the READMEs of the `-original` tags,** on the original templates with
+  pnpm 11: `--config.strict-dep-builds=false` on the three `ace-` templates passes on 1.24.1 (3/3) and
+  on 1.24.2 (3/3). The hoisted layout for `webpart-react` on 1.24.1
+  passes when it is used as the README says, `pnpm install "--config.node-linker=hoisted"` and then
+  `npm run build`. With `pnpm run build`, which `build-test.js` uses, it fails as without the option,
+  because pnpm installs again without it. The local server was not started in that check.
+- **The npm runs took 5 to 14 minutes per template to install**, because three ran side by side with
+  three pnpm runs. `build-test.js` now lets one run work at a time and installs without the audit.
 
 ## Other tests
 
@@ -540,9 +576,8 @@ The logs of the runs were not kept. This page and the README of each branch are 
 [MAINTAINERS.md](../MAINTAINERS.md) describes the tools. In short, from a checkout of `main`:
 
 ```bash
-# Round 1: compare the templates of a version with the generator (1.24.0 and older)
-node .claude/tools/run-yo.js 1.21.1 <work folder>
-node .claude/tools/verify.js 1.21.1 <work folder> <templates folder> <path to the spfx CLI>
+# Round 1, 1.24.0 and older: the tools that compared with the generator were removed once every
+# version was made. docs/HowWeBuiltThis.md says how to get them back.
 
 # Round 1: compare with Microsoft's template repo (1.24.1 and later)
 node .claude/tools/sync-microsoft.js

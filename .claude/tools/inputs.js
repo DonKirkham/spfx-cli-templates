@@ -1,8 +1,7 @@
-// Two input sets with nothing in common. Text that differs between the two generator runs is
-// parameter-derived; text that is identical is literal. Values are chosen so that no casing of
-// one parameter is a substring of another parameter or of likely boilerplate.
+// The inputs that build-test.js creates every project with. All the build tests were run with these
+// values, so changing them makes new results harder to compare with the recorded ones.
+// (examples.js has its own inputs, one set per template, which follow Microsoft's examples.)
 'use strict';
 exports.INPUT_SETS = {
-  a: { solutionName: 'alpha-solution-one', componentName: 'Zeta Quark', componentDescription: 'First sample description text' },
-  b: { solutionName: 'beta-solution-two', componentName: 'Omega Flux Nine', componentDescription: 'Second sample description text' }
+  a: { solutionName: 'alpha-solution-one', componentName: 'Zeta Quark', componentDescription: 'First sample description text' }
 };
