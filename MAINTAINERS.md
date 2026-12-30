@@ -76,7 +76,7 @@ tool can move them.
 | Ruleset | Applies to | Rules | Admins |
 |---|---|---|---|
 | Protect branches | `main`, `version/*` | No deletion, no force push. | No bypass. |
-| Main PRs | `main` | A pull request with one approval, and resolved review threads. Copilot is asked to review it. | Bypass when merging a pull request. |
+| Main PRs | `main` | A pull request with one approval, and resolved review threads. | Bypass when merging a pull request. |
 | Version branches | `version/*` | A pull request with one approval. Only admins create or update. | Bypass always. |
 
 - **Every change goes through a pull request**, to `main` and to a version branch alike. Its branch is
@@ -84,6 +84,9 @@ tool can move them.
 - **An admin cannot approve their own pull request**, so an admin merges it with the bypass:
   `gh pr merge --admin`, or the bypass box on the page. Anyone else needs an admin's approval, and an
   admin to merge.
+- **Copilot is not asked to review automatically.** Ask it on the page of a pull request when you want
+  its view. [.github/copilot-instructions.md](.github/copilot-instructions.md) tells it what the templates
+  are and what not to suggest.
 - **`sync-microsoft.js` pushes straight to `version/*`** when it adds a version, which works for an admin
   only. It adds commits and never force-pushes a branch, so "Protect branches" does not stop it.
 
