@@ -85,6 +85,8 @@ npm start
 
 Compared with what Microsoft's generator creates. A file that is not named here is unchanged. The changes of all versions are listed in [docs/fixes.md](https://github.com/DonKirkham/spfx-cli-templates/blob/main/docs/fixes.md). The templates without these changes are at the tag [version/1.24.0-original](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.24.0-original): use `--spfx-version 1.24.0-original`.
 
+A changed template also has a higher `version` in its `template.json` than the original has. The CLI records that number in `.spfx-scaffold.jsonl` of a project, which shows that the project came from a changed template.
+
 **`webpart-react`**, for pnpm
 
 The build failed because pnpm installed two copies of `@microsoft/sp-core-library`: one for the React 18 of the project and one for the React 17 that `@microsoft/sp-webpart-base` lists. TypeScript treats their types as different. Every package now gets the React version of the project.
