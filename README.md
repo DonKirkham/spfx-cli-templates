@@ -89,6 +89,8 @@ npm start
 
 Compared with Microsoft's templates. A file that is not named here is unchanged. The changes of all versions are listed in [docs/fixes.md](https://github.com/DonKirkham/spfx-cli-templates/blob/main/docs/fixes.md). The templates without these changes are at the tag [version/1.25.0-beta.0-original](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.25.0-beta.0-original): use `--spfx-version 1.25.0-beta.0-original`.
 
+A changed template also has a higher `version` in its `template.json` than the original has. The CLI records that number in `.spfx-scaffold.jsonl` of a project, which shows that the project came from a changed template.
+
 **`ace-data-visualization`, `ace-generic-card`, `ace-generic-image-card`, `ace-generic-primarytext-card`, `ace-search-card`**, for pnpm
 
 `pnpm install` ended with an error. pnpm 11 stops when a dependency has an install script that nobody has allowed or refused. The scripts of the packages below only print a message, so `pnpm-workspace.yaml` tells pnpm not to run them. Other packages are still checked.
