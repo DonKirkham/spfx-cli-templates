@@ -239,6 +239,22 @@ and the local server work. It is made on the version's branch, by pull request.
   While 1.24.2 was Microsoft's copy and the latest, the owner had its fixes removed, and its README gave
   an install option for pnpm instead.
 
+### The version of a template
+
+The `version` in a template's `template.json` says whether the template was changed here. The CLI writes
+it into `.spfx-scaffold.jsonl` of every project, so a project shows which state of a template it came from.
+
+- **An original template keeps its version.** For 1.24.2 and older that is `0.0.1` in every template. For
+  1.25.0 and later it is what Microsoft published, `0.0.1` or `1.0.0`.
+- **A template that was changed has a higher patch number:** `0.0.2` after the first fix to a template
+  that began at `0.0.1`, `1.0.1` for one that began at `1.0.0`. Each later fix to that template adds one
+  more. A template that a fix does not touch keeps its number.
+- **`template-versions.js` checks this for every version**, by comparing each branch with its `-original`
+  tag: `node .claude/tools/template-versions.js`. It reads commits, so fetch first. A `-original` tag that
+  was moved on GitHub stays as it was in a clone, and the tool stops when it finds one.
+- **Microsoft has not said how it will number its templates.** Its numbers have not changed since each
+  template was added. If it starts to raise them, a number raised here can meet the same number there.
+
 ### Make a fix
 
 1. **Find the cause** in the log of a failing template. Choose the first method that works: correct the
@@ -252,7 +268,11 @@ and the local server work. It is made on the version's branch, by pull request.
    ```
 
    For a prerelease, branch off `version/next`. Change every template that has the fault, and nothing
-   else: no reformatting, and the line endings as they are.
+   else: no reformatting, and the line endings as they are. Then raise the
+   [version](#the-version-of-a-template) of each template you changed, with the tool from a checkout of
+   `main` beside the branch: `node ../main/.claude/tools/template-versions.js --write 1.24.3`. After the
+   first fix to a template, add one to its number by hand: the tool only makes sure that it is higher
+   than the original.
 3. **Test** the templates of your branch with npm and pnpm, as above. All templates of the version, not
    only the changed ones.
 4. **Update the examples on the same branch:** `node .claude/tools/examples.js --update templates
@@ -491,4 +511,5 @@ All in `.claude/tools/`. Each starts with a comment that gives its usage. Run th
 | `build-test.js` | Checks every template of a version against its example, then installs, builds and serves it with npm or pnpm. |
 | `inputs.js` | The solution and component names that `build-test.js` uses. |
 | `examples.js` | Writes and checks the examples of a version. |
+| `template-versions.js` | Checks that the version of each template says whether it was changed here, and writes it. |
 | `lib.js` | Which pnpm goes with which Node. |
