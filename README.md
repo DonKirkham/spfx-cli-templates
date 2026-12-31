@@ -89,6 +89,8 @@ On Node 6, `npx` does not work. Use `node node_modules/gulp/bin/gulp.js` in plac
 
 Compared with what Microsoft's generator creates. A file that is not named here is unchanged. The changes of all versions are listed in [docs/fixes.md](https://github.com/DonKirkham/spfx-cli-templates/blob/main/docs/fixes.md). The templates without these changes are at the tag [version/1.8.0-original](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.8.0-original): use `--spfx-version 1.8.0-original`.
 
+A changed template also has a higher `version` in its `template.json` than the original has. The CLI records that number in `.spfx-scaffold.jsonl` of a project, which shows that the project came from a changed template.
+
 **`webpart-knockout-onprem`, `webpart-knockout-onprem19`, `webpart-noframework-onprem`, `webpart-noframework-onprem19`, `webpart-react-onprem`, `webpart-react-onprem19`**
 
 The code imported from `@microsoft/sp-property-pane`, which does not exist for on-premises SharePoint, and the manifest had a property that its schema does not allow. The imports now come from `@microsoft/sp-webpart-base` and the property is gone, as in 1.8.1.
