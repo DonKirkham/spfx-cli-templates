@@ -11,6 +11,9 @@ What was tested in this repo, how, and with what result. It covers the SPFx vers
   install with a plain `npm install` and a plain `pnpm install`, build, and serve. None is left failing.
 - **1.24.2 and `latest`** have no fixes. Their 20 templates pass with npm. With pnpm 11, the five `ace-`
   templates need one install option, which their README gives.
+- **Re-test on 30 and 31 December 2026:** the templates on the old build tools no longer built, with npm
+  or pnpm. They got one more fix, `bundle-crash-url`, and pass again. See
+  [The bundle fault](#the-bundle-fault-30-and-31-december-2026).
 - **Original templates:** many do not work with a plain install today. Their results are in
   [Round 2](#round-2-original-templates), and each branch README gives the options or edits needed.
 
@@ -511,6 +514,49 @@ those of December, and the results are the same.
   because pnpm installs again without it. The local server was not started in that check.
 - **The npm runs took 5 to 14 minutes per template to install**, because three ran side by side with
   three pnpm runs. `build-test.js` now lets one run work at a time and installs without the audit.
+
+## The bundle fault, 30 and 31 December 2026
+
+A re-test of four versions on 30 December 2026, with npm and pnpm from empty caches, found a fault that
+the rounds above do not show.
+
+| Version | pnpm | npm |
+|---|---|---|
+| 1.21.1 | 15 of 15 pass | 15 of 15 pass |
+| 1.18.2 | 14 of 14 pass | 14 of 14 pass |
+| 1.12.1 | 8 of 15 pass | 8 of 15 pass |
+| 1.4.1 | 0 of 10 pass | 0 of 10 pass |
+
+The next day `version/sp2016` (1.1.0) failed on 3 of 3 templates and `version/sp2019` (1.4.1) on 10 of 10,
+with both package managers, and `version/latest` (1.24.2) passed on 18 of 18 with both.
+
+- **What fails:** the install works and `gulp bundle` stops with `Module parse failed: Unexpected token` in
+  `async-generator-function`. All 60 failing build logs have that error.
+- **Cause:** the old build tools bundle the `url` package. `url` 0.11.4 depends on `qs`, which leads through
+  `side-channel` and `get-intrinsic` to `async-generator-function`, and webpack 3 cannot read its code.
+- **Which templates:** every template of 1.0.0 to 1.8.2, and the `-onprem` and `-onprem19` templates of 1.9.1
+  to 1.12.1. An unchanged `webpart-noframework` fails on 1.7.1, 1.8.0, 1.8.1 and 1.8.2 (webpack 3) and builds
+  on 1.9.1 and 1.10.0 (webpack 4).
+- **Not explained:** round 3 recorded these versions as passing days earlier. The build also fails with
+  `get-intrinsic` 1.3.1, from September 2025, and with every package held to what existed on 1 November 2026,
+  so no release of those days accounts for it.
+
+**The fix** is `bundle-crash-url` in [docs/fixes.md](../docs/fixes.md): `"url": "0.11.0"` in `devDependencies`,
+the last `url` without those dependencies. It went into 246 templates on 26 version branches on
+31 December 2026. Tested with the fix, from empty caches:
+
+| Version | Templates | pnpm | npm |
+|---|---|---|---|
+| 1.0.0 | all 3 | pass | pass |
+| 1.1.0 | all 3 | pass | pass |
+| 1.4.1 | all 10 | pass | pass |
+| 1.7.1 | all 17 | pass | pass |
+| 1.8.2 | all 17 | pass | pass |
+| 1.12.1 | the 7 on-premises ones | pass | pass |
+
+Each of these matched its example, installed, built and served. On the other 20 versions one template was
+installed and built with npm only, `webpart-noframework` or, from 1.9.1, `webpart-noframework-onprem19`: all
+20 built. The remaining templates of those versions were not run after the fix.
 
 ## Other tests
 
