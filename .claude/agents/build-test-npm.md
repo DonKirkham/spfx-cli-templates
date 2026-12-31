@@ -54,10 +54,15 @@ is. The fetch takes either by its name:
 WORK=/path/outside/the/repo/X.Y.Z
 mkdir -p "$WORK/src"
 git fetch origin version/X.Y.Z
-git archive FETCH_HEAD templates | tar x -C "$WORK/src"
+git archive FETCH_HEAD templates $(git ls-tree --name-only FETCH_HEAD examples) | tar x -C "$WORK/src"
 ```
 
 If the caller named a folder of templates that are not committed yet, use that folder instead.
+
+The `examples/` folder of the version comes along, when it has one. The tool then checks each template
+against its example before the install, and prints `example ok` or `example FAILED` at the start of the
+template's line. A template whose example does not match counts as failed, and is still installed, built
+and served: report the files named in `example.log` apart from the install, build and serve results.
 
 ## Step 2: run the test
 

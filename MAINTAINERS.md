@@ -169,12 +169,13 @@ A copy that matches Microsoft's says nothing about whether a project installs an
 packages that a template depends on keep moving. [`build-test.js`](.claude/tools/build-test.js) tests
 that for one package manager. It scaffolds every template of a version with `spfx create`, installs its
 dependencies, runs its `build` script and starts the local server, under the Node that fnm selects from
-the project's `engines.node`.
+the project's `engines.node`. When an `examples/` folder lies beside the templates, it first checks each
+template against its example, as [`examples.js`](.claude/tools/examples.js) does.
 
 ```bash
 V=1.24.2; WORK=/path/to/scratch/$V      # outside this repo
 SPFX=/path/to/node_modules/@microsoft/spfx-cli/bin/spfx
-mkdir -p "$WORK/src" && git fetch origin version/$V && git archive FETCH_HEAD templates | tar x -C "$WORK/src"
+mkdir -p "$WORK/src" && git fetch origin version/$V && git archive FETCH_HEAD templates $(git ls-tree --name-only FETCH_HEAD examples) | tar x -C "$WORK/src"
 node .claude/tools/build-test.js npm  "$WORK/npm"  "$WORK/src/templates" "$SPFX"
 node .claude/tools/build-test.js pnpm "$WORK/pnpm" "$WORK/src/templates" "$SPFX"
 ```
@@ -183,8 +184,13 @@ node .claude/tools/build-test.js pnpm "$WORK/pnpm" "$WORK/src/templates" "$SPFX"
 prerelease. To test a fix before it is merged, give the tool the `templates/` folder of your checkout of
 the fix branch instead.
 
-- **A version passes** when every template installs, builds and serves with npm and with pnpm, with no
-  `--install-arg` and no `--pm-version`.
+- **A version passes** when every template matches its example, installs, builds and serves with npm and
+  with pnpm, with no `--install-arg` and no `--pm-version`.
+- **The examples check is part of the run.** The line of a template starts with `example ok` or
+  `example FAILED`. A template whose example does not match fails, and is still installed, built and
+  served, so a template that is being changed can be tested before its example is written again. The
+  files that differ are in `example.log`. An `-original` tag has no examples, and the check is then left
+  out; `--no-examples` leaves it out too, and `--examples=<dir>` names another folder.
 - **The agents do the same and explain failures.** `build-test-npm` and `build-test-pnpm`, in
   `.claude/agents/`, run the tool for a version and report the cause of each failure.
 - **One run at a time.** A second `build-test.js` on the same machine waits until the first has finished,
@@ -482,7 +488,7 @@ All in `.claude/tools/`. Each starts with a comment that gives its usage. Run th
 |---|---|
 | `sync-microsoft.js` | Compares with Microsoft's repo, adds new versions, moves the tags, writes the version table. |
 | `branch-readme.js` | Writes the first README of a new version. |
-| `build-test.js` | Installs, builds and serves every template of a version with npm or pnpm. |
+| `build-test.js` | Checks every template of a version against its example, then installs, builds and serves it with npm or pnpm. |
 | `inputs.js` | The solution and component names that `build-test.js` uses. |
 | `examples.js` | Writes and checks the examples of a version. |
 | `lib.js` | Which pnpm goes with which Node. |
