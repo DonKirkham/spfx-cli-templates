@@ -86,6 +86,8 @@ On Node 6, `npx` does not work. Use `node node_modules/gulp/bin/gulp.js` in plac
 
 Compared with what Microsoft's generator creates. A file that is not named here is unchanged. The changes of all versions are listed in [docs/fixes.md](https://github.com/DonKirkham/spfx-cli-templates/blob/main/docs/fixes.md). The templates without these changes are at the tag [version/1.0.2-original](https://github.com/DonKirkham/spfx-cli-templates/tree/version/1.0.2-original): use `--spfx-version 1.0.2-original`.
 
+A changed template also has a higher `version` in its `template.json` than the original has. The CLI records that number in `.spfx-scaffold.jsonl` of a project, which shows that the project came from a changed template.
+
 **`webpart-knockout`**
 
 The project did not list the packages of its framework. The generator adds them with a separate install, which was skipped when the templates were made. They are now listed, in the versions that the generator installs.
