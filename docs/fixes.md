@@ -26,20 +26,20 @@ The **original templates** of a version are what Microsoft's generator created f
 | 1.15.0 | [`search-types-not-found`](#search-types-not-found-both) (both), [`lint-crash-no-typescript`](#lint-crash-no-typescript-both) (both), [`lint-crash-eslint`](#lint-crash-eslint-both) (both), [`gulp-crash-sax`](#gulp-crash-sax-both) (both), [`fabric-core-not-found`](#fabric-core-not-found-pnpm) (pnpm), [`component-base-not-found`](#component-base-not-found-pnpm) (pnpm) |
 | 1.14.0 | [`search-types-not-found`](#search-types-not-found-both) (both), [`gulp-crash-sax-node-14`](#gulp-crash-sax-node-14-pnpm) (pnpm), [`fabric-core-not-found`](#fabric-core-not-found-pnpm) (pnpm), [`component-base-not-found`](#component-base-not-found-pnpm) (pnpm) |
 | 1.13.0 to 1.13.1 | [`search-types-not-found`](#search-types-not-found-both) (both), [`gulp-crash-sax-node-14`](#gulp-crash-sax-node-14-pnpm) (pnpm), [`fabric-core-not-found`](#fabric-core-not-found-pnpm) (pnpm) |
-| 1.12.1 | [`search-types-not-found`](#search-types-not-found-both) (both), [`gulp-crash-sax-node-14`](#gulp-crash-sax-node-14-pnpm) (pnpm), [`fabric-core-not-found`](#fabric-core-not-found-pnpm) (pnpm), [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
-| 1.12.0 | [`search-types-not-found`](#search-types-not-found-both) (both), [`gulp-crash-azure`](#gulp-crash-azure-both) (both), [`gulp-crash-sax-node-12`](#gulp-crash-sax-node-12-pnpm) (pnpm), [`fabric-core-not-found`](#fabric-core-not-found-pnpm) (pnpm), [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
-| 1.11.0 | [`search-types-not-found`](#search-types-not-found-both) (both), [`prop-types-unreadable`](#prop-types-unreadable-both) (both), [`fabric-core-not-found`](#fabric-core-not-found-pnpm) (pnpm), [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
-| 1.9.1 to 1.10.0 | [`prop-types-unreadable`](#prop-types-unreadable-both) (both), [`fabric-core-not-found`](#fabric-core-not-found-pnpm) (pnpm), [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
-| 1.8.2 | [`prop-types-unreadable`](#prop-types-unreadable-both) (both), [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
-| 1.8.1 | [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
-| 1.8.0 | [`property-pane-not-found`](#property-pane-not-found-both) (both), [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
-| 1.5.0 to 1.7.1 | [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
-| 1.4.1 | [`local-server-no-answer`](#local-server-no-answer-both) (both), [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
-| 1.3.2 to 1.4.0 | [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
-| 1.3.1 | [`react-types-unreadable`](#react-types-unreadable-both) (both), [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
-| 1.3.0 | [`react-types-unreadable`](#react-types-unreadable-both) (both), [`missing-import-file`](#missing-import-file-both) (both), [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
-| 1.1.0 to 1.2.0 | [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
-| 1.0.0 to 1.0.2 | [`framework-not-found`](#framework-not-found-both) (both), [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
+| 1.12.1 | [`search-types-not-found`](#search-types-not-found-both) (both), [`gulp-crash-sax-node-14`](#gulp-crash-sax-node-14-pnpm) (pnpm), [`bundle-crash-url`](#bundle-crash-url-both) (both), [`fabric-core-not-found`](#fabric-core-not-found-pnpm) (pnpm), [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
+| 1.12.0 | [`search-types-not-found`](#search-types-not-found-both) (both), [`gulp-crash-azure`](#gulp-crash-azure-both) (both), [`gulp-crash-sax-node-12`](#gulp-crash-sax-node-12-pnpm) (pnpm), [`bundle-crash-url`](#bundle-crash-url-both) (both), [`fabric-core-not-found`](#fabric-core-not-found-pnpm) (pnpm), [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
+| 1.11.0 | [`search-types-not-found`](#search-types-not-found-both) (both), [`prop-types-unreadable`](#prop-types-unreadable-both) (both), [`bundle-crash-url`](#bundle-crash-url-both) (both), [`fabric-core-not-found`](#fabric-core-not-found-pnpm) (pnpm), [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
+| 1.9.1 to 1.10.0 | [`prop-types-unreadable`](#prop-types-unreadable-both) (both), [`bundle-crash-url`](#bundle-crash-url-both) (both), [`fabric-core-not-found`](#fabric-core-not-found-pnpm) (pnpm), [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
+| 1.8.2 | [`prop-types-unreadable`](#prop-types-unreadable-both) (both), [`bundle-crash-url`](#bundle-crash-url-both) (both), [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
+| 1.8.1 | [`bundle-crash-url`](#bundle-crash-url-both) (both), [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
+| 1.8.0 | [`property-pane-not-found`](#property-pane-not-found-both) (both), [`bundle-crash-url`](#bundle-crash-url-both) (both), [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
+| 1.5.0 to 1.7.1 | [`bundle-crash-url`](#bundle-crash-url-both) (both), [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
+| 1.4.1 | [`local-server-no-answer`](#local-server-no-answer-both) (both), [`bundle-crash-url`](#bundle-crash-url-both) (both), [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
+| 1.3.2 to 1.4.0 | [`bundle-crash-url`](#bundle-crash-url-both) (both), [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
+| 1.3.1 | [`react-types-unreadable`](#react-types-unreadable-both) (both), [`bundle-crash-url`](#bundle-crash-url-both) (both), [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
+| 1.3.0 | [`react-types-unreadable`](#react-types-unreadable-both) (both), [`missing-import-file`](#missing-import-file-both) (both), [`bundle-crash-url`](#bundle-crash-url-both) (both), [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
+| 1.1.0 to 1.2.0 | [`bundle-crash-url`](#bundle-crash-url-both) (both), [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
+| 1.0.0 to 1.0.2 | [`framework-not-found`](#framework-not-found-both) (both), [`bundle-crash-url`](#bundle-crash-url-both) (both), [`packages-not-found`](#packages-not-found-pnpm) (pnpm) |
 
 ## The fixes
 
@@ -354,6 +354,24 @@ In `package.json`:
     "overrides": {
       "@types/prop-types": "15.7.3"
     }
+  }
+}
+```
+
+### bundle-crash-url (both)
+
+The build stopped with `Module parse failed: Unexpected token` in `async-generator-function`. The build tools of these templates put the `url` package into the bundle, and `url` 0.11.1 and later depend on packages whose code their webpack 3 cannot read. `url` is now listed at 0.11.0, the last version without them, so npm and pnpm install that one.
+
+- **1.0.0 to 1.8.2:** all templates
+- **1.9.1 to 1.10.0:** `extension-application-customizer-onprem19`, `extension-fieldcustomizer-noframework-onprem19`, `extension-fieldcustomizer-react-onprem19`, `extension-listviewcommandset-onprem19`, `webpart-knockout-onprem`, `webpart-knockout-onprem19`, `webpart-noframework-onprem`, `webpart-noframework-onprem19`, `webpart-react-onprem`, `webpart-react-onprem19`
+- **1.11.0:** `extension-application-customizer-onprem19`, `extension-fieldcustomizer-noframework-onprem19`, `extension-fieldcustomizer-react-onprem19`, `extension-listviewcommandset-onprem19`, `webpart-noframework-onprem`, `webpart-noframework-onprem19`, `webpart-react-onprem`, `webpart-react-onprem19`
+- **1.12.0 to 1.12.1:** `extension-application-customizer-onprem19`, `extension-fieldcustomizer-noframework-onprem19`, `extension-fieldcustomizer-react-onprem19`, `webpart-noframework-onprem`, `webpart-noframework-onprem19`, `webpart-react-onprem`, `webpart-react-onprem19`
+
+In `package.json`:
+```json
+{
+  "devDependencies": {
+    "url": "0.11.0"
   }
 }
 ```
