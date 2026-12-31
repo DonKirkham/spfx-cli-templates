@@ -109,6 +109,19 @@ In `.npmrc`:
 shamefully-flatten=true
 ```
 
+**All templates**
+
+The build stopped with `Module parse failed: Unexpected token` in `async-generator-function`. The build tools of these templates put the `url` package into the bundle, and `url` 0.11.1 and later depend on packages whose code their webpack 3 cannot read. `url` is now listed at 0.11.0, the last version without them, so npm and pnpm install that one.
+
+In `package.json`:
+```json
+{
+  "devDependencies": {
+    "url": "0.11.0"
+  }
+}
+```
+
 ## Examples
 
 `examples/` has the project that each template gives, one folder per template, as Microsoft's repo has. They were created with the inputs of Microsoft's own template test, and with `SPFX_CI_MODE=1`, so that the GUIDs are the same on every run. A change to a template shows up there as a change to a project.
