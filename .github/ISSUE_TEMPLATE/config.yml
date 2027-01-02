@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A problem with the CLI itself
+    url: https://github.com/SharePoint/spfx/issues
+    about: Report a fault in the spfx command, or in Microsoft's own templates, to Microsoft's repo.
+  - name: How to fix a template yourself
+    url: https://github.com/DonKirkham/spfx-cli-templates/blob/main/CONTRIBUTING.md
+    about: A fix is a pull request against the branch of its version.

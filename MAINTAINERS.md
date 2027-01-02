@@ -198,9 +198,15 @@ the fix branch instead.
   other down: with npm a template then takes 5 to 14 minutes to install.
 - **npm installs with `--no-audit`.** The audit asks the registry about every package after the install
   and changes nothing in `node_modules`.
-- **Start each run with empty caches.** The maintainer's `lane.sh`, kept outside this repo in
-  `../fix-plan/`, runs `build-test.js` with a home folder of its own: empty npm cache and pnpm store, no
-  user `.npmrc`, and a copy of the development certificate, without which `gulp serve` fails.
+- **Start each run with empty caches.** [`lane.sh`](.claude/tools/lane.sh) runs `build-test.js` with a
+  home folder of its own: empty npm cache and pnpm store, no user `.npmrc`, and a copy of the development
+  certificate, without which `gulp serve` fails. It needs bash, so Linux, macOS or WSL:
+
+  ```bash
+  FIX_WORK=/path/to/scratch .claude/tools/lane.sh 1.24.2-npm npm "$WORK/npm" "$WORK/src/templates" > "$WORK/npm.log"
+  ```
+
+  Use a new lane name for every full run, and look for the line `exit=` at the end of the log.
 - **`--pm-version` and `--install-arg`** try another pnpm version or an install option when a package
   manager fails, to find the cause before a fix is written. They need `--label`, which keeps the run
   apart from the plain one.
@@ -513,3 +519,4 @@ All in `.claude/tools/`. Each starts with a comment that gives its usage. Run th
 | `examples.js` | Writes and checks the examples of a version. |
 | `template-versions.js` | Checks that the version of each template says whether it was changed here, and writes it. |
 | `lib.js` | Which pnpm goes with which Node. |
+| `lane.sh` | Runs `build-test.js` with a home folder of its own, so that the caches start empty. |

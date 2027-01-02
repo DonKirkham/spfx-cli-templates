@@ -1,0 +1,10 @@
+name: Something else
+description: A missing SPFx version, a mistake in the documents, a problem with the tools, or a question.
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What is it about?
+      description: Say what you expected and what you found. Give the SPFx version and the template if it concerns one.
+    validations:
+      required: true

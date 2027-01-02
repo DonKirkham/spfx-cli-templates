@@ -1,0 +1,81 @@
+name: A template does not work
+description: A project made from a template here does not install, build or run.
+title: "[SPFx X.Y.Z] <template>: <what goes wrong>"
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the report. First check the README of the version's branch, linked from the
+        [table of versions](https://github.com/DonKirkham/spfx-cli-templates#spfx-versions): it names the
+        Node version to use and the install command.
+  - type: input
+    id: spfx-version
+    attributes:
+      label: SPFx version
+      description: The value you gave to `--spfx-version`, or "latest" if you gave none.
+      placeholder: "1.21.1"
+    validations:
+      required: true
+  - type: input
+    id: template
+    attributes:
+      label: Template
+      placeholder: "webpart-react"
+    validations:
+      required: true
+  - type: dropdown
+    id: step
+    attributes:
+      label: Which step fails?
+      options:
+        - spfx create
+        - Installing the dependencies
+        - The build
+        - The local server
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: node
+    attributes:
+      label: Node version
+      description: The output of `node --version`.
+      placeholder: "v22.24.0"
+    validations:
+      required: true
+  - type: input
+    id: package-manager
+    attributes:
+      label: Package manager and its version
+      description: The output of `npm --version` or `pnpm --version`.
+      placeholder: "pnpm 11.29.1"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: "Windows 11, macOS 26, Ubuntu 24.04"
+    validations:
+      required: true
+  - type: textarea
+    id: commands
+    attributes:
+      label: The commands you ran
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: The full error
+      description: Paste the output as text, not as a picture. Take out anything private first.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: For example, whether it works with the other package manager, or with `--spfx-version X.Y.Z-original`.
